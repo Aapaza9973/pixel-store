@@ -16,6 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'user.has.role' => \App\Http\Middleware\CheckUserHasRole::class,
             'inventario.access' => \App\Http\Middleware\EnsureInventarioAccess::class,
         ]);
+
+        // T44: el webhook de PagosYa llega desde el servidor del proveedor, sin
+        // sesión ni token CSRF. Se autentica con la firma HMAC del cuerpo crudo.
+        $middleware->validateCsrfTokens(except: [
+            'pagos/pagosya/webhook',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

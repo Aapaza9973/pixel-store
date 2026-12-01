@@ -270,7 +270,7 @@ y que la facturación simulada sea una decisión explícita, no un olvido.
 | Gate | Hito | Día | Criterio de aceptación | Responsable | Depende de | Cut-off / plan B |
 |---|---|---|---|---|---|---|
 | **G9** | Proveedor de cobro decidido | D1 | Documento con proveedor habilitado para Bolivia, comisión, plazo y comprobante; o acta que activa el plan B | Jose | — | **Fin de D1**. Sin decisión: plan B (HU-S3-02) y HU-S3-01 no se codifica |
-| G10 | Cobro y webhook idempotente | D2 | Cobro creado y consultado en sandbox; webhook con firma, evento duplicado sin doble pago; T44 en verde | Jose | G9 | Si G9 fue plan B, G10 se reemplaza por el criterio de conciliación |
+| G10 | Cobro y webhook idempotente | D2 | Cobro creado en sandbox (QR ficticio) y T44 en verde con firma HMAC y evento duplicado sin doble pago; `status_url` y callback real se homologan en producción con Bs 0,10 | Jose | G9 | Si G9 fue plan B, G10 se reemplaza por el criterio de conciliación |
 | G11 | Conciliación de comprobante | D4 | Subida por token, aprobar/rechazar con auditoría, doble aprobación rechazada, 403, correo de rechazo | Jose | G9 | — |
 | G12 | Correos de posventa | D5 | 5 correos disparados, recordatorio único 6 h antes, fallo de correo no rompe el flujo | Brandon | G11 | — |
 | G13 | Recuperación del pedido | D4 | `/mi-pedido` con token, detalle, cancelación con reingreso, 404/throttle | Alvaro | G11 | — |
@@ -309,6 +309,10 @@ camino crítico (cobro + conciliación + webhook + permisos).
 4. **Proveedor de analítica** y consentimiento de cookies (HU-S3-07).
 5. **Facturación fiscal**: salir con SIN simulado o postergar la salida (T49).
 6. **Permiso de cancelación** para el Vendedor (T48).
+
+Los borradores para cerrarlas están en `docs/19-decision-cobro-sprint-3.md`
+(opciones de cobro para G9) y `docs/20-plantilla-decisiones-d1.md` (acta de las
+cinco decisiones con responsable y fecha).
 
 ---
 

@@ -121,15 +121,34 @@ prioridad y sprint objetivo.
 
 ---
 
-### Facturación y pagos en modo simulación
-- [ ] Integrar CUCU / Libélula (SIN) y la pasarela que defina **G9** (QR Simple,
-      transferencia con comprobante o merchant of record). Stripe no habilita
-      cuentas de comercio en Bolivia.
-- **Situación**: `FacturacionService` y `PagoPedidoController` funcionan en modo
-  simulación (`config/pagos.php`), con el esquema definitivo y tests.
+### Facturación y pagos — pasarela real pendiente
+- [x] **T02 (2026-12-01)**: `config/pagos.php` ya no menciona Stripe/PayPal como
+      proveedores (no habilitan cuentas de comercio en Bolivia) y trae las claves
+      de **PagosYa**: `PAGOSYA_AMBIENTE`, `PAGOSYA_API_KEY`,
+      `PAGOSYA_WEBHOOK_SECRET`, moneda `BOB` y las URLs de sandbox/producción.
+- [x] **Guard `PAGOS_MODO`**: `EntornoPagos` corta el request si
+      `PAGOS_MODO=simulado` en `production`; el modo simulado acreditaría pedidos
+      sin cobrar. En consola no se valida, para no romper migraciones.
+- [x] **T44 (2026-12-01)**: webhook `POST /pagos/pagosya/webhook` fuera de CSRF,
+      firma `X-PagosYa-Signature` HMAC-SHA256 sobre el cuerpo crudo e
+      idempotencia por `UNIQUE (proveedor, evento_id)` en `pago_eventos`.
+- [x] **Checkout de PagosYa** (2026-12-01): `PagosYaService` crea el checkout
+      hospedado con `amount`, `currency`, `order_id`, `success_url` y
+      `cancel_url`, y `pedido.pagar` redirige a `checkout_url`. El pedido sigue
+      `Pendiente` hasta el webhook: el retorno del navegador no acredita nada.
+- [x] **Monto y moneda en el webhook**: un evento firmado con otro monto u otra
+      divisa se registra en `pago_eventos`, no acredita y se loguea como error.
+- [ ] Integrar CUCU / Libélula (SIN) para la factura fiscal.
+- **Situación**: sandbox de PagosYa aprobado el 2026-12-01; G9 sigue
+  **condicional** hasta la cotización escrita y el alta/contrato. El sandbox no
+  devuelve `checkout_url` ni `status_url` y no envía webhooks: el callback real
+  solo se puede homologar en producción con un cobro de Bs 0,10 o Bs 1.
 - **Riesgo**: una factura emitida en simulación **no tiene validez tributaria**;
-  la pantalla lo advierte y el XML lleva `<modo>simulacion</modo>`.
-- **Cuándo arreglarlo**: cuando el negocio contrate y entregue las claves.
+  la pantalla lo advierte y el XML lleva `<modo>simulacion</modo>`. Un webhook
+  `completed` que llega después de `pedidos:expirar` no revive el pedido (la
+  ventana de gracia sigue pendiente).
+- **Cuándo arreglarlo**: el checkout cuando G9 cierre; el SIN cuando el negocio
+  contrate y entregue las claves.
 
 ## 🟢 Prioridad baja
 

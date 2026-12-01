@@ -26,6 +26,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoritoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PagoPedidoController;
+use App\Http\Controllers\PagoWebhookController;
 use App\Http\Controllers\PedidoPublicoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
@@ -62,11 +63,17 @@ Route::get('/pedido/{venta}/confirmar/{token}', [PedidoPublicoController::class,
 Route::get('/pedido/{venta}/cancelar/{token}', [PedidoPublicoController::class, 'cancelar'])
     ->name('pedido.cancelar');
 
-// HU-3.4: pago en línea (modo simulación hasta integrar Stripe/PayPal).
+// HU-3.4: pago en línea. El botón simulado solo existe fuera de producción;
+// el cobro real llega por el webhook de PagosYa.
 Route::get('/pedido/{venta}/pagar/{token}', [PagoPedidoController::class, 'show'])
     ->name('pedido.pagar.form');
 Route::post('/pedido/{venta}/pagar/{token}', [PagoPedidoController::class, 'store'])
     ->name('pedido.pagar');
+
+// T44: webhook de PagosYa. Sin sesión y sin CSRF (ver bootstrap/app.php); la
+// autenticación es la firma HMAC del cuerpo crudo.
+Route::post('/pagos/pagosya/webhook', PagoWebhookController::class)
+    ->name('pagos.pagosya.webhook');
 
 Route::middleware(['auth', 'verified', 'user.active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

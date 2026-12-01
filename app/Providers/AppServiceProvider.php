@@ -12,6 +12,7 @@ use App\Models\AlertaStock;
 use App\Models\User;
 use App\Observers\UserObserver;
 use App\Services\FavoritoService;
+use App\Support\Pagos\EntornoPagos;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -33,6 +34,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // T02: PAGOS_MODO=simulado en producción acreditaría pedidos sin cobrar.
+        // Se valida en cada request web (no en consola, para no romper migraciones
+        // ni despliegues) y corta el arranque con una excepción clara.
+        if (! app()->runningInConsole()) {
+            EntornoPagos::validarConfiguracionActual();
+        }
+
         // Admin es super-admin: tiene todos los permisos excepto reglas de negocio sobre usuarios
         Gate::before(function ($user, $ability, array $arguments = []) {
             if (isset($arguments[0]) && ($arguments[0] instanceof \App\Models\User || $arguments[0] === \App\Models\User::class)) {

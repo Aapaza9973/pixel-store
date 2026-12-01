@@ -1,7 +1,7 @@
 # 14 — Sprint 4: facturación, reportes avanzados y auditoría
 
 **Fecha**: 2026-11-16
-**Estado**: ✅ cerrado en modo simulación · ⏳ integraciones externas pendientes
+**Estado**: ✅ cerrado en modo simulación · 🟡 PagosYa en integración (sandbox aprobado 2026-12-01) · ⏳ resto de integraciones externas pendientes
 **Suite (2026-11-26)**: 457 tests passing (1.888 assertions) · 202 rutas
 
 ---
@@ -47,13 +47,26 @@ online de invitados fallaba en la FK.
 rutas responden 404 hasta que exista la pasarela: es preferible un 404 a un
 cobro falso presentado como real. La pantalla avisa "Modo simulación".
 
+**Actualizado (T02, 2026-12-01)**: el modo simulado ya no puede arrancar en
+producción. `EntornoPagos` valida `PAGOS_MODO` al inicio de cada request web y
+lanza una excepción si el entorno es `production` y el modo no es `produccion`.
+La validación no corre en consola, así que `migrate`, `config:cache` y los
+despliegues siguen funcionando.
+
 ---
 
 ## ⏳ Pendiente (requiere terceros)
 
-1. **Pasarela de pago**: la decisión es de **G9** (QR Simple, transferencia con
-   comprobante o merchant of record). Stripe no habilita cuentas de comercio en
-   Bolivia; hoy `config/pagos.php` sigue en simulación.
+1. **Pasarela de pago**: el proveedor elegido es **PagosYa** (`docs/19`), con
+   sandbox aprobado el 2026-12-01. Ya están la configuración (`config/pagos.php`
+   con `PAGOSYA_AMBIENTE`, `PAGOSYA_API_KEY` y `PAGOSYA_WEBHOOK_SECRET`) y el
+   webhook `checkout.completed` con firma HMAC-SHA256 e idempotencia por
+   `pago_eventos` (T02 y T44). El checkout lo crea `PagosYaService` y
+   `pedido.pagar` redirige a `checkout_url`; el webhook exige que el **monto y la
+   moneda** del evento coincidan con el pedido antes de acreditar. El sandbox no
+   devuelve `checkout_url` ni envía webhooks, así que el cobro real se homologa
+   en producción con Bs 0,10 o Bs 1. G9 sigue **condicional** hasta la cotización
+   escrita y el alta/contrato. Stripe no habilita cuentas de comercio en Bolivia.
 2. **SIN (CUCU / Libélula)**: firma digital, CUFD, envío y código de recepción;
    el esquema ya tiene las columnas (`cufd`, `respuesta_sin`, `codigo_recepcion`).
 3. **PDF fiscal**: hoy el detalle muestra el XML; el PDF con formato legal lo
