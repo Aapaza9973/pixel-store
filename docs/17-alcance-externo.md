@@ -55,3 +55,18 @@ Cierre de los huecos del Sprint 1 y 2 que **no** se resolvieron con código en e
 | Documentación desactualizada | `docs/09` y `docs/13` corregidos; numeración del «Sprint 3» vieja explicada | Este documento y `docs/13` |
 | Capturas de pantalla (1.1.18.5) | Seis capturas en `docs/capturas/` | `docs/16` |
 | Validación manual del POS | Cinco puntos de `docs/10` recorridos | `docs/16` |
+
+---
+
+## 7. Decisión fiscal/legal de salida a producción (Sprint 3 — T49 / Gate G16)
+
+**Estado**: decisión formal para acta de salida (G16).  
+**Contexto**: El módulo de facturación electrónica (`FacturacionService` y `/admin/facturacion`) opera actualmente en **modo simulación**, generando XML de estructura referencial sin firma digital ni autorización tributaria del Servicio de Impuestos Nacionales (SIN).
+
+**Acuerdo operativo de lanzamiento**:
+1. **Advertencia explícita en interfaz y comprobantes:** Ningún comprobante emitido en modo simulación puede presentarse ni entregarse como factura fiscal válida. El sistema mantiene el aviso visible de simulación y emite comprobantes internos de venta / notas de entrega.
+2. **Condición de publicación (Gate G16):** La salida de la tienda pública se autoriza bajo modalidad de **comprobante interno de venta** mientras se gestiona la habilitación con proveedor autorizado del SIN (CUCU / Libélula), salvo que la gerencia decida postergar la publicación hasta contar con credenciales fiscales productivas. Esta elección queda registrada y firmada en `Doc requerimientos/Checklist salida Sprint 3.md`.
+3. **Políticas públicas del checkout:** Para cumplir con la protección de datos y transparencia comercial en la tienda online (`HU-RNF.19` y `T49`), el proceso de compra incluye aceptación y enlace visible a:
+   - **Términos y Condiciones de Compra** (validez de precios, disponibilidad de stock y plazos de expiración de pedidos web).
+   - **Política de Privacidad y Protección de Datos** (uso exclusivo de nombre, NIT/CI, teléfono, correo y dirección para gestión del pedido y contacto posventa).
+   - **Política de Devoluciones y Garantías** (condiciones de revisión técnica para componentes de hardware con número de serie y plazos de solicitud).
