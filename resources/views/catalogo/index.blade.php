@@ -2,6 +2,37 @@
 
 @section('title', 'Catálogo')
 
+{{-- HU-S3-06: URL canónica del catálogo --}}
+@php
+    $parametrosCanonical = [];
+
+    if (filled($filtros['categoria_id'] ?? null)) {
+        $parametrosCanonical['categoria_id'] =
+            (int) $filtros['categoria_id'];
+    }
+
+    $filtrosAdicionalesSeo =
+        filled($filtros['buscar'] ?? null)
+        || filled($filtros['marca_id'] ?? null)
+        || filled($filtros['precio_min'] ?? null)
+        || filled($filtros['precio_max'] ?? null)
+        || ! empty($atributosAplicados)
+        || ($filtros['orden'] ?? 'novedades') !== 'novedades';
+
+    if (! $filtrosAdicionalesSeo
+        && $productos->currentPage() > 1) {
+        $parametrosCanonical['page'] =
+            $productos->currentPage();
+    }
+
+    $canonicalSeo = route(
+        'catalogo.index',
+        $parametrosCanonical
+    );
+@endphp
+
+@section('canonical', $canonicalSeo)
+
 @section('content')
 @php
     $ordenActual = $filtros['orden'] ?? 'novedades';

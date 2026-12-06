@@ -31,7 +31,7 @@ use Illuminate\View\View;
 class CatalogoController extends Controller
 {
     /** Cards por página del listado público. */
-    private const POR_PAGINA = 12;
+    public const POR_PAGINA = 12;
 
     /**
      * Órdenes permitidos: clave pública => [columna, dirección].
