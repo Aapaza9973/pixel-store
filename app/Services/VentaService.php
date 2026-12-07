@@ -327,7 +327,13 @@ class VentaService
      * @throws StockInsuficienteException
      * @throws DomainException
      */
-    public function crearPedidoOnline(array $items, array $cliente, string $operacionId): Venta
+
+            public function crearPedidoOnline(
+            array $items,
+            array $cliente,
+            string $operacionId,
+            array $utm = []
+            ): Venta
     {
         if ($items === []) {
             throw new DomainException('El pedido debe incluir al menos un producto.');
@@ -350,7 +356,7 @@ class VentaService
         }
 
         try {
-            return DB::transaction(function () use ($items, $cliente, $operacionId) {
+            return DB::transaction(function () use ($items, $cliente, $operacionId, $utm) {
                 $productos = $this->bloquearProductos($items);
                 $cantidades = $this->cantidadesPorProducto($items);
 
@@ -380,6 +386,13 @@ class VentaService
                     'origen' => 'web',
                     // 48 caracteres: única credencial del correo de confirmación.
                     'token_confirmacion' => bin2hex(random_bytes(24)),
+
+                    // HU-S3-07: Guardar parametros UTM.
+                    'utm_source' => $utm['utm_source'] ?? null,
+                    'utm_medium' => $utm['utm_medium'] ?? null,
+                    'utm_campaign' => $utm['utm_campaign'] ?? null,
+                    'utm_term' => $utm['utm_term'] ?? null,
+                    'utm_content' => $utm['utm_content'] ?? null,
                 ]);
 
                 foreach ($items as $item) {

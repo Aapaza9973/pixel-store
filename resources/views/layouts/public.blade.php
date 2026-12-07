@@ -27,6 +27,10 @@
     <link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|geist:400,500,600|jetbrains-mono:400,500,600" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- HU-S3-07: Infraestructura de medicion --}}
+        <script>
+            window.dataLayer = window.dataLayer || [];
+        </script>
 
     @stack('head')
 </head>

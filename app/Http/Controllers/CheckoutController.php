@@ -47,20 +47,24 @@ class CheckoutController extends Controller
             'cantidad' => (int) $item['cantidad'],
         ], $datos['items']);
 
-        $operacionId = trim((string) $request->input('operacion_id', ''));
+         $operacionId = trim((string) $request->input('operacion_id', ''));
 
-        try {
-            $venta = $this->ventas->crearPedidoOnline(
-                $items,
-                [
-                    'nombre' => $datos['nombre'],
-                    'nit_ci' => $datos['nit_ci'],
-                    'telefono' => $datos['telefono'],
-                    'email' => $datos['email'],
-                    'direccion' => $datos['direccion'],
-                ],
-                $operacionId !== '' ? $operacionId : (string) Str::uuid()
-            );
+            // HU-S3-07: Recuperar los parametros UTM.
+              $utm = $request->session()->get('utm', []);
+
+            try {
+                  $venta = $this->ventas->crearPedidoOnline(
+                    $items,
+                    [
+                        'nombre' => $datos['nombre'],
+                        'nit_ci' => $datos['nit_ci'],
+                        'telefono' => $datos['telefono'],
+                        'email' => $datos['email'],
+                        'direccion' => $datos['direccion'],
+                    ],
+                    $operacionId !== '' ? $operacionId : (string) Str::uuid(),
+                    $utm
+                );
         } catch (StockInsuficienteException $e) {
             if ($request->expectsJson()) {
                 return response()->json([

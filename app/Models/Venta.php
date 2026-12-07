@@ -33,10 +33,17 @@ class Venta extends Model
     protected $table = 'ventas';
 
     protected $fillable = [
-        'operacion_id', 'fecha', 'user_id', 'cliente_id', 'total',
-        'descuento', 'descuento_porcentaje', 'autorizado_por',
-        'puntos_canjeados', 'estado', 'origen', 'cotizacion_id',
-        'token_confirmacion', 'confirmado_en',
+    'operacion_id', 'fecha', 'user_id', 'cliente_id', 'total',
+    'descuento', 'descuento_porcentaje', 'autorizado_por',
+    'puntos_canjeados', 'estado', 'origen', 'cotizacion_id',
+    'token_confirmacion', 'confirmado_en',
+
+    // HU-S3-07: Parametros de atribucion.
+    'utm_source',
+    'utm_medium',
+    'utm_campaign',
+    'utm_term',
+    'utm_content',
     ];
 
     protected $casts = [

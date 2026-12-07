@@ -110,3 +110,53 @@
     </div>
 </div>
 @endsection
+{{-- HU-S3-07: Evento purchase sin duplicaciones --}}
+
+@if (in_array($venta->estado, ['Pendiente', 'Pagado'], true))
+
+    @php
+        $eventoPurchase = [
+            'event' => 'purchase',
+            'ecommerce' => [
+                'transaction_id' => 'PS-' . $venta->id,
+                'value' => (float) $venta->total,
+                'currency' => 'BOB',
+                'items' => $venta->detalles->map(function ($detalle) {
+                    return [
+                        'item_id' => (string) $detalle->producto_id,
+                        'item_name' => $detalle->producto?->nombre
+                            ?? 'Producto eliminado',
+                        'price' => (float) $detalle->precio_unitario,
+                        'quantity' => (int) $detalle->cantidad,
+                    ];
+                })->values()->all(),
+            ],
+        ];
+    @endphp
+
+    @push('scripts')
+        <script>
+            (() => {
+                const purchase = {{ \Illuminate\Support\Js::from($eventoPurchase) }};
+
+                const transactionId =
+                    purchase.ecommerce.transaction_id;
+
+                const storageKey =
+                    'pixel_store_purchase_' + transactionId;
+
+                if (localStorage.getItem(storageKey) === '1') {
+                    return;
+                }
+
+                window.dataLayer = window.dataLayer || [];
+
+                window.dataLayer.push({ ecommerce: null });
+                window.dataLayer.push(purchase);
+
+                localStorage.setItem(storageKey, '1');
+            })();
+        </script>
+    @endpush
+
+@endif
