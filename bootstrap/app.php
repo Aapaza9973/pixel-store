@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'inventario.access' => \App\Http\Middleware\EnsureInventarioAccess::class,
         ]);
 
+        // HU-S3-07: captura de parámetros UTM en la primera visita con campaña.
+        $middleware->web(append: [
+            \App\Http\Middleware\CaptureUtm::class,
+        ]);
+
         // T44: el webhook de PagosYa llega desde el servidor del proveedor, sin
         // sesión ni token CSRF. Se autentica con la firma HMAC del cuerpo crudo.
         $middleware->validateCsrfTokens(except: [

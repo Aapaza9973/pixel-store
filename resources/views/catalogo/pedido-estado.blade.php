@@ -40,9 +40,63 @@
         </dl>
     </div>
 
-    <a href="{{ route('catalogo.index') }}"
-       class="inline-flex items-center rounded-obsidian-lg bg-primary-container px-4 py-2.5 font-body-md text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90">
-        Volver al catálogo
-    </a>
+    <div class="flex flex-wrap items-center gap-3">
+        @isset($reintentar)
+            <a href="{{ $reintentar }}"
+               class="inline-flex items-center rounded-obsidian-lg bg-primary-container px-4 py-2.5 font-body-md text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90">
+                Reintentar el pago
+            </a>
+        @endisset
+
+        <a href="{{ route('catalogo.index') }}"
+           class="inline-flex items-center rounded-obsidian-lg border border-outline-variant/30 px-4 py-2.5 font-body-md text-body-md font-medium text-on-surface-variant transition hover:text-on-surface">
+            Volver al catálogo
+        </a>
+    </div>
 </div>
 @endsection
+
+{{-- HU-S3-07: purchase se emite en la pantalla posterior al pago, cuando el pedido
+     ya está Pagado. La página de gracias muestra un pedido Pendiente y no mide. --}}
+@if ($venta->estado === 'Pagado')
+    @php
+        $eventoPurchase = [
+            'event' => 'purchase',
+            'ecommerce' => [
+                'transaction_id' => 'PS-'.$venta->id,
+                'value' => (float) $venta->total,
+                'currency' => 'BOB',
+                'items' => $venta->detalles->map(static fn ($detalle): array => [
+                    'item_id' => (string) $detalle->producto_id,
+                    'item_name' => $detalle->producto?->nombre ?? 'Producto eliminado',
+                    'price' => (float) $detalle->precio_unitario,
+                    'quantity' => (int) $detalle->cantidad,
+                ])->values()->all(),
+            ],
+        ];
+    @endphp
+
+    @push('scripts')
+        <script>
+            (() => {
+                const purchase = {{ \Illuminate\Support\Js::from($eventoPurchase) }};
+                const storageKey = 'pixel_store_purchase_' + purchase.ecommerce.transaction_id;
+
+                // Recargar la pantalla o volver del checkout no debe contar dos
+                // veces la misma venta. localStorage puede estar bloqueado.
+                try {
+                    if (localStorage.getItem(storageKey) === '1') {
+                        return;
+                    }
+
+                    localStorage.setItem(storageKey, '1');
+                } catch (error) {
+                    // Sin almacenamiento: se emite igual.
+                }
+
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({ ecommerce: null }, purchase);
+            })();
+        </script>
+    @endpush
+@endif

@@ -124,15 +124,29 @@
             <dl class="space-y-1 text-[11px]">
                 <div class="flex items-center justify-between">
                     <dt class="text-neutral-500">Subtotal</dt>
-                    <dd class="tabular-nums">{{ \App\Support\Dinero::formatear((float) $venta->total + (float) $venta->descuento) }}</dd>
+                    <dd class="tabular-nums">{{ \App\Support\Dinero::formatear($venta->detalles->sum(fn ($detalle) => $detalle->subtotal())) }}</dd>
                 </div>
 
-                @if ((float) $venta->descuento > 0)
+                @if ((float) $venta->descuento > 0 && (float) $venta->descuento_cupon <= 0)
                     <div class="flex items-center justify-between">
                         <dt class="text-neutral-500">
                             Descuento ({{ rtrim(rtrim(number_format((float) $venta->descuento_porcentaje, 2, '.', ''), '0'), '.') }} %)
                         </dt>
                         <dd class="tabular-nums">− {{ \App\Support\Dinero::formatear((float) $venta->descuento) }}</dd>
+                    </div>
+                @endif
+
+                @if ((float) $venta->descuento_cupon > 0)
+                    <div class="flex items-center justify-between">
+                        <dt class="text-neutral-500">Cupón{{ $venta->cupon ? ' ('.$venta->cupon->codigo.')' : '' }}</dt>
+                        <dd class="tabular-nums">− {{ \App\Support\Dinero::formatear((float) $venta->descuento_cupon) }}</dd>
+                    </div>
+                @endif
+
+                @if ((float) $venta->costo_envio > 0)
+                    <div class="flex items-center justify-between">
+                        <dt class="text-neutral-500">Envío (delivery)</dt>
+                        <dd class="tabular-nums">{{ \App\Support\Dinero::formatear((float) $venta->costo_envio) }}</dd>
                     </div>
                 @endif
 

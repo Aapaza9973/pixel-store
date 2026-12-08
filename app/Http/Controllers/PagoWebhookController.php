@@ -148,18 +148,14 @@ class PagoWebhookController extends Controller
                 return ['acreditado' => false, 'motivo' => 'pedido_no_pendiente', 'estado' => $venta->estado];
             }
 
-            $cobrado = $ventas->pagarPedidoWeb($venta);
-
-            // El cierre de caja cuenta `pagos`; sin este registro el pedido
-            // quedaría Pagado sin asiento de cobro.
-            Pago::firstOrCreate(
-                ['venta_id' => $cobrado->id],
-                [
-                    'monto' => $cobrado->total,
-                    'metodo' => 'QR',
-                    'estado' => 'Completado',
-                    'referencia' => $checkoutId !== '' ? $checkoutId : 'PAGOSYA-'.$cobrado->id,
-                ]
+            // T47: el cobro deja el `Pago` dentro del servicio. Reutiliza la
+            // fila `Pendiente` que creó el checkout (una venta, un pago) y
+            // completa el método y la referencia del proveedor.
+            $cobrado = $ventas->pagarPedidoWeb(
+                $venta,
+                null,
+                'QR',
+                $checkoutId !== '' ? $checkoutId : 'PAGOSYA-'.$venta->id
             );
 
             return ['acreditado' => true, 'motivo' => null, 'venta_id' => $cobrado->id];

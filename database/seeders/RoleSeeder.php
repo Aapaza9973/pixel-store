@@ -31,6 +31,8 @@ class RoleSeeder extends Seeder
             'ver proveedores', 'crear proveedores', 'editar proveedores', 'eliminar proveedores',
             'ver ordenes-compra', 'crear ordenes-compra', 'editar ordenes-compra', 'recibir ordenes-compra',
             'ver pedidos', 'confirmar pedidos', 'cancelar pedidos',
+            'ver tarifas', 'crear tarifas', 'editar tarifas', 'eliminar tarifas',
+            'ver cupones', 'crear cupones', 'editar cupones', 'eliminar cupones',
             'ver usuarios', 'crear usuarios', 'editar usuarios', 'eliminar usuarios',
             'ver respaldos', 'crear respaldos',
             'ver facturacion', 'emitir facturacion', 'anular facturacion',

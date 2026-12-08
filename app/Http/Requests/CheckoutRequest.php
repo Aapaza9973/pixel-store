@@ -27,7 +27,9 @@ class CheckoutRequest extends FormRequest
             'nit_ci' => ['required', 'string', 'max:20'],
             'telefono' => ['required', 'string', 'min:7', 'max:30', 'regex:/^[0-9+().\s-]+$/'],
             'email' => ['required', 'email', 'max:255'],
-            'direccion' => ['required', 'string', 'max:255'],
+            'tipo_entrega' => ['required', 'string', 'in:retiro,delivery'],
+            'cupon' => ['nullable', 'string', 'max:40'],
+            'direccion' => ['nullable', 'required_if:tipo_entrega,delivery', 'string', 'max:255'],
         ];
     }
 
@@ -56,7 +58,10 @@ class CheckoutRequest extends FormRequest
             'telefono.regex' => 'El teléfono contiene caracteres no válidos.',
             'email.required' => 'El correo electrónico es obligatorio.',
             'email.email' => 'Ingrese un correo electrónico válido.',
-            'direccion.required' => 'La dirección de entrega es obligatoria.',
+            'cupon.max' => 'El código del cupón no puede superar 40 caracteres.',
+            'tipo_entrega.required' => 'Elegí cómo querés recibir el pedido.',
+            'tipo_entrega.in' => 'Elegí retiro en tienda o delivery.',
+            'direccion.required_if' => 'La dirección es obligatoria para el delivery.',
             'direccion.max' => 'La dirección no puede superar 255 caracteres.',
         ];
     }

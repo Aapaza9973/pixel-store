@@ -105,6 +105,11 @@ Si D1 es **lunes 30/11/2026**:
 
 Si D1 cambia, se desplaza la tabla completa; las horas relativas no cambian.
 
+> **Corte real al 2026-12-07**: 42 de 49 tareas cerradas y 89 de 108 h. La tabla
+> anterior es un calendario de referencia (D1 = lunes 30/11), no un registro de
+> avance: G9 sigue condicional por T01 y G16 no se firmó porque depende de T40.
+> Estado actual en `docs/18-plan-sprint-3.md` §0.
+
 ---
 
 ## 5. Firma

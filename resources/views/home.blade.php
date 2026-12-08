@@ -54,7 +54,7 @@
                     </li>
                     <li class="flex gap-3">
                         <span class="font-label-md text-label-md tabular-nums text-outline">03</span>
-                        <span>Recibís el número de pedido y coordinamos el pago y la entrega.</span>
+                        <span>Recibís el número de pedido, podés pagar en línea o subir tu comprobante, y coordinamos la entrega.</span>
                     </li>
                 </ol>
             </div>

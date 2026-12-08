@@ -8,9 +8,9 @@ Sistema de autorización basado en Spatie Laravel-Permission.
 
 | Rol | Descripción | Acceso | Permisos |
 |---|---|---|:-:|
-| 👑 **Admin** | Dueño / Gerente | Todo (super-admin vía `Gate::before`) | 67 (todos) |
-| 💼 **Vendedor** | Personal de ventas | Ventas, clientes, cotizaciones, caja | 17 |
-| 💰 **Cajero** | Encargado de caja | Ventas, clientes, caja | 8 |
+| 👑 **Admin** | Dueño / Gerente | Todo (super-admin vía `Gate::before`) | 75 (todos) |
+| 💼 **Vendedor** | Personal de ventas | Ventas, clientes, cotizaciones, caja, pedidos | 17 |
+| 💰 **Cajero** | Encargado de caja | Ventas, clientes, caja | 7 |
 | 📦 **Inventario** | Encargado de almacén | Productos, categorías, marcas, atributos, ubicaciones, proveedores | 33 |
 | 🧑 **Cliente** | Cliente registrado | Catálogo y sus cotizaciones | 2 |
 
@@ -18,12 +18,14 @@ Sistema de autorización basado en Spatie Laravel-Permission.
 
 ## 🔑 Permisos por módulo
 
-**67 permisos** en total, agrupados por módulo. La matriz se extrae de
+**75 permisos** en total, agrupados por módulo. La matriz se extrae de
 `database/seeders/RoleSeeder.php`, que es la fuente de verdad.
 
 > ℹ️ Esta matriz se verificó contra la BD (`Role::with('permissions')`) al
-> cerrar HU-1.1. Las filas marcadas con — significan que el rol **no** tiene ese
-> permiso.
+> cerrar HU-1.1 y de nuevo el **2026-12-06**, después de correr `RoleSeeder` con
+> los permisos de tarifas de envío y cupones: 75 permisos, con Admin 75,
+> Vendedor 17, Cajero 7, Inventario 33 y Cliente 2. Las filas marcadas con —
+> significan que el rol **no** tiene ese permiso.
 
 ### Inventario / Catálogo
 
@@ -93,12 +95,28 @@ Sistema de autorización basado en Spatie Laravel-Permission.
 | Permiso | Admin | Vendedor | Cajero | Inventario | Cliente |
 |---|:-:|:-:|:-:|:-:|:-:|
 | `ver clientes` | ✅ | ✅ | ✅ | ✅ | — |
-| `crear clientes` | ✅ | ✅ | ✅ | — | — |
+| `crear clientes` | ✅ | ✅ | — | — | — |
 | `editar clientes` | ✅ | ✅ | ✅ | — | — |
 | `eliminar clientes` | ✅ | — | — | — | — |
 | `ver pedidos` | ✅ | ✅ | — | — | — |
 | `confirmar pedidos` | ✅ | ✅ | — | — | — |
 | `cancelar pedidos` | ✅ | — | — | — | — |
+
+### Envío y cupones
+
+| Permiso | Admin | Vendedor | Cajero | Inventario | Cliente |
+|---|:-:|:-:|:-:|:-:|:-:|
+| `ver tarifas` | ✅ | — | — | — | — |
+| `crear tarifas` | ✅ | — | — | — | — |
+| `editar tarifas` | ✅ | — | — | — | — |
+| `eliminar tarifas` | ✅ | — | — | — | — |
+| `ver cupones` | ✅ | — | — | — | — |
+| `crear cupones` | ✅ | — | — | — | — |
+| `editar cupones` | ✅ | — | — | — | — |
+| `eliminar cupones` | ✅ | — | — | — | — |
+
+> Tarifas de envío y cupones los administra solo el Admin (`T45` y `T46`);
+> el resto de los roles los ve aplicados en el checkout, no en el panel.
 
 ### Administración
 

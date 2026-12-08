@@ -42,9 +42,22 @@ Alpine.data('carritoPublico', () => ({
     procesando: false,
     checkoutError: '',
     operacionId: '',
+    tipoEntrega: 'retiro',
+    cupon: '',
+    cuponDescuento: 0,
+    cuponMensaje: '',
+    cuponError: '',
+    aplicandoCupon: false,
 
     init() {
         this.items = this.leerGuardado();
+
+        // Restaura la entrega elegida cuando el formulario vuelve con errores.
+        const elegida = document.querySelector('input[name="tipo_entrega"]:checked');
+
+        if (elegida) {
+            this.tipoEntrega = elegida.value;
+        }
     },
 
     // --- Persistencia ---------------------------------------------------
@@ -161,6 +174,77 @@ Alpine.data('carritoPublico', () => ({
         return this.items.reduce((suma, item) => suma + item.cantidad, 0);
     },
 
+    // Costo del envío: retiro siempre 0; delivery según la tarifa vigente.
+    get costoEnvio() {
+        if (this.tipoEntrega !== 'delivery') {
+            return 0;
+        }
+
+        const datos = globalThis.pixelEnvio ?? {};
+
+        if (datos.costo == null) {
+            return 0;
+        }
+
+        const gratis = Number(datos.gratis_desde ?? 0);
+
+        if (gratis > 0 && this.subtotal >= gratis) {
+            return 0;
+        }
+
+        return Number(datos.costo);
+    },
+
+    get total() {
+        return Math.max(0, this.subtotal + this.costoEnvio - this.cuponDescuento);
+    },
+
+    // T34: el descuento mostrado es una vista previa; al confirmar, el
+    // servidor recalcula con el subtotal real.
+    async aplicarCupon() {
+        const codigo = this.cupon.trim();
+
+        if (codigo === '' || this.aplicandoCupon) {
+            return;
+        }
+
+        this.aplicandoCupon = true;
+        this.cuponError = '';
+        this.cuponMensaje = '';
+
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+
+        try {
+            const respuesta = await fetch('/catalogo/checkout/cupon', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify({ codigo, subtotal: this.subtotal }),
+            });
+
+            const cuerpo = await respuesta.json().catch(() => ({}));
+
+            if (! respuesta.ok) {
+                this.cuponDescuento = 0;
+                this.cuponError = cuerpo.message ?? 'No pudimos validar el cupón.';
+
+                return;
+            }
+
+            this.cupon = cuerpo.codigo ?? codigo;
+            this.cuponDescuento = Number(cuerpo.descuento ?? 0);
+            this.cuponMensaje = `${cuerpo.mensaje ?? 'Cupón aplicado.'} Ahorrás ${this.formato(this.cuponDescuento)}.`;
+        } catch {
+            this.cuponDescuento = 0;
+            this.cuponError = 'No pudimos validar el cupón. Revisá tu conexión.';
+        } finally {
+            this.aplicandoCupon = false;
+        }
+    },
+
     // --- Checkout -------------------------------------------------------
     async confirmarPedido(form) {
         if (this.procesando || this.items.length === 0) {
@@ -188,6 +272,7 @@ Alpine.data('carritoPublico', () => ({
                 body: JSON.stringify({
                     ...datos,
                     operacion_id: this.operacionId,
+                    cupon: this.cupon.trim() === '' ? null : this.cupon.trim(),
                     items: this.items.map((item) => ({
                         producto_id: item.producto_id,
                         cantidad: item.cantidad,
@@ -206,6 +291,17 @@ Alpine.data('carritoPublico', () => ({
 
             this.items = [];
             this.guardar();
+
+            // T14: número + token para recuperar el pedido sin cuenta.
+            try {
+                localStorage.setItem('pixelstore.pedido', JSON.stringify({
+                    pedido: cuerpo.pedido,
+                    token: cuerpo.token,
+                }));
+            } catch {
+                // Navegación privada sin storage: el correo sigue teniendo los enlaces.
+            }
+
             window.location.assign(cuerpo.redirect);
         } catch {
             this.checkoutError = 'No pudimos conectar con la tienda. Revisá tu conexión e intentá de nuevo.';

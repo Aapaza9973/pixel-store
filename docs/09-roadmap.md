@@ -28,7 +28,7 @@ Plan de desarrollo por fases del proyecto Pixel Store.
 - Dashboard con métricas
 
 ### Entregables
-- ✅ 47 tablas en PostgreSQL (hoy la base suma 56 con migraciones y Telescope)
+- ✅ 47 tablas en PostgreSQL (al 2026-12-06 la base suma 60 con migraciones y Telescope)
 - ✅ 5 roles + 67 permisos
 - ✅ CRUD completo de productos con EAV
 - ✅ `InventoryService` (crítico)
@@ -143,6 +143,13 @@ Pendiente (depende de terceros):
 - Pagos en línea: ver HU-S3-01/HU-S3-02 del `Backlog Sprint 3.xlsx` (Stripe no abre cuentas de comercio en Bolivia)
 - Notificaciones salientes por WhatsApp: requiere cuenta Business y plantillas aprobadas
 
+**Corte del Sprint 3 al 2026-12-07**: 42 de 49 tareas cerradas y 89 de 108 h. Las
+pendientes por dependencia externa son **T01** (cotización escrita y contrato del
+proveedor de cobro) y **T40** (compra real E2E en producción y acta de G16). El
+cobro quedó integrado con PagosYa en sandbox (T02–T04, T44); falta la homologación
+real. De SEO y medición quedan T28 (Rich Results) y T31 (Search Console), que
+necesitan cuentas externas. Detalle en `docs/18-plan-sprint-3.md` §0.
+
 Cerrado (2026-11-25):
 - Filtros por atributos EAV y búsqueda difusa `pg_trgm`/`unaccent` en el catálogo (`CatalogoFiltrosTest`)
 - Encuesta anónima: **retirada** con la migración `2026_11_16_000007_drop_encuestas_table`
@@ -170,11 +177,13 @@ Cerrado (2026-11-25):
 - [x] Bandeja de pedidos interna
 - [x] Conversión de pedido a venta (el pedido ya es una venta `Pendiente`)
 
-#### 3.4 — Pagos en línea (simulación lista; pasarelas reales pendientes)
-- [ ] Stripe Checkout
-- [ ] PayPal Orders
-- [ ] Webhook firmado
+#### 3.4 — Pagos en línea (PagosYa en sandbox; homologación real pendiente)
+- [x] Webhook firmado e idempotente (`CobroController`, `pago_eventos`, T44)
+- [x] Checkout y consulta de estado de PagosYa (`PagosYaService`, T02–T04)
 - [x] Modo simulación sin claves (`config/pagos.php`, `pedido.pagar`)
+- [ ] Stripe Checkout (descartado: no abre cuentas de comercio en Bolivia)
+- [ ] PayPal Orders
+- [ ] Homologación real de PagosYa (depende de T01 y de un servidor, T40)
 
 ### Duración estimada: 4 semanas
 
@@ -298,18 +307,27 @@ Cerrado (2026-11-25):
 
 ## 📊 Métricas de progreso
 
-Snapshot real (2026-11-26):
+Snapshot real. Cada fila indica la fecha a la que corresponde la cifra:
 
-| Métrica | Valor |
-|---|---|
-| Tests | 457 passing (1.888 assertions) |
-| Servicios | 13 |
-| Modelos | 36 |
-| Policies | 9 |
-| Controladores Admin | 20 |
-| FormRequests | 22 |
-| Rutas | 202 |
-| Tablas | 56 |
+| Métrica | Valor | Fecha |
+|---|---|---|
+| Tests | 603 passing (2.427 assertions) | 2026-12-07 (última corrida completa) |
+| Servicios | 19 | 2026-12-06 |
+| Modelos | 40 | 2026-12-06 |
+| Policies | 11 | 2026-12-06 |
+| Controladores Admin | 22 | 2026-12-06 |
+| FormRequests | 30 | 2026-12-06 |
+| Rutas | 227 | 2026-12-06 |
+| Tablas | 60 | 2026-12-06 |
+
+> **Cómo se contó (2026-12-06)**: rutas con `php artisan route:list --json`
+> (incluye Telescope y las rutas de framework); tablas con
+> `information_schema.tables` sobre la base local `pixel_store` (60 tablas base en
+> `public`, incluidas Telescope, `jobs` y `migrations`); servicios, modelos,
+> policies, controladores de `Admin` y FormRequests contando los archivos de
+> `app/`. Las cifras anteriores (202 rutas, 56 tablas, 13 servicios, 36 modelos, 9
+> policies, 20 controladores y 22 FormRequests) eran del 2026-11-26, antes de
+> cupones, tarifas de envío, comprobante y mi pedido.
 
 ---
 
@@ -353,6 +371,6 @@ Ver el código actual:
 
 ## 🏁 Cierre de Sprint 2
 
-**Sprint 2 cerrado el 2026-11-05.** 355 tests passing (354 de módulos + 1 E2E de cierre; hoy la suite está en 457), 92 del gate y 12 de `VentaPosTest`. Detalle de aceptación, validación manual y decisiones D2/D3 en [10 — QA final Sprint 2](10-qa-final-sprint2.md).
+**Sprint 2 cerrado el 2026-11-05.** 355 tests passing al cierre (354 de módulos + 1 E2E de cierre; hoy la suite está en 603), 92 del gate y 12 de `VentaPosTest`. Detalle de aceptación, validación manual y decisiones D2/D3 en [10 — QA final Sprint 2](10-qa-final-sprint2.md).
 
 - [Sprint 2 — retro](12-demo-retro-sprint2.md): guion de demo de 5 minutos y retrospectiva del cierre (369 tests finales, 0 regresiones, 10 commits de cierre).

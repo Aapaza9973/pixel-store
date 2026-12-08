@@ -35,7 +35,11 @@ class PedidoPublicoController extends Controller
         $this->validarToken($venta, $token);
 
         try {
-            $cancelado = $ventas->cancelarPedidoWeb($venta);
+            $cancelado = $ventas->cancelarPedidoWeb(
+                $venta,
+                null,
+                'Cancelaste tu pedido desde el enlace del correo.'
+            );
         } catch (DomainException $e) {
             return view('catalogo.pedido-estado', [
                 'venta' => $venta->fresh(['detalles.producto', 'cliente']),

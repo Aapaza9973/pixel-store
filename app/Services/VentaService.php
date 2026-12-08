@@ -43,6 +43,9 @@ class VentaService
         private readonly NumeroSerieService $numerosSerie,
         private readonly InventoryService $inventario,
         private readonly DescuentoService $descuento,
+        private readonly NotificacionPedidoService $notificaciones,
+        private readonly EnvioService $envios,
+        private readonly CuponService $cupones,
     ) {}
 
     /**
@@ -317,18 +320,27 @@ class VentaService
     /**
      * Crea un pedido del catálogo público en estado `Pendiente` (origen web).
      *
-     * No exige pago: el pedido se cobra al entregar, así que no se crea Pago ni
-     * Ingreso. La reserva de stock sí es inmediata, para no vender dos veces la
-     * misma unidad; los precios y el total salen de la base, nunca del cliente.
+     * No exige pago al crearse: el cobro llega después, en línea o al entregar, así
+     * que no se crea Pago ni Ingreso. La reserva de stock sí es inmediata, para no
+     * vender dos veces la misma unidad; los precios y el total salen de la base,
+     * nunca del cliente. El canal web no aplica descuento por rol (T46): el cupón
+     * es el único descuento; el POS aplica descuento por rol y no acepta cupón.
      *
      * @param  array<int, array{producto_id:int, cantidad:int}>  $items
      * @param  array{nombre:string, nit_ci:string, telefono:string, email:string, direccion:string}  $cliente
+     * @param  array<string, string>  $utm  Atribución UTM capturada en la sesión (HU-S3-07).
      *
      * @throws StockInsuficienteException
      * @throws DomainException
      */
-    public function crearPedidoOnline(array $items, array $cliente, string $operacionId): Venta
-    {
+    public function crearPedidoOnline(
+        array $items,
+        array $cliente,
+        string $operacionId,
+        string $tipoEntrega = EnvioService::RETIRO,
+        ?string $cuponCodigo = null,
+        array $utm = []
+    ): Venta {
         if ($items === []) {
             throw new DomainException('El pedido debe incluir al menos un producto.');
         }
@@ -350,7 +362,7 @@ class VentaService
         }
 
         try {
-            return DB::transaction(function () use ($items, $cliente, $operacionId) {
+            return DB::transaction(function () use ($items, $cliente, $operacionId, $tipoEntrega, $cuponCodigo, $utm) {
                 $productos = $this->bloquearProductos($items);
                 $cantidades = $this->cantidadesPorProducto($items);
 
@@ -365,7 +377,28 @@ class VentaService
                     }
                 }
 
-                $total = $this->calcularTotal($items, $productos);
+                $subtotal = $this->calcularTotal($items, $productos);
+
+                // T35: el cupón se valida y aplica sobre el subtotal; el uso se
+                // consume dentro de esta misma transacción.
+                $cupon = null;
+                $descuentoCupon = 0.0;
+
+                if ($cuponCodigo !== null && trim($cuponCodigo) !== '') {
+                    $calculado = $this->cupones->calcular($cuponCodigo, $subtotal);
+                    $cupon = $calculado['cupon'];
+                    $descuentoCupon = $calculado['descuento'];
+                }
+
+                // T20: el envío se suma al total con la tarifa vigente; retiro
+                // en tienda siempre es 0. Un delivery sin tarifa se rechaza acá.
+                $costoEnvio = $this->envios->costo(
+                    $tipoEntrega,
+                    $cliente['direccion'] ?? null,
+                    $subtotal
+                );
+                $total = round($subtotal - $descuentoCupon + $costoEnvio, 2);
+
                 $comprador = $this->resolverCliente($cliente);
 
                 $venta = Venta::create([
@@ -374,12 +407,24 @@ class VentaService
                     'user_id' => auth()->id(),
                     'cliente_id' => $comprador?->id,
                     'total' => $total,
-                    'descuento' => 0,
-                    'descuento_porcentaje' => 0,
+                    'descuento' => $descuentoCupon,
+                    'descuento_porcentaje' => $subtotal > 0
+                        ? round($descuentoCupon / $subtotal * 100, 2)
+                        : 0,
+                    'cupon_id' => $cupon?->id,
+                    'descuento_cupon' => $descuentoCupon,
                     'estado' => 'Pendiente',
                     'origen' => 'web',
+                    'tipo_entrega' => $tipoEntrega,
+                    'costo_envio' => $costoEnvio,
                     // 48 caracteres: única credencial del correo de confirmación.
                     'token_confirmacion' => bin2hex(random_bytes(24)),
+                    // HU-S3-07: atribución del pedido web.
+                    'utm_source' => $utm['utm_source'] ?? null,
+                    'utm_medium' => $utm['utm_medium'] ?? null,
+                    'utm_campaign' => $utm['utm_campaign'] ?? null,
+                    'utm_term' => $utm['utm_term'] ?? null,
+                    'utm_content' => $utm['utm_content'] ?? null,
                 ]);
 
                 foreach ($items as $item) {
@@ -392,6 +437,11 @@ class VentaService
                         'precio_unitario' => $producto->precio_unitario,
                         'precio_costo' => $producto->costo ?? null,
                     ]);
+                }
+
+                if ($cupon !== null) {
+                    // Solo se gasta el uso si la venta se persistió.
+                    $this->cupones->consumir($cupon);
                 }
 
                 // Reserva: se descuenta después de persistir la venta para que
@@ -509,9 +559,13 @@ class VentaService
      *
      * @throws DomainException
      */
-    public function pagarPedidoWeb(Venta $venta, ?int $userId = null): Venta
-    {
-        return DB::transaction(function () use ($venta, $userId) {
+    public function pagarPedidoWeb(
+        Venta $venta,
+        ?int $userId = null,
+        string $metodo = 'Efectivo',
+        ?string $referencia = null
+    ): Venta {
+        return DB::transaction(function () use ($venta, $userId, $metodo, $referencia) {
             $bloqueada = Venta::whereKey($venta->id)->lockForUpdate()->firstOrFail();
 
             if ($bloqueada->origen !== 'web') {
@@ -535,6 +589,23 @@ class VentaService
                 ]
             );
 
+            // T47: el cobro deja también el `Pago` que suman el cierre de caja y
+            // los reportes de medios de pago. Una fila por venta (`venta_id`):
+            // un doble clic o el webhook reutilizan la fila del checkout.
+            $pago = Pago::firstOrNew(['venta_id' => $bloqueada->id]);
+
+            $pago->fill([
+                'monto' => $bloqueada->total,
+                'metodo' => $pago->exists && filled($pago->metodo) ? $pago->metodo : $metodo,
+                'estado' => 'Completado',
+            ]);
+
+            if (filled($referencia)) {
+                $pago->referencia = $referencia;
+            }
+
+            $pago->save();
+
             return $bloqueada->fresh(['detalles.producto', 'cliente']);
         });
     }
@@ -547,9 +618,12 @@ class VentaService
      *
      * @throws DomainException
      */
-    public function cancelarPedidoWeb(Venta $venta, ?int $userId = null): Venta
-    {
-        return DB::transaction(function () use ($venta, $userId) {
+    public function cancelarPedidoWeb(
+        Venta $venta,
+        ?int $userId = null,
+        string $motivo = 'El pedido se canceló.'
+    ): Venta {
+        $cancelado = DB::transaction(function () use ($venta, $userId) {
             $bloqueada = Venta::whereKey($venta->id)->lockForUpdate()->firstOrFail();
 
             if ($bloqueada->origen !== 'web') {
@@ -581,6 +655,12 @@ class VentaService
 
             return $bloqueada->fresh(['detalles.producto', 'cliente']);
         });
+
+        // Un fallo de correo no revierte la cancelación: el aviso es
+        // best-effort y se reporta dentro del notificador (T43).
+        $this->notificaciones->pedidoCancelado($cancelado, $motivo);
+
+        return $cancelado;
     }
 
     /**

@@ -93,6 +93,9 @@ APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://pixelstore.com
 APP_TIMEZONE=America/La_Paz
+APP_CURRENCY=BOB
+
+# Inventario completo de secretos y rotación: docs/21-inventario-secretos.md
 
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
@@ -249,29 +252,93 @@ supervisorctl start pixel-store-worker:*
 
 El comando `backup:database` está programado diario a las 02:00.
 
+> **Estado real al 2026-12-05: verificado solo en local.** El comando y el
+> restore se probaron en la máquina de desarrollo (PostgreSQL 18.6). **Nunca se
+> ejecutó en un servidor, porque todavía no hay entorno de producción**
+> desplegado: el checklist de go-live de esta misma página sigue sin marcar.
+> Esta sección la redactó el agente de desarrollo y **no la revisó una segunda
+> persona**. Antes de dar T38 por cerrada hay que: configurar
+> `BACKUP_PGDUMP_PATH` en el `.env` del servidor, ver el primer `.sql.gz` en
+> `storage/app/private/backups` tras las 02:00, repetir el restore ahí y que
+> alguien revise esta sección contra el servidor real.
+
 ### Configuración en `.env`
 
 ```env
-BACKUP_MYSQLDUMP_PATH=/usr/bin/pg_dump
-BACKUP_GZIP_PATH=/usr/bin/gzip
+BACKUP_PATH=backups                      # dentro de storage/app/private
+BACKUP_PGDUMP_PATH=/usr/bin/pg_dump
+BACKUP_KEEP_DAYS=14
 BACKUP_NOTIFY_EMAIL=admin@pixelstore.com
 ```
+
+`BACKUP_MYSQLDUMP_PATH` es la clave histórica de este runbook: se sigue
+aceptando como respaldo si `BACKUP_PGDUMP_PATH` está vacío.
+
+### Qué hace `backup:database`
+
+1. Corre `pg_dump --no-owner --no-acl` contra la conexión configurada; la
+   contraseña viaja por `PGPASSWORD` en el entorno del proceso, nunca en la
+   línea de comandos (no queda en `ps` ni en el historial).
+2. Comprime con gzip de PHP (no necesita el binario `gzip` del sistema) en
+   `storage/app/private/backups/pixel_store_YYYYmmdd_HHMMSS.sql.gz`.
+3. Aborta si el volcado falla o el archivo queda vacío (no deja un backup de 0
+   bytes que parezca válido).
+4. Borra los `.sql.gz` más viejos que `BACKUP_KEEP_DAYS`.
+5. Si `BACKUP_NOTIFY_EMAIL` está seteado, manda un aviso best-effort.
+
+Está programado a las **02:00 America/La_Paz** en `routes/console.php`.
 
 ### Backup manual
 
 ```bash
-php artisan backup:database
+php artisan backup:database          # ejecuta y comprime
+php artisan backup:database --dry-run # muestra comando y destino sin ejecutar
 ```
 
-### Restaurar un backup
+### Restaurar un backup (procedimiento probado)
+
+Nunca se restaura directo sobre producción: primero en una base descartable para
+verificar que el archivo abre y cuadra.
 
 ```bash
-# Descomprimir
-gunzip backup_20260927_020000.sql.gz
+# 0. Variables de la conexión (no escribir la clave en el comando)
+export PGPASSWORD="$(grep -m1 '^DB_PASSWORD=' .env | cut -d= -f2-)"
+H=$(grep -m1 '^DB_HOST=' .env | cut -d= -f2-)
+P=$(grep -m1 '^DB_PORT=' .env | cut -d= -f2-)
+U=$(grep -m1 '^DB_USERNAME=' .env | cut -d= -f2-)
+B=$(ls -t storage/app/private/backups/*.sql.gz | head -1)
 
-# Restaurar
-psql -U pixelstore -h 127.0.0.1 -d pixel_store -f backup_20260927_020000.sql
+# 1. Base descartable
+psql -h "$H" -p "$P" -U "$U" -d postgres -c "CREATE DATABASE pixel_store_restore_check"
+
+# 2. Restaurar el volcado comprimido
+gunzip -c "$B" | psql -h "$H" -p "$P" -U "$U" -d pixel_store_restore_check -v ON_ERROR_STOP=1
+
+# 3. Verificar conteos contra la base viva
+psql -h "$H" -p "$P" -U "$U" -d pixel_store_restore_check -tAc \
+  "select count(*) from ventas; select count(*) from pagos; select count(*) from productos"
+
+# 4. Recién entonces, restaurar sobre la base real (con la app en mantenimiento)
+php artisan down --retry=60
+gunzip -c "$B" | psql -h "$H" -p "$P" -U "$U" -d pixel_store -v ON_ERROR_STOP=1
+php artisan up
+
+# 5. Limpiar la base de prueba
+psql -h "$H" -p "$P" -U "$U" -d postgres -c "DROP DATABASE pixel_store_restore_check WITH (FORCE)"
 ```
+
+**Restore probado — 2026-12-05 (local, PostgreSQL 18.6):**
+
+| Dato | Valor |
+|---|---|
+| Backup | `pixel_store_20261205_202735.sql.gz` (8,5 MB comprimido) |
+| Origen | `pixel_store` · 24 ventas · 15 productos · 6 pagos · 5 usuarios |
+| Restaurado en | `pixel_store_restore_check`, 10 s, `ON_ERROR_STOP=1` sin errores |
+| Verificación | los 6 conteos coinciden uno a uno con el origen |
+| Limpieza | base descartable eliminada al terminar |
+
+Ese mismo procedimiento está en `Doc requerimientos/Runbook despliegue.md` y se
+repite antes de cada salida (checklist de G16).
 
 ---
 

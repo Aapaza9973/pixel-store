@@ -115,4 +115,18 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Avisos internos de pedidos web
+    |--------------------------------------------------------------------------
+    |
+    | Destinatario del aviso de pedido nuevo (T43). Nunca se hardcodea en el
+    | código: si no se configura, cae en la dirección "from" del proyecto.
+    |
+    */
+
+    'pedidos' => [
+        'destinatario' => env('MAIL_PEDIDOS_DESTINATARIO', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+    ],
+
 ];

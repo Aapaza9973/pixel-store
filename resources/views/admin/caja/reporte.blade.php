@@ -123,7 +123,7 @@
         <div class="border-b border-outline-variant/30 bg-surface-container-low px-5 py-4">
             <h3 class="font-headline-sm text-headline-sm text-on-surface">Ventas cobradas</h3>
             <p class="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-                Pagadas, parcial o totalmente devueltas
+                Cobros del día · pagadas, parcial o totalmente devueltas
             </p>
         </div>
 
@@ -132,7 +132,7 @@
                 <thead class="bg-surface-container-low">
                     <tr class="text-left">
                         <th class="px-4 py-3.5 font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Venta</th>
-                        <th class="px-4 py-3.5 font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Hora</th>
+                        <th class="px-4 py-3.5 font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Hora de cobro</th>
                         <th class="px-4 py-3.5 font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Vendedor</th>
                         <th class="px-4 py-3.5 font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Pago</th>
                         <th class="px-4 py-3.5 font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Estado</th>
@@ -146,7 +146,7 @@
                                 #{{ str_pad((string) $venta->id, 6, '0', STR_PAD_LEFT) }}
                             </td>
                             <td class="px-4 py-3.5 tabular-nums text-on-surface-variant">
-                                {{ $venta->fecha?->format('H:i') }}
+                                {{ $venta->pagos->min('created_at')?->format('H:i') ?? '—' }}
                             </td>
                             <td class="px-4 py-3.5 text-on-surface">{{ $venta->vendedor?->name ?? '—' }}</td>
                             <td class="px-4 py-3.5 text-on-surface-variant">
@@ -169,6 +169,18 @@
                         </tr>
                     @endforelse
                 </tbody>
+                @if ($ventas->isNotEmpty())
+                    <tfoot class="bg-surface-container-low">
+                        <tr>
+                            <th colspan="5" class="px-4 py-3.5 text-right font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">
+                                Total cobrado en la lista
+                            </th>
+                            <th class="px-4 py-3.5 text-right font-label-md text-label-md tabular-nums text-on-surface">
+                                {{ \App\Support\Dinero::formatear($totalListado) }}
+                            </th>
+                        </tr>
+                    </tfoot>
+                @endif
             </table>
         </div>
     </div>

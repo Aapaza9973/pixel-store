@@ -51,7 +51,7 @@ Visión general del diseño técnico del proyecto.
                          │
                          ▼
 ┌─────────────────────────────────────────────────────────────┐
-│              POSTGRESQL 18 (56 tablas + 20 ENUMs)            │
+│              POSTGRESQL 18 (60 tablas + 20 ENUMs)            │
 │         Índices GIN (pg_trgm) · FKs con CASCADE/RESTRICT    │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -73,6 +73,14 @@ Visión general del diseño técnico del proyecto.
 | PDF | DomPDF | 3.x |
 | Tests | PHPUnit | 12.x |
 | Formatter | Laravel Pint | 1.x |
+
+**Superficie de rutas al 2026-12-06**: 227 rutas registradas.
+
+> **Cómo se contó (2026-12-06)**: `php artisan route:list --json`, que incluye las
+> rutas de framework y Telescope, no solo las de `routes/web.php`. El conteo
+> anterior (202 rutas) era del 2026-11-26, antes de cupones, tarifas de envío,
+> comprobante y mi pedido. La misma cifra y el mismo método están en
+> `docs/09-roadmap.md` §«Métricas de progreso».
 
 ---
 
@@ -215,7 +223,7 @@ public function hayStockSuficiente(Producto $producto, int $cantidad): bool;
 public function sincronizarStockTotal(Producto $producto): void;
 ```
 
-### Servicios (estado real, 2026-11-26)
+### Servicios (estado real, 2026-12-06)
 
 | Servicio | Responsabilidad |
 |---|---|
@@ -232,6 +240,12 @@ public function sincronizarStockTotal(Producto $producto): void;
 | `ReporteService` | Reportes, utilidad neta y exportaciones |
 | `FacturacionService` | Facturación electrónica en simulación (SIN) |
 | `AuditoriaService` | Registro de eventos de auditoría |
+| `PagosYaService` | Checkout hospedado del proveedor de cobro y consulta de estado |
+| `ComprobantePagoService` | Alta de comprobantes de transferencia en disco privado (un solo `Pendiente`) |
+| `ConciliacionService` | Aprobar/rechazar comprobante y acreditar el pedido |
+| `CuponService` | Validación y consumo del cupón dentro de la transacción de la venta |
+| `EnvioService` | Costo de envío del checkout: retiro, zona, fija y gratis desde |
+| `NotificacionPedidoService` | Correos de posventa, best-effort |
 
 `PedidoService` **no existe**: `VentaService::crearPedidoOnline()` crea la venta
 `Pendiente`. Tampoco hay `PuntosService` (la lógica vive en `VentaService` y

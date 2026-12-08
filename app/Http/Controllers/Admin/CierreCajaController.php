@@ -150,13 +150,27 @@ class CierreCajaController extends Controller
         $dia = $this->fecha($fecha ?? $request->string('fecha')->toString());
         $resumen = $caja->calcularDelDia($dia);
 
+        // T47: la lista usa la misma fecha contable que el esperado (el día del
+        // cobro), no la fecha de creación del pedido. Antes, un pedido de ayer
+        // cobrado hoy sumaba en el total pero no aparecía en la tabla.
+        $pagosDelDia = fn ($query) => $query
+            ->where('estado', 'Completado')
+            ->whereDate('created_at', $dia);
+
         $ventas = Venta::query()
-            ->with(['vendedor:id,name', 'pagos'])
-            ->whereDate('fecha', $dia)
-            // Mismo criterio que CierreCajaService::ESTADOS_COBRADOS.
+            ->with(['vendedor:id,name', 'pagos' => $pagosDelDia])
             ->whereIn('estado', ReporteService::ESTADOS_COBRADOS)
+            ->whereHas('pagos', $pagosDelDia)
             ->orderBy('fecha')
+            ->orderBy('id')
             ->get();
+
+        // Suma de los cobros listados: tiene que coincidir con el total cobrado
+        // del resumen, que se calcula con la misma regla.
+        $totalListado = round(
+            (float) $ventas->sum(fn (Venta $venta): float => (float) $venta->pagos->sum('monto')),
+            2
+        );
 
         $cierres = CierreCaja::query()
             ->with(['user:id,name', 'pagos'])
@@ -164,7 +178,7 @@ class CierreCajaController extends Controller
             ->orderBy('turno')
             ->get();
 
-        return view('admin.caja.reporte', compact('dia', 'resumen', 'ventas', 'cierres'));
+        return view('admin.caja.reporte', compact('dia', 'resumen', 'ventas', 'cierres', 'totalListado'));
     }
 
     /**

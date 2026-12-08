@@ -62,6 +62,12 @@
                     @endif
                 </button>
             </form>
+
+            <p class="mt-4 text-center font-body-sm text-body-sm text-on-surface-variant">
+                ¿Ya transferiste?
+                <a href="{{ route('pedido.comprobante.form', ['venta' => $venta->id, 'token' => $token]) }}"
+                   class="text-secondary transition hover:text-on-surface">Subí el comprobante</a>.
+            </p>
         @else
             <p class="mt-6 rounded-obsidian-lg border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 font-body-sm text-body-sm text-emerald-300">
                 Este pedido ya está {{ mb_strtolower($venta->estado) }}. No hace falta pagarlo de nuevo.

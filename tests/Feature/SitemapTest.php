@@ -51,4 +51,61 @@ class SitemapTest extends TestCase
         $response->assertSee('Disallow: /admin', false);
         $response->assertSee('Sitemap: '.url('/sitemap.xml'), false);
     }
+
+    public function test_el_sitemap_incluye_las_categorias_con_productos_visibles(): void
+    {
+        $categoria = Categoria::create(['nombre' => 'Categoría Visible', 'tipo' => 'Componente']);
+
+        Producto::create([
+            'categoria_id' => $categoria->id,
+            'nombre' => 'Producto Visible',
+            'precio_unitario' => 100,
+            'stock' => 3,
+            'umbral_alerta' => 1,
+            'visible_catalogo' => true,
+        ]);
+
+        $this->get(route('sitemap'))
+            ->assertOk()
+            ->assertSee(route('catalogo.index', ['categoria_id' => $categoria->id]), false);
+    }
+
+    public function test_el_sitemap_omite_las_categorias_sin_productos_visibles(): void
+    {
+        $categoria = Categoria::create(['nombre' => 'Categoría Oculta', 'tipo' => 'Componente']);
+
+        Producto::create([
+            'categoria_id' => $categoria->id,
+            'nombre' => 'Producto Oculto',
+            'precio_unitario' => 100,
+            'stock' => 3,
+            'umbral_alerta' => 1,
+            'visible_catalogo' => false,
+        ]);
+
+        $this->get(route('sitemap'))
+            ->assertOk()
+            ->assertDontSee(route('catalogo.index', ['categoria_id' => $categoria->id]), false);
+    }
+
+    public function test_el_sitemap_pagina_el_catalogo_al_superar_doce_productos(): void
+    {
+        $categoria = Categoria::create(['nombre' => 'Categoría Paginada', 'tipo' => 'Componente']);
+
+        for ($i = 1; $i <= 13; $i++) {
+            Producto::create([
+                'categoria_id' => $categoria->id,
+                'nombre' => "Producto Paginado {$i}",
+                'slug' => "producto-paginado-{$i}",
+                'precio_unitario' => 100,
+                'stock' => 1,
+                'umbral_alerta' => 1,
+                'visible_catalogo' => true,
+            ]);
+        }
+
+        $this->get(route('sitemap'))
+            ->assertOk()
+            ->assertSee(route('catalogo.index', ['page' => 2]), false);
+    }
 }

@@ -10,16 +10,22 @@ use App\Models\Venta;
 use App\Services\PagosYaService;
 use App\Services\VentaService;
 use App\Support\Pagos\EntornoPagos;
+use App\Support\Pagos\EstadoCheckout;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 /**
- * Pago en línea del pedido web (HU-3.4).
+ * Pago en línea del pedido web (HU-3.4) y vuelta del checkout (T04).
  *
  * - `modo = simulado`  → aprueba el pedido y registra el pago sin cobrar de
  *   verdad. `EntornoPagos` impide que este modo arranque en producción.
- * - `modo = produccion` → crea el checkout de PagosYa y redirige. El pedido se
- *   acredita recién cuando llega el webhook firmado (`PagoWebhookController`).
+ * - `modo = produccion` → crea el checkout de PagosYa, guarda el `checkout_id`
+ *   como pago `Pendiente` y redirige. El pedido se acredita recién cuando llega
+ *   el webhook firmado (`PagoWebhookController`).
+ * - `retorno` / `cancelado` son las URLs a las que el comprador vuelve: solo
+ *   consultan el estado del checkout y lo muestran. Volver del checkout no
+ *   acredita nada, ni siquiera cuando el proveedor dice `completed`.
  */
 class PagoPedidoController extends Controller
 {
@@ -47,7 +53,8 @@ class PagoPedidoController extends Controller
         }
 
         try {
-            $cobrado = $ventas->pagarPedidoWeb($venta, $venta->user_id);
+            // T47: `pagarPedidoWeb` ya deja el `Pago`; no se crea a mano acá.
+            $cobrado = $ventas->pagarPedidoWeb($venta, $venta->user_id, 'Tarjeta', 'SIMULADO-'.$venta->id);
         } catch (DomainException $e) {
             return view('catalogo.pedido-estado', [
                 'venta' => $venta->fresh(['detalles.producto', 'cliente']),
@@ -55,18 +62,6 @@ class PagoPedidoController extends Controller
                 'mensaje' => $e->getUserMessage(),
             ]);
         }
-
-        // El cobro simulado deja el pago registrado para que el cierre de caja
-        // lo cuente igual que un cobro de mostrador.
-        Pago::firstOrCreate(
-            ['venta_id' => $cobrado->id],
-            [
-                'monto' => $cobrado->total,
-                'metodo' => 'Tarjeta',
-                'estado' => 'Completado',
-                'referencia' => 'SIMULADO-'.$cobrado->id,
-            ]
-        );
 
         return view('catalogo.pedido-estado', [
             'venta' => $cobrado->fresh(['detalles.producto', 'cliente']),
@@ -76,15 +71,35 @@ class PagoPedidoController extends Controller
     }
 
     /**
-     * Crea el checkout de PagosYa y manda al comprador al proveedor.
+     * Vuelta satisfactoria del checkout (`success_url`).
+     */
+    public function retorno(Venta $venta, string $token, PagosYaService $pagosYa): View
+    {
+        return $this->volverDelCheckout($venta, $token, $pagosYa, cancelado: false);
+    }
+
+    /**
+     * Vuelta cancelada del checkout (`cancel_url`).
      *
-     * El pedido queda `Pendiente` a propósito: el retorno del navegador no
-     * acredita nada. Solo el webhook firmado cambia el estado.
+     * También consulta el estado: el comprador puede haber pagado y después
+     * tocar "volver", así que el mensaje no se decide por la URL de vuelta.
+     */
+    public function cancelado(Venta $venta, string $token, PagosYaService $pagosYa): View
+    {
+        return $this->volverDelCheckout($venta, $token, $pagosYa, cancelado: true);
+    }
+
+    /**
+     * Crea el checkout de PagosYa, guarda su identificador y manda al comprador.
+     *
+     * El pago queda `Pendiente` con el `checkout_id` en `referencia`: es lo que
+     * permite consultar el estado al volver y conciliar si el webhook no llega.
+     * El pedido sigue `Pendiente` a propósito.
      */
     private function iniciarCheckout(Venta $venta, string $token, PagosYaService $pagosYa): View|RedirectResponse
     {
         try {
-            $checkoutUrl = $pagosYa->crearCheckout($venta, $token);
+            $checkout = $pagosYa->crearCheckout($venta, $token);
         } catch (DomainException $e) {
             return view('catalogo.pedido-estado', [
                 'venta' => $venta->fresh(['detalles.producto', 'cliente']),
@@ -93,7 +108,140 @@ class PagoPedidoController extends Controller
             ]);
         }
 
-        return redirect()->away($checkoutUrl);
+        Pago::updateOrCreate(
+            ['venta_id' => $venta->id],
+            [
+                'monto' => $venta->total,
+                'metodo' => 'QR',
+                'estado' => 'Pendiente',
+                'referencia' => $checkout['checkout_id'],
+            ]
+        );
+
+        return redirect()->away($checkout['checkout_url']);
+    }
+
+    /**
+     * Resuelve qué mostrar al comprador según el pedido y el estado real del
+     * checkout. No cambia el estado del pedido: eso lo hace el webhook firmado.
+     */
+    private function volverDelCheckout(
+        Venta $venta,
+        string $token,
+        PagosYaService $pagosYa,
+        bool $cancelado
+    ): View {
+        $this->validar($venta, $token);
+
+        $venta->refresh();
+        $referencia = trim((string) ($venta->pagos()->latest('id')->first()?->referencia ?? ''));
+
+        if ($referencia === '') {
+            return $this->vistaEstado(
+                $venta,
+                'sin_cambios',
+                'No encontramos un checkout de pago para este pedido. Si ya pagaste, escribinos con el número de pedido.'
+            );
+        }
+
+        if ($this->esSimulado()) {
+            return $this->vistaEstado(
+                $venta,
+                'sin_cambios',
+                'Este pedido está en modo simulación: no hay un cobro externo que consultar.'
+            );
+        }
+
+        try {
+            $estado = $pagosYa->consultarEstado($referencia);
+        } catch (DomainException $e) {
+            Log::warning('No se pudo consultar el checkout al volver del pago.', [
+                'venta_id' => $venta->id,
+                'checkout_id' => $referencia,
+                'error' => $e->getMessage(),
+            ]);
+
+            return $this->vistaEstado($venta, 'sin_cambios', $e->getUserMessage());
+        }
+
+        return $this->mensajeSegunEstado($venta, $estado, $token, $cancelado);
+    }
+
+    private function mensajeSegunEstado(Venta $venta, EstadoCheckout $estado, string $token, bool $cancelado): View
+    {
+        if ($venta->estado === 'Pagado') {
+            return $this->vistaEstado($venta, 'confirmado', 'Pago confirmado. Estamos preparando tu pedido.');
+        }
+
+        if ($venta->estado !== 'Pendiente') {
+            return $this->vistaEstado(
+                $venta,
+                'cancelado',
+                "Tu pedido figura como {$venta->estado}. Si tenés dudas, escribinos con el número de pedido."
+            );
+        }
+
+        if ($estado->acredita()) {
+            // El banco cobró pero el webhook todavía no llegó. El retorno NO
+            // acredita: solo el webhook firmado cambia el estado. Se avisa para
+            // que el comprador no pague dos veces y queda el rastro para conciliar.
+            Log::warning('PagosYa informa el checkout como completed sin webhook registrado.', [
+                'venta_id' => $venta->id,
+                'checkout_id' => $estado->checkoutId,
+                'monto' => $estado->monto,
+                'moneda' => $estado->moneda,
+            ]);
+
+            return $this->vistaEstado(
+                $venta,
+                'sin_cambios',
+                'El banco confirmó tu pago y estamos registrando la acreditación. '
+                .'El pedido se actualiza en los próximos segundos: no hace falta pagar de nuevo.'
+            );
+        }
+
+        if (in_array($estado->estado, [EstadoCheckout::PENDIENTE, EstadoCheckout::PROCESANDO], true)) {
+            return $this->vistaEstado(
+                $venta,
+                'sin_cambios',
+                'Tu pago está en proceso: el banco todavía no confirma la operación. '
+                .'Volvé a entrar en unos segundos.'
+            );
+        }
+
+        if (! $estado->esConocido()) {
+            return $this->vistaEstado(
+                $venta,
+                'sin_cambios',
+                'No pudimos confirmar el estado del pago con la pasarela. '
+                .'Si ya pagaste, volvé a entrar en unos minutos.',
+                $this->urlReintento($venta, $token)
+            );
+        }
+
+        return $this->vistaEstado(
+            $venta,
+            'cancelado',
+            $cancelado
+                ? 'Volviste sin completar el pago. Tu pedido sigue reservado por unos minutos.'
+                : 'El checkout de pago venció o no se completó. Tu pedido sigue reservado por unos minutos.',
+            $this->urlReintento($venta, $token)
+        );
+    }
+
+    private function vistaEstado(Venta $venta, string $accion, string $mensaje, ?string $reintentar = null): View
+    {
+        return view('catalogo.pedido-estado', [
+            'venta' => $venta->fresh(['detalles.producto', 'cliente']),
+            'accion' => $accion,
+            'mensaje' => $mensaje,
+            'reintentar' => $reintentar,
+        ]);
+    }
+
+    private function urlReintento(Venta $venta, string $token): string
+    {
+        return route('pedido.pagar.form', ['venta' => $venta->id, 'token' => $token]);
     }
 
     private function esSimulado(): bool

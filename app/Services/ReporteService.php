@@ -133,7 +133,12 @@ class ReporteService
         $filas = DB::table('pagos')
             ->join('ventas', 'ventas.id', '=', 'pagos.venta_id')
             ->whereIn('ventas.estado', self::ESTADOS_COBRADOS)
-            ->whereBetween('ventas.fecha', [$this->inicio($desde), $this->fin($hasta)])
+            // Un checkout iniciado deja el pago en `Pendiente`: no es plata
+            // cobrada y no debe contarse en los métodos de pago.
+            ->where('pagos.estado', 'Completado')
+            // T47: es un reporte de **cobros**, así que se agrupa por la fecha
+            // del pago. Los reportes de ventas siguen usando `ventas.fecha`.
+            ->whereBetween('pagos.created_at', [$this->inicio($desde), $this->fin($hasta)])
             ->selectRaw('pagos.metodo AS metodo, COUNT(*) AS cantidad, SUM(pagos.monto) AS total')
             ->groupBy('pagos.metodo')
             ->orderByDesc('total')

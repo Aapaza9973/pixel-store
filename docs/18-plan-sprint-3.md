@@ -4,6 +4,33 @@
 **Base**: `Doc requerimientos/Backlog Sprint 3.xlsx` (HU-S3-01…09, T01–T40)
 **Cronograma**: `Doc requerimientos/Cronograma Sprint 3.xlsx` (G9–G16)
 **Estado**: planificación cerrada · **sin cambios de código**
+**Corte de avance**: 2026-12-07 · 42 de 49 tareas cerradas · 89 de 108 h
+
+---
+
+## 0. Estado real al 2026-12-07
+
+Este documento es el plan; el avance vive en `Backlog Sprint 3.xlsx` (hoja 2,
+columna Estado) y `Cronograma Sprint 3.xlsx` (hoja 3, columna Completadas). Al
+2026-12-07 el corte es:
+
+| Concepto | Tareas | Horas |
+|---|---:|---:|
+| Cerradas («Completada») | 42 | 89 |
+| Pendientes por dependencia externa | 2 (T01, T40) | 4 |
+| En curso o pendientes | 5 (T02–T04, T28, T31) | 15 |
+| **Total** | **49** | **108** |
+
+- **T01** (Jose) es la única dependencia de G9–G10: falta la cotización escrita y
+  el contrato del proveedor de cobro. Por eso T02, T03 y T04 siguen «En progreso»
+  aunque su código esté escrito: su criterio incluye la homologación real.
+- **T40** (Einar) es la única dependencia de G16: exige una compra real de
+  Bs 0,10–1 en producción, el cierre de caja y el acta firmada; no hay servidor
+  de producción todavía.
+- De SEO y medición quedan **T28** (validación en Rich Results) y **T31** (alta en
+  Search Console): ambas necesitan cuentas o URLs publicadas, no código.
+- Los estados de los gates G9–G16 no se modificaron: siguen como los dejó la
+  planificación.
 
 ---
 
@@ -177,26 +204,27 @@ y que el cupón no se pise con el descuento por rol.
 - `app/Policies/CuponPolicy.php`
 - `app/Models/Cupon.php` (T33)
 - `app/Services/CuponService.php` (T33)
-- `resources/views/admin/cupones/{index,create,edit,show}.blade.php`
+- `resources/views/admin/cupones/{index,create,edit}.blade.php` (`show` redirige a `edit`)
 - `tests/Feature/CuponAdminTest.php`
 
 **Modelo propuesto**: `codigo` único, `tipo` (`porcentaje`/`monto`), `valor`,
 `monto_minimo`, `usos_maximos`, `usos`, `vigente_desde`, `vigente_hasta`,
 `activo`.
 
-**Regla de convivencia**:
-- El descuento por rol sigue en `DescuentoService` y `descuento_porcentaje`.
-- El cupón se aplica **después** del descuento por rol y se guarda en
-  `ventas.cupon_id` + `ventas.descuento_cupon` (migración de T35).
-- Un cupón nunca autoriza superar el límite de descuento del rol; si el total
-  supera el límite, se rechaza con mensaje claro.
+**Regla de convivencia** (canales excluyentes):
+- El descuento por rol vive en `DescuentoService` y solo se aplica en el POS,
+  que no acepta cupón.
+- El cupón es del catálogo: se aplica sobre el subtotal del pedido web y se
+  guarda en `ventas.cupon_id` + `ventas.descuento_cupon` (migración de T35).
+  `descuento`/`descuento_porcentaje` reflejan el cupón para que total, correo y
+  comprobante cuadren.
 - El uso se incrementa dentro de la transacción de la venta y solo si la venta
   queda confirmada.
 
 **Criterios**:
 - [ ] CRUD completo con 7 rutas, policy, sidebar, paginación y tests (mínimo 5).
 - [ ] Código único, vigencia y usos validados en el FormRequest.
-- [ ] Test: cupón + descuento por rol no duplica el beneficio; cupón agotado no se consume.
+- [ ] Test: el pedido web guarda el cupón como único descuento aunque el usuario tenga rol, la venta del POS no registra cupón y el cupón agotado no se consume.
 
 ---
 

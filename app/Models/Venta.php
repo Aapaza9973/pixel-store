@@ -36,7 +36,10 @@ class Venta extends Model
         'operacion_id', 'fecha', 'user_id', 'cliente_id', 'total',
         'descuento', 'descuento_porcentaje', 'autorizado_por',
         'puntos_canjeados', 'estado', 'origen', 'cotizacion_id',
-        'token_confirmacion', 'confirmado_en',
+        'token_confirmacion', 'confirmado_en', 'recordatorio_enviado_en',
+        'tipo_entrega', 'costo_envio', 'cupon_id', 'descuento_cupon',
+        // HU-S3-07: atribución del pedido web.
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
     ];
 
     protected $casts = [
@@ -46,11 +49,19 @@ class Venta extends Model
         'descuento_porcentaje' => 'decimal:2',
         'puntos_canjeados' => 'integer',
         'confirmado_en' => 'datetime',
+        'recordatorio_enviado_en' => 'datetime',
+        'costo_envio' => 'decimal:2',
+        'descuento_cupon' => 'decimal:2',
     ];
 
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);
+    }
+
+    public function cupon(): BelongsTo
+    {
+        return $this->belongsTo(Cupon::class);
     }
 
     public function vendedor(): BelongsTo
@@ -71,6 +82,11 @@ class Venta extends Model
     public function pagos(): HasMany
     {
         return $this->hasMany(Pago::class, 'venta_id');
+    }
+
+    public function comprobantes(): HasMany
+    {
+        return $this->hasMany(ComprobantePago::class, 'venta_id');
     }
 
     public function devoluciones(): HasMany

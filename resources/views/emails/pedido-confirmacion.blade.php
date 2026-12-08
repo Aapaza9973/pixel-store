@@ -20,6 +20,20 @@
                     <strong style="color:#f8fafc;">{{ \App\Support\Dinero::formatear((float) $venta->total) }}</strong>.
                     Reservamos el stock para vos.
                 </p>
+                @if ((float) $venta->descuento_cupon > 0)
+                    <p style="margin:0 0 12px;">
+                        Cupón{{ $venta->cupon ? ' '.$venta->cupon->codigo : '' }} aplicado:
+                        <strong style="color:#f8fafc;">− {{ \App\Support\Dinero::formatear((float) $venta->descuento_cupon) }}</strong>.
+                    </p>
+                @endif
+                @if ((float) $venta->costo_envio > 0)
+                    <p style="margin:0 0 12px;">
+                        Incluye envío por delivery:
+                        <strong style="color:#f8fafc;">{{ \App\Support\Dinero::formatear((float) $venta->costo_envio) }}</strong>.
+                    </p>
+                @else
+                    <p style="margin:0 0 12px;">Entrega: retiro en tienda, sin costo de envío.</p>
+                @endif
                 <p style="margin:0 0 20px;">
                     Podés confirmarlo o cancelarlo con los botones de abajo. El enlace es personal:
                     no lo compartas.
@@ -46,7 +60,9 @@
             <td style="padding:0 24px 24px;font-size:12px;line-height:1.6;color:#64748b;border-top:1px solid #1f2937;">
                 <p style="margin:16px 0 0;">
                     Si no reconocés este pedido, ignora este correo o escríbenos.
-                    El pago se coordina al entregar.
+                    Podés pagar en línea o subir el comprobante de tu transferencia desde la
+                    página del pedido que se abre al terminar la compra; también podés
+                    coordinar el pago al recibir la compra.
                 </p>
             </td>
         </tr>

@@ -1,7 +1,7 @@
 # 10 — Manual de usuario — Pixel Store
 
-**Versión**: 1.0 · **Fecha**: 2026-11-25
-**Alcance**: Punto de Venta (POS), catálogo público, inventario, comprobantes, devoluciones y cierre de caja.
+**Versión**: 1.1 · **Fecha**: 2026-12-06
+**Alcance**: Punto de Venta (POS), catálogo público, pedidos web (pago en línea, cupones, envío y comprobante), inventario, comprobantes, devoluciones y cierre de caja.
 **Audiencia**: vendedores, cajeros, encargados de inventario y administradores de Pixel Store.
 
 > **Nota de numeración**: este archivo comparte el prefijo `10` con
@@ -11,7 +11,10 @@
 Este manual describe **lo que la aplicación hace hoy**, con los nombres exactos de
 botones, campos y mensajes. Cuando una función depende de un tercero (facturación
 electrónica, WhatsApp, pasarela de pago) se dice explícitamente y se enlaza la
-decisión en [`17 — Alcance externo`](17-alcance-externo.md).
+decisión en [`17 — Alcance externo`](17-alcance-externo.md). El cobro con
+**PagosYa** está integrado, pero se probó solo en sandbox: la homologación en
+producción depende de T01 y T40
+([`19 — Decisión de cobro`](19-decision-cobro-sprint-3.md)).
 
 ---
 
@@ -25,9 +28,12 @@ decisión en [`17 — Alcance externo`](17-alcance-externo.md).
 6. [Ventas, anulación y devoluciones](#6-ventas-anulación-y-devoluciones)
 7. [Cierre de caja](#7-cierre-de-caja)
 8. [Catálogo público](#8-catálogo-público)
-9. [Inventario](#9-inventario)
-10. [Problemas frecuentes](#10-problemas-frecuentes)
-11. [Lo que este manual no cubre](#11-lo-que-este-manual-no-cubre)
+9. [Mi pedido y comprobante de pago](#9-mi-pedido-y-comprobante-de-pago)
+10. [Cupones](#10-cupones)
+11. [Tarifas de envío](#11-tarifas-de-envío)
+12. [Inventario](#12-inventario)
+13. [Problemas frecuentes](#13-problemas-frecuentes)
+14. [Lo que este manual no cubre](#14-lo-que-este-manual-no-cubre)
 
 ---
 
@@ -123,7 +129,7 @@ El dashboard resume el estado del negocio en cuatro indicadores y dos bloques:
 
 El dashboard se calcula al abrir la página. Para seguimiento continuo del
 inventario, usar `/admin/inventario`, que refresca sus indicadores cada 30 s
-(ver §9).
+(ver §12).
 
 ---
 
@@ -259,7 +265,7 @@ reintenta por un corte de red, la venta no se duplica.
 | **Serie no disponible** | La serie fue vendida o reservada | Elegir otra serie |
 | **Pago insuficiente** | La suma de pagos no cubre el total | Agregar o corregir un pago |
 | **Descuento requiere autorización** | Supera el máximo del rol | Bajar el descuento o pedir autorización |
-| **Este producto no tiene series disponibles** | No hay series cargadas para ese producto | Cargarlas en **Números de Serie** (§9.4) |
+| **Este producto no tiene series disponibles** | No hay series cargadas para ese producto | Cargarlas en **Números de Serie** (§12.4) |
 | **Confirmar venta** deshabilitado | Falta pago o falta serie | Revisar los avisos bajo el botón |
 
 ---
@@ -415,20 +421,160 @@ favorito (corazón) y:
 1. **Carrito** (barra superior) abre el panel lateral con líneas, cantidades,
    **Quitar**, **Subtotal** e **Ir a pagar**.
 2. En **Finalizar compra** se completan **Nombre completo**, **NIT / CI**,
-   **Teléfono**, **Correo electrónico** y **Dirección de entrega**.
-3. **Confirmar pedido** abre la página **Pedido #N recibido**: *Reservamos el stock
+   **Teléfono**, **Correo electrónico** y, si se tiene uno, el **Cupón de
+   descuento (opcional)** con el botón **Aplicar**.
+3. **¿Cómo querés recibir el pedido?**: **Retiro en tienda** (*Sin costo de
+   envío.*) o **Delivery**, que muestra el costo y, si corresponde, *gratis desde
+   Bs …*. Con delivery se habilita la **Dirección de entrega**. Si no hay tarifa
+   configurada, la opción dice *No disponible por ahora: escribinos para
+   coordinar.* y el servidor rechaza el delivery igual.
+4. El resumen muestra **Subtotal**, **Descuento por cupón** (solo si hay uno
+   aplicado), **Envío** (con la marca *(delivery)* cuando corresponde) y
+   **Total**. El total definitivo se recalcula en el servidor al confirmar: un
+   cupón nunca deja el total en negativo ni supera el descuento autorizado al
+   rol.
+5. **Confirmar pedido** abre la página **Pedido #N recibido**: *Reservamos el stock
    y dejamos el pedido en estado Pendiente. Te contactamos al … para coordinar la
    entrega y el pago.* El pedido queda como venta **Pendiente**, **reserva stock**
    y aparece en **Pedidos web**.
-4. El pago se coordina al recibir el pedido; desde **Pedidos web** el personal
-   registra el pago o cancela el pedido (cancelar libera el stock reservado).
+6. Para pagar, el comprador entra a **Mi pedido** con el número y el código de 48
+   caracteres: puede **Pagar mi pedido** en línea, **Subir comprobante** de una
+   transferencia o **Cancelar pedido** (§9).
 
 **Favoritos**: el corazón de cada tarjeta guarda el producto; **Favoritos** en la
 navegación muestra la lista y el contador.
 
 ---
 
-## 9. Inventario
+## 9. Mi pedido y comprobante de pago
+
+**Entrada**: `/mi-pedido` — enlace **Mi pedido** en la navegación (en pantallas
+chicas, el icono de paquete junto al carrito) y el pie de cualquier página del
+catálogo público, **Ver mi pedido** en la página **Pedido
+#N recibido** y los enlaces del correo de confirmación. No requiere sesión.
+
+### 9.1 Consultar el pedido
+
+1. Escribir el **Número de pedido** (seis dígitos, por ejemplo `000123`) y el
+   **Código del pedido** (48 caracteres). El código viaja en los enlaces del
+   correo de confirmación (confirmar o cancelar). Si la compra se terminó en este
+   mismo navegador, ambos campos se completan solos.
+2. Pulsar **Buscar pedido**.
+
+La ficha muestra fecha, unidades, estado, las líneas con su subtotal, el total y,
+si los hay, los **Comprobantes enviados** con su estado y motivo de rechazo.
+
+| Situación | Qué muestra |
+|---|---|
+| Número y código no coinciden | *No encontramos un pedido con ese número y código. Revisá el correo de confirmación.* |
+| Número o código con formato inválido | 404: la página no revela si el pedido existe |
+
+### 9.2 Acciones sobre un pedido `Pendiente`
+
+| Acción | Qué hace |
+|---|---|
+| **Pagar mi pedido** | Abre la página de pago. Con `PAGOS_MODO=produccion` lleva al checkout de PagosYa; en simulación avisa **Modo simulación** (*Esto no cobra dinero real…*). Solo la confirmación del proveedor acredita el pago: volver del checkout **no** marca el pedido como pagado. |
+| **Subir comprobante** | Abre el formulario de §9.3. |
+| **Cancelar pedido** | Pide confirmación (*¿Cancelar el pedido #000123? Se libera el stock reservado.*), reingresa el stock y confirma cuántas unidades se liberaron. |
+
+### 9.3 Subir el comprobante de una transferencia
+
+1. Abrir el enlace **Subir comprobante** (ruta
+   `/pedido/{pedido}/comprobante/{código}`).
+2. Adjuntar la **Foto o PDF de la transferencia**: JPG, PNG o PDF, máximo 5 MB.
+3. Pulsar **Enviar comprobante**. Aparece **Comprobante recibido**: *Lo revisamos
+   y te avisamos por correo cuando el pago quede confirmado. No hace falta
+   enviarlo de nuevo.*
+
+| Situación | Qué muestra |
+|---|---|
+| Estado del comprobante | Etiqueta **Comprobante pendiente**, **Comprobante aprobado** o **Comprobante rechazado** |
+| Archivo no válido | *El comprobante tiene que ser una foto (JPG o PNG) o un PDF.* |
+| Archivo demasiado grande | Máximo 5 MB |
+| Pedido ya cobrado o cancelado | *Este pedido ya está pagado.* o *… ya está cancelada.*, seguido de *Si necesitás enviar algo, escribinos con el número de pedido.* |
+| Subida nueva | La anterior pasa a **Rechazado** con el motivo *Reemplazado por una subida nueva del comprador*: un pedido tiene un solo comprobante **Pendiente** a la vez |
+
+El archivo queda en el disco privado del servidor: se descarga solo desde
+**Pedidos web** con permiso `ver ventas`, nunca por una URL pública.
+
+---
+
+## 10. Cupones
+
+**Entrada**: sidebar → **Cupones** (`/admin/cupones`), grupo **Catálogo**.
+**Permiso**: `ver cupones`; crear, editar y eliminar tienen el suyo y hoy son solo
+de Admin ([`04`](04-roles-permisos.md)).
+
+### 10.1 Listado
+
+Columnas **Código**, **Descuento**, **Condiciones** (*Desde Bs …* o —), **Usos**
+(`usados / máximo`, con `∞` si no tiene límite), **Vigencia**, **Estado** y
+**Acciones**.
+
+| Estado | Significado |
+|---|---|
+| **Vigente** (verde) | Activo, dentro de fechas y con usos disponibles |
+| **Agotado** (rojo) | Llegó a sus usos máximos |
+| **Inactivo** (gris) | Desactivado o fuera de la vigencia |
+
+Filtros: **Buscar** (por código) y **Estado** (**Todos**, **Activos**,
+**Inactivos**, **Agotados**). El botón **Filtrar** aplica.
+
+### 10.2 Crear o editar
+
+**Nuevo cupón** → formulario con:
+
+| Campo | Detalle |
+|---|---|
+| **Código** | Se guarda en mayúsculas; es el que escribe el comprador |
+| **Tipo** | **Porcentaje** o **Monto fijo** |
+| **Valor** | Porcentaje sobre el subtotal (máximo 100) o monto en bolivianos |
+| **Compra mínima (Bs)** | Opcional |
+| **Usos máximos** | Vacío = sin límite |
+| **Vigente desde** / **Vigente hasta** | Opcionales |
+| **Activo** | Marcado por defecto |
+
+**Guardar cupón** crea el cupón; **Editar** reabre el mismo formulario y
+**Eliminar** pide confirmación. El uso se descuenta dentro de la transacción de la
+venta: si la venta falla, el cupón no se consume.
+
+---
+
+## 11. Tarifas de envío
+
+**Entrada**: sidebar → **Tarifas de envío** (`/admin/tarifas-envio`).
+**Permiso**: `ver tarifas`, hoy solo de Admin.
+
+### 11.1 Listado
+
+Columnas **Tarifa**, **Tipo**, **Monto**, **Condición** (*Gratis desde Bs …* o
+*Zona: …*), **Estado** (**Activa** / **Inactiva**) y **Acciones** (**Editar**,
+**Eliminar** con confirmación).
+
+Si no hay ninguna cargada: *No hay tarifas configuradas. El checkout bloqueará el
+delivery hasta que cargues una.*
+
+### 11.2 Crear o editar
+
+| Campo | Detalle |
+|---|---|
+| **Nombre** | Cómo se identifica la tarifa en el listado |
+| **Tipo** | **Fija** (un monto para todo delivery), **Por zona** (monto por zona) o **Gratis desde monto** |
+| **Monto (Bs)** | Costo del envío |
+| **Zona** | Solo con tipo *Por zona* |
+| **Envío gratis desde (Bs)** | Solo con tipo *Gratis desde monto* |
+| **Activa** | Marcada por defecto |
+
+**Guardar tarifa** aplica el cambio al checkout.
+
+**Cómo se elige el costo**: el retiro en tienda siempre cuesta 0. Para delivery se
+usa la tarifa **por zona** que coincida con la dirección; si no hay, la **fija**;
+si tampoco, la de **gratis desde monto**. Sin ninguna tarifa activa, el checkout
+bloquea el delivery con un mensaje al comprador en vez de cobrar 0 por error.
+
+---
+
+## 12. Inventario
 
 **Entrada**: sidebar → **Inventario** (`/admin/inventario`).
 
@@ -436,7 +582,7 @@ navegación muestra la lista y el contador.
 > Admin e Inventario entran; Vendedor, Cajero y Cliente reciben **403** y el
 > intento queda auditado.
 
-### 9.1 Indicadores
+### 12.1 Indicadores
 
 Los cuatro indicadores (**Productos totales**, **Stock bajo**, **Agotados**,
 **Valor del inventario**) se refrescan **cada 30 segundos sin recargar** mientras
@@ -447,13 +593,13 @@ pestaña), el número se actualiza solo.
 > de productos críticos no se refrescan solas: se actualizan al recargar. Es una
 > decisión documentada, no un fallo.
 
-### 9.2 Stock por categoría y por ubicación
+### 12.2 Stock por categoría y por ubicación
 
 - **Stock por categoría**: barras con la suma de unidades por categoría.
 - **Resumen por ubicación**: total por tienda/almacén y su tipo. Si no hay
   ubicaciones con stock, muestra *No hay ubicaciones con stock registrado.*
 
-### 9.3 Productos críticos
+### 12.3 Productos críticos
 
 Tabla con **Producto**, **SKU**, **Categoría**, **Stock** (badge rojo), **Umbral** y
 **Reponer**, que abre la edición del producto. Cuando todo está sano:
@@ -466,7 +612,7 @@ Para cambiar la cantidad:
   cantidad. Útil para mover unidades entre tienda y almacén sin perder
   trazabilidad.
 
-### 9.4 Números de serie
+### 12.4 Números de serie
 
 **Entrada**: sidebar → **Números de Serie** (`/admin/series`).
 
@@ -486,7 +632,7 @@ Para cambiar la cantidad:
 La **Garantía** es la fecha hasta la que el cliente tiene cobertura y se ve en la
 columna correspondiente de esta lista.
 
-### 9.5 Alertas de stock
+### 12.5 Alertas de stock
 
 **Entrada**: campana de la cabecera o sidebar → **Alertas**.
 
@@ -498,7 +644,7 @@ columna correspondiente de esta lista.
 
 ---
 
-## 10. Problemas frecuentes
+## 13. Problemas frecuentes
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
@@ -511,19 +657,24 @@ columna correspondiente de esta lista.
 | Una tarjeta del catálogo dice **Sin imagen** | El producto no tiene imagen principal | Cargar la galería desde el producto |
 | **Agotado** en la ficha pero hay stock en el panel | Diferencia entre stock publicado y reservas | Verificar stock y umbral del producto |
 | La factura dice **simulación** | No hay proveedor SIN contratado | Es el comportamiento esperado ([`17`](17-alcance-externo.md)) |
-| No se puede pagar en línea desde el catálogo | El checkout coordina pago contra entrega | Registrar el pago en **Pedidos web** |
+| **Modo simulación** al pagar en línea | `PAGOS_MODO` no está en `produccion` | Es el comportamiento esperado en pruebas; con la pasarela en producción redirige a PagosYa |
+| **Delivery** dice *No disponible por ahora* | No hay tarifa de envío activa | Cargarla en **Tarifas de envío** (§11) |
+| El cupón no aplica | Código inactivo, vencido, agotado o bajo la compra mínima | Revisarlo en **Cupones** (§10) |
+| El comprobante quedó **Rechazado** | El motivo se ve en **Mi pedido** | Subir uno nuevo: reemplaza al anterior |
+| No encuentro el seguimiento del pedido | Falta el número o el código de 48 caracteres | Abrir los enlaces del correo de confirmación |
 
 ---
 
-## 11. Lo que este manual no cubre
+## 14. Lo que este manual no cubre
 
 - **Facturación fiscal real** (SIN/CUCU): bloqueada por credenciales del proveedor;
   hoy la pantalla advierte el modo simulación.
 - **Notificaciones salientes por WhatsApp**: requieren cuenta Business y plantillas
   aprobadas; el aviso de pedidos va por correo.
-- **Pasarela de pago en línea** (Stripe/PayPal/QR automático): el QR y la
-  transferencia se registran como método de pago con referencia, no hay cobro
-  automático.
+- **Cobro real con pasarela**: PagosYa está integrado, pero se validó solo en
+  sandbox; la homologación en producción depende de T01 (cotización y contrato) y
+  T40 (compra real E2E), ver [`18 — Plan Sprint 3`](18-plan-sprint-3.md). El QR y
+  la transferencia se registran como método de pago con referencia.
 - **Impresión física**: se verificó la regla de paginación (80 mm y A4) y el
   contenido renderizado, no el corte del papel ni una impresora concreta.
 - **Móvil**: la validación manual se hizo en Chromium de escritorio.
@@ -540,5 +691,9 @@ columna correspondiente de esta lista.
   cinco puntos probados y las capturas.
 - [`04 — Roles y permisos`](04-roles-permisos.md): matriz completa.
 - [`17 — Alcance externo`](17-alcance-externo.md): qué queda fuera y por qué.
+- [`18 — Plan del Sprint 3`](18-plan-sprint-3.md): tareas T41–T49, gates y estado
+  del cobro.
+- [`19 — Decisión de cobro`](19-decision-cobro-sprint-3.md): opciones evaluadas y
+  contrato técnico de PagosYa.
 - [`skills/frontend-design.md`](../skills/frontend-design.md): tokens y reglas de la
   identidad Obsidian.

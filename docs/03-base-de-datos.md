@@ -11,7 +11,7 @@ Diseño del schema, relaciones y seeders.
 | Motor | PostgreSQL 18.6 |
 | Codificación | UTF8 |
 | Collation | en_US.UTF-8 (o es_BO.UTF-8) |
-| Total de tablas | 56 (47 del schema dump + 6 de migraciones + 3 de Telescope) |
+| Total de tablas | 60 al 2026-12-06 (47 del schema dump + 10 de migraciones + 3 de Telescope) |
 | Tipos ENUM | 20 |
 | Índices de búsqueda | 20+ |
 | Extensiones | `pg_trgm`, `unaccent` |
@@ -108,10 +108,12 @@ Este archivo se carga automáticamente con `php artisan migrate:fresh` (gracias 
 | `cache`, `cache_locks` | Cache |
 | `jobs`, `job_batches`, `failed_jobs` | Colas |
 
-> Estos grupos suman **47 tablas** (las del `pgsql-schema.sql`). La base actual
-> tiene **56**: se agregan 6 por migraciones posteriores (`cierre_caja_pagos`,
-> `favoritos`, `ingresos`, `orden_compra_recepcion`,
-> `orden_compra_recepcion_items`, `password_histories`) y 3 de Telescope.
+> Estos grupos suman **47 tablas** (las del `pgsql-schema.sql`). Al 2026-12-06 la
+> base tiene **60**: se agregan 10 por migraciones posteriores
+> (`cierre_caja_pagos`, `favoritos`, `ingresos`, `orden_compra_recepcion`,
+> `orden_compra_recepcion_items`, `password_histories`, más las del Sprint 3:
+> `pago_eventos` T02, `comprobantes_pago` T06, `cupones` T33 y `tarifas_envio`
+> T45) y 3 de Telescope.
 
 ---
 

@@ -28,13 +28,17 @@
 <div class="mx-auto max-w-5xl space-y-8"
      x-data="{ activa: '{{ $principal?->path ?? '' }}' }">
 
-    {{-- Migas --}}
-    <nav class="flex items-center gap-2 font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">
+    {{-- HU-S3-06: migas de pan navegables. --}}
+    <nav aria-label="Migas de pan" class="flex flex-wrap items-center gap-2 font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">
         <a href="{{ route('home') }}" class="transition hover:text-on-surface">Inicio</a>
-        <span>/</span>
-        <span class="text-on-surface-variant">{{ $producto->categoria?->nombre ?? 'Sin categoría' }}</span>
-        <span>/</span>
-        <span class="text-on-surface">{{ $producto->nombre }}</span>
+        <span aria-hidden="true">/</span>
+        <a href="{{ route('catalogo.index') }}" class="transition hover:text-on-surface">Catálogo</a>
+        <span aria-hidden="true">/</span>
+        @if ($producto->categoria)
+            <a href="{{ route('catalogo.index', ['categoria_id' => $producto->categoria->id]) }}" class="transition hover:text-on-surface">{{ $producto->categoria->nombre }}</a>
+        @endif
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" class="text-on-surface">{{ $producto->nombre }}</span>
     </nav>
 
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
@@ -215,8 +219,10 @@
 @endsection
 
 @push('head')
-    <script type="application/ld+json">
-        {!! json_encode(array_filter([
+    @php
+        $jsonSeo = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+
+        $productoSeo = array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'Product',
             'name' => $producto->nombre,
@@ -233,6 +239,40 @@
                 'availability' => $disponibleSeo ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                 'itemCondition' => 'https://schema.org/NewCondition',
             ],
-        ], static fn ($valor) => $valor !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        ], static fn ($valor) => $valor !== null);
+
+        $migasSeo = [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Catálogo', 'item' => route('catalogo.index')],
+        ];
+
+        if ($producto->categoria) {
+            $migasSeo[] = [
+                '@type' => 'ListItem',
+                'position' => count($migasSeo) + 1,
+                'name' => $producto->categoria->nombre,
+                'item' => route('catalogo.index', ['categoria_id' => $producto->categoria->id]),
+            ];
+        }
+
+        $migasSeo[] = [
+            '@type' => 'ListItem',
+            'position' => count($migasSeo) + 1,
+            'name' => $producto->nombre,
+            'item' => route('catalogo.producto', $producto->slug),
+        ];
+
+        $breadcrumbSeo = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => $migasSeo,
+        ];
+    @endphp
+
+    <script type="application/ld+json">
+        {!! json_encode($productoSeo, $jsonSeo) !!}
+    </script>
+    <script type="application/ld+json">
+        {!! json_encode($breadcrumbSeo, $jsonSeo) !!}
     </script>
 @endpush

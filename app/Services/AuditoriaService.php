@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\ComprobantePago;
 use App\Models\LogAuditoria;
 use App\Models\User;
 
@@ -104,6 +105,34 @@ class AuditoriaService
         } catch (\Throwable $e) {
             report($e);
         }
+    }
+
+    /**
+     * Registra la aprobación o el rechazo de un comprobante de transferencia.
+     *
+     * Va dentro de la transacción de la conciliación: si la auditoría falla,
+     * el comprobante no queda aprobado ni rechazado sin rastro de quién lo hizo.
+     *
+     * @param  array<string, mixed>  $datosAnteriores
+     * @param  array<string, mixed>  $datosNuevos
+     */
+    public function registrarConciliacionComprobante(
+        ComprobantePago $comprobante,
+        int $userId,
+        string $accion,
+        array $datosAnteriores,
+        array $datosNuevos
+    ): LogAuditoria {
+        return LogAuditoria::create([
+            'user_id' => $userId,
+            'accion' => $accion,
+            'modelo' => ComprobantePago::class,
+            'modelo_id' => $comprobante->id,
+            'datos_anteriores' => $datosAnteriores,
+            'datos_nuevos' => $datosNuevos,
+            'ip' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
     }
 
     /**

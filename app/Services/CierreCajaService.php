@@ -44,11 +44,14 @@ class CierreCajaService
     {
         $dia = $this->normalizarFecha($fecha);
 
+        // T47: la caja se cierra por la **fecha del pago**, no por la fecha en
+        // que se creó el pedido. Un pedido de ayer cobrado hoy entra en el
+        // cierre de hoy, que es cuando el dinero llegó.
         $sumas = DB::table('pagos')
             ->join('ventas', 'ventas.id', '=', 'pagos.venta_id')
             ->whereIn('ventas.estado', self::ESTADOS_COBRADOS)
             ->where('pagos.estado', 'Completado')
-            ->whereDate('ventas.fecha', $dia)
+            ->whereDate('pagos.created_at', $dia)
             ->when($userId !== null, fn ($query) => $query->where('ventas.user_id', $userId))
             ->groupBy('pagos.metodo')
             ->selectRaw('pagos.metodo, sum(pagos.monto) as total')

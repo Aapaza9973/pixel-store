@@ -152,8 +152,14 @@ class ReporteServiceTest extends TestCase
     public function test_metodos_pago_mas_usados_cuenta_y_suma(): void
     {
         $venta = $this->crearVenta('2026-03-02', 300);
-        Pago::create(['venta_id' => $venta->id, 'monto' => 200, 'metodo' => 'Efectivo', 'estado' => 'Completado']);
-        Pago::create(['venta_id' => $venta->id, 'monto' => 100, 'metodo' => 'Tarjeta', 'estado' => 'Completado']);
+
+        // T47: el reporte agrupa por la fecha del **cobro**, así que los pagos
+        // de una venta de marzo llevan fecha de marzo.
+        $efectivo = Pago::create(['venta_id' => $venta->id, 'monto' => 200, 'metodo' => 'Efectivo', 'estado' => 'Completado']);
+        $efectivo->forceFill(['created_at' => '2026-03-02 10:00:00'])->save();
+
+        $tarjeta = Pago::create(['venta_id' => $venta->id, 'monto' => 100, 'metodo' => 'Tarjeta', 'estado' => 'Completado']);
+        $tarjeta->forceFill(['created_at' => '2026-03-02 10:05:00'])->save();
 
         $filas = $this->servicio->metodosPagoMasUsados('2026-03-01', '2026-03-31');
 

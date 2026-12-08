@@ -34,7 +34,8 @@
             @if ($venta->cliente?->telefono)
                 al {{ $venta->cliente->telefono }}
             @endif
-            para coordinar la entrega y el pago.
+            para coordinar la entrega. Podés pagar en línea o subir el comprobante de una
+            transferencia desde los botones de abajo.
         </p>
     </div>
 
@@ -67,6 +68,24 @@
                 @endforeach
             </tbody>
             <tfoot class="bg-surface-container-low">
+                @if ((float) $venta->descuento_cupon > 0)
+                    <tr>
+                        <th colspan="3" class="px-4 py-2 text-right font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">
+                            Descuento{{ $venta->cupon ? ' ('.$venta->cupon->codigo.')' : '' }}
+                        </th>
+                        <th class="px-4 py-2 text-right tabular-nums text-emerald-400">
+                            − {{ \App\Support\Dinero::formatear((float) $venta->descuento_cupon) }}
+                        </th>
+                    </tr>
+                @endif
+                @if ((float) $venta->costo_envio > 0)
+                    <tr>
+                        <th colspan="3" class="px-4 py-2 text-right font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Envío (delivery)</th>
+                        <th class="px-4 py-2 text-right tabular-nums text-on-surface-variant">
+                            {{ \App\Support\Dinero::formatear((float) $venta->costo_envio) }}
+                        </th>
+                    </tr>
+                @endif
                 <tr>
                     <th colspan="3" class="px-4 py-3.5 text-right font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Total</th>
                     <th class="px-4 py-3.5 text-right font-label-md text-label-md tabular-nums text-on-surface">
@@ -93,7 +112,8 @@
             <p class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Estado</p>
             <p class="mt-1.5 font-body-md text-body-md text-on-surface">{{ $venta->estado }}</p>
             <p class="font-body-sm text-body-sm text-on-surface-variant">
-                Pedido web del {{ $venta->fecha?->format('d/m/Y H:i') }} · pago al entregar
+                Pedido web del {{ $venta->fecha?->format('d/m/Y H:i') }} ·
+                {{ $venta->tipo_entrega === 'delivery' ? 'delivery' : 'retiro en tienda' }} · pago en línea, por transferencia o al entregar
             </p>
         </div>
     </div>
@@ -103,6 +123,12 @@
            class="inline-flex items-center rounded-obsidian-lg bg-primary-container px-4 py-2.5 font-body-md text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90">
             Volver al catálogo
         </a>
+        @if ($venta->token_confirmacion)
+            <a href="{{ route('pedido.mi', ['pedido' => $venta->id, 'token' => $venta->token_confirmacion]) }}"
+               class="inline-flex items-center rounded-obsidian-lg border border-outline-variant/40 px-4 py-2.5 font-body-md text-body-md font-medium text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface">
+                Ver mi pedido
+            </a>
+        @endif
         <a href="{{ route('catalogo.favoritos.index') }}"
            class="inline-flex items-center rounded-obsidian-lg border border-outline-variant/40 px-4 py-2.5 font-body-md text-body-md font-medium text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface">
             Ver mis favoritos

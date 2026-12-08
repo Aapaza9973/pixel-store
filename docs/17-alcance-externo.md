@@ -61,6 +61,10 @@ Cierre de los huecos del Sprint 1 y 2 que **no** se resolvieron con código en e
 ## 7. Decisión fiscal/legal de salida a producción (Sprint 3 — T49 / Gate G16)
 
 **Estado**: decisión formal para acta de salida (G16).  
+**Estado al 2026-12-07**: el texto de la decisión está escrito en este documento,
+pero el acta sigue sin firmar y **G16 permanece abierto**: su única dependencia
+pendiente es T40 (compra real E2E en producción). El corte del sprint va 42 de 49
+tareas cerradas y 89 de 108 h (`docs/18-plan-sprint-3.md` §0).  
 **Contexto**: El módulo de facturación electrónica (`FacturacionService` y `/admin/facturacion`) opera actualmente en **modo simulación**, generando XML de estructura referencial sin firma digital ni autorización tributaria del Servicio de Impuestos Nacionales (SIN).
 
 **Acuerdo operativo de lanzamiento**:

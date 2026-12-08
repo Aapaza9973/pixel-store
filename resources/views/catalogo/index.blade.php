@@ -2,6 +2,25 @@
 
 @section('title', 'Catálogo')
 
+{{-- HU-S3-06: canónica sin filtros; la página solo cuenta si no hay más filtros. --}}
+@php
+    $filtrosAdicionalesSeo = filled($filtros['buscar'] ?? null)
+        || filled($filtros['marca_id'] ?? null)
+        || filled($filtros['precio_min'] ?? null)
+        || filled($filtros['precio_max'] ?? null)
+        || ! empty($atributosAplicados)
+        || ($filtros['orden'] ?? 'novedades') !== 'novedades';
+
+    $canonicalSeo = route('catalogo.index', array_filter([
+        'categoria_id' => $filtros['categoria_id'] ?? null,
+        'page' => ! $filtrosAdicionalesSeo && $productos->currentPage() > 1
+            ? $productos->currentPage()
+            : null,
+    ]));
+@endphp
+
+@section('canonical', $canonicalSeo)
+
 @section('content')
 @php
     $ordenActual = $filtros['orden'] ?? 'novedades';

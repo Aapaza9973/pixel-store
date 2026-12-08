@@ -63,15 +63,24 @@ despliegues siguen funcionando.
    webhook `checkout.completed` con firma HMAC-SHA256 e idempotencia por
    `pago_eventos` (T02 y T44). El checkout lo crea `PagosYaService` y
    `pedido.pagar` redirige a `checkout_url`; el webhook exige que el **monto y la
-   moneda** del evento coincidan con el pedido antes de acreditar. El sandbox no
+   moneda** del evento coincidan con el pedido antes de acreditar. La consulta de
+   estado (`PagosYaService::consultarEstado`, T03) cubre el caso en que el
+   webhook no llega: devuelve el estado del checkout con su monto y moneda, y
+   solo `completed` acredita. Las rutas de retorno `pedido.pago.retorno` y
+   `pedido.pago.cancelado` (T04) lo usan al volver del checkout: informan el
+   estado real y nunca acreditan desde el navegador. El sandbox no
    devuelve `checkout_url` ni envía webhooks, así que el cobro real se homologa
    en producción con Bs 0,10 o Bs 1. G9 sigue **condicional** hasta la cotización
    escrita y el alta/contrato. Stripe no habilita cuentas de comercio en Bolivia.
-2. **SIN (CUCU / Libélula)**: firma digital, CUFD, envío y código de recepción;
+2. **Comprobante de transferencia (plan B)**: el comprador ya puede subir JPG,
+   PNG o PDF de hasta 5 MB desde `/pedido/{venta}/comprobante/{token}` (T06 y
+   T42). El archivo vive en el disco privado y el panel lo descarga con permiso
+   `ver ventas`; queda `Pendiente` hasta que la conciliación lo apruebe (T07).
+3. **SIN (CUCU / Libélula)**: firma digital, CUFD, envío y código de recepción;
    el esquema ya tiene las columnas (`cufd`, `respuesta_sin`, `codigo_recepcion`).
-3. **PDF fiscal**: hoy el detalle muestra el XML; el PDF con formato legal lo
+4. **PDF fiscal**: hoy el detalle muestra el XML; el PDF con formato legal lo
    emite el proveedor.
-4. **WhatsApp saliente**: requiere cuenta Business y plantillas aprobadas; hoy la
+5. **WhatsApp saliente**: requiere cuenta Business y plantillas aprobadas; hoy la
    cotización se comparte con un enlace `wa.me` y el aviso del pedido va por correo.
 
 Cerrado después de este corte: **filtros EAV** (`atributos[id]=valor`) y búsqueda

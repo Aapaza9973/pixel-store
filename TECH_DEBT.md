@@ -5,6 +5,22 @@ prioridad y sprint objetivo.
 
 ---
 
+## Corte del Sprint 3 al 2026-12-07
+
+Estado según `Doc requerimientos/Backlog Sprint 3.xlsx` (hoja 2) y
+`Doc requerimientos/Cronograma Sprint 3.xlsx` (hoja 3): **42 de 49 tareas
+cerradas** y **89 de 108 h**. Las pendientes por dependencia externa son **T01**
+(Jose: cotización escrita y contrato del proveedor de cobro) y **T40** (Einar:
+compra real E2E en producción, cierre de caja y acta de G16). Las otras 5 tareas
+abiertas son T02, T03 y T04 —con el código escrito pero en «En progreso» porque su
+criterio incluye la homologación real que depende de T01— y T28/T31 (Rich Results
+y Search Console, que se validan con cuentas externas).
+
+En este archivo `[x]` significa **resuelto en código**; no equivale a «Completada»
+en el backlog. Por eso T02–T04 están marcadas acá y siguen abiertas allá.
+
+---
+
 ## 🔴 Prioridad alta
 
 ### Auth — Bloquear login de usuario inactivo de raíz
@@ -138,6 +154,119 @@ prioridad y sprint objetivo.
       `Pendiente` hasta el webhook: el retorno del navegador no acredita nada.
 - [x] **Monto y moneda en el webhook**: un evento firmado con otro monto u otra
       divisa se registra en `pago_eventos`, no acredita y se loguea como error.
+- [x] **T03 (2026-12-05)**: `PagosYaService::consultarEstado()` consulta
+      `GET get-checkout-status?checkout_id=<uuid>` (query param, según la doc del
+      proveedor) y devuelve `EstadoCheckout`
+      (`pending` · `processing` · `completed` · `expired` · `failed` ·
+      `cancelled`), con monto, moneda y `order_id`. Solo `completed` acredita;
+      un estado fuera del contrato no acredita. Un 404, 429, 401 o una caída del
+      proveedor se traducen en `DomainException` con mensaje de usuario y log.
+      `PagoEstadoCheckoutTest` (13 tests). Falta homologar la consulta contra el
+      proveedor real: el sandbox no devuelve `status_url`.
+- [x] **T04 (2026-12-05)**: rutas de retorno `pedido.pago.retorno` y
+      `pedido.pago.cancelado` como `success_url` / `cancel_url` del checkout. Al
+      crear el checkout se guarda el `checkout_id` en `pagos.referencia` con
+      estado `Pendiente`; el retorno consulta el estado real y lo muestra, pero
+      **no acredita** (solo el webhook firmado), avisa cuando el banco confirmó
+      sin webhook y ofrece reintentar cuando el checkout venció. El webhook pasó
+      a `updateOrCreate` para marcar `Completado` esa misma fila, y
+      `metodosPagoMasUsados` filtra `pagos.estado = 'Completado'`.
+      `PagoRetornoTest` (9 tests).
+- [x] **T06 / T42 (2026-12-05)**: tabla `comprobantes_pago` + subida pública
+      del comprobante de transferencia por token (`pedido.comprobante`). El
+      archivo va al disco privado (`storage/app/private`), se aceptan JPG/PNG/PDF
+      hasta 5 MB y queda `Pendiente`; un segundo envío rechaza el pendiente
+      anterior con motivo. El panel lo descarga por
+      `admin.pedidos-web.comprobante` con permiso `ver ventas`.
+      `ComprobantePagoTest` (11 tests).
+- [x] **T07 / T09 (2026-12-05)**: `ConciliacionService::aprobar/rechazar`.
+      Aprobar marca el comprobante, cobra el pedido con
+      `VentaService::pagarPedidoWeb` (mismo ingreso que el mostrador) y escribe
+      `logs_auditoria` (`aprobar_comprobante`); una segunda aprobación lanza
+      `DomainException` y no duplica el ingreso. Rechazar exige motivo, deja el
+      pedido en `Pendiente` y audita `rechazar_comprobante`. Un comprobante ya
+      revisado no se vuelve a tocar ni si el pedido está pagado o cancelado.
+      `ConciliacionComprobanteTest` (7 tests).
+- [x] **T08 (2026-12-05)**: botones Aprobar (confirm) y Rechazar (modal con
+      motivo) en `admin/pedidos-web/show`, rutas
+      `admin.pedidos-web.comprobante.aprobar|rechazar` con permiso `editar ventas`.
+      `ConciliacionPanelTest` (7 tests).
+- [x] **T47 (2026-12-05)**: `VentaService::pagarPedidoWeb` acepta método y
+      referencia y deja **un** `Pago` `Completado` por venta (reutiliza la fila
+      del checkout). La aprobación de un comprobante lo registra como
+      `Transferencia` (`COMPROBANTE-{id}`), el cobro simulado como `Tarjeta` y
+      «Marcar como pagado» como `Efectivo`. `CierreCajaService` y
+      `ReporteService::metodosPagoMasUsados` ahora usan `pagos.created_at`
+      (fecha contable); los reportes de ventas siguen con `ventas.fecha`.
+      `CierreCajaWebTest` (8 tests). El reporte de caja
+      (`admin.caja.reporte`) lista las ventas cobradas por `pagos.created_at`
+      (no por `ventas.fecha`), muestra la hora del cobro y suma en un pie el
+      total listado, que es el mismo número del encabezado. Queda abierto: descripción del método
+      «Otro» en caja y la conciliación manual de pagos sin pedido.
+- [x] **T48 (2026-12-05)**: los pedidos web usan sus propios permisos: bandeja
+      y detalle `ver pedidos`, cobrar/aprobar/rechazar `confirmar pedidos`,
+      cancelar `cancelar pedidos` (Admin; el Vendedor no cancela, según
+      `docs/04`). El sidebar y los botones siguen el mismo permiso y el modal de
+      cancelación ya no se renderiza sin `cancelar pedidos`.
+      `PedidoWebPermisosTest` (6 tests).
+- [x] **T10–T13 / T43 (2026-12-05)**: `NotificacionPedidoService` envía los cinco
+      correos de posventa (pago aprobado, pago rechazado con motivo y enlace,
+      pedido cancelado, recordatorio por vencer y aviso interno). La cancelación
+      sale desde `VentaService::cancelarPedidoWeb`, así el panel, el enlace del
+      comprador y `pedidos:expirar` mandan el mismo correo con su motivo. El
+      aviso interno va a `mail.pedidos.destinatario`
+      (`MAIL_PEDIDOS_DESTINATARIO`), nunca hardcodeado. `pedidos:recordar` avisa
+      6 h antes del vencimiento y marca `ventas.recordatorio_enviado_en` solo si
+      el correo salió, para reintentar sin duplicar. Un SMTP caído se reporta y
+      no revierte la transición. `PedidoNotificacionesTest` (7 tests).
+- [x] **T14–T17 (2026-12-05)**: `/mi-pedido` con número + token de 48 caracteres
+      (`hash_equals`, 404 sin token distinto, `throttle:10,1` en lectura y
+      `5,1` al cancelar). El checkout guarda `{pedido, token}` en
+      `localStorage` y la página permite ver estado, detalle, comprobantes,
+      pagar, subir comprobante y cancelar liberando el stock.
+      `MiPedidoTest` (7 tests).
+- [x] **T18–T23 / T45 (2026-12-05)**: `ventas.tipo_entrega` y `ventas.costo_envio`;
+      el envío lo calcula `EnvioService` (retiro 0, tarifa por zona según la
+      dirección, fija o gratis desde monto) y se suma al total del pedido, que
+      es el mismo número del correo, la página de gracias, el comprobante A4 y
+      el cierre de caja. Delivery sin tarifa configurada bloquea el checkout con
+      422 en vez de cobrar 0. CRUD de `tarifas_envio` (7 rutas, policy con
+      permisos `ver/crear/editar/eliminar tarifas`, seeder con tarifa fija de
+      Bs 15). `CheckoutEntregaTest` (6) y `TarifaEnvioTest` (9).
+      Queda abierto: el costo del delivery en el checkout usa la tarifa general
+      (la zona se resuelve al confirmar) y no hay snapshot de dirección en la
+      venta.
+- [x] **T33–T36 / T46 (2026-12-05)**: cupones del catálogo. Tabla `cupones`
+      (código único, porcentaje/monto, mínimo, usos máximos, vigencia, activo) y
+      `ventas.cupon_id` + `ventas.descuento_cupon`. `CuponService` valida código,
+      vigencia, usos y mínimo, y rechaza un cupón de monto mayor al total; el uso
+      se incrementa con lock **dentro** de la transacción del pedido. El checkout
+      aplica el descuento al total (después del envío, sin duplicarlo con el
+      descuento por rol) y lo muestra en gracias, correo y comprobante A4. La
+      vista previa vive en `POST /catalogo/checkout/cupon` (throttle 20/min) y el
+      total real se recalcula al crear la venta. CRUD con 7 rutas, policy y
+      permisos `ver/crear/editar/eliminar cupones`; un cupón usado en ventas no
+      se elimina (se desactiva). `CuponWebTest` (10) y `CuponAdminTest` (8).
+      Queda abierto: el cupón no se puede canjear desde el POS, solo en el
+      checkout web.
+- [x] **T37 (2026-12-05)**: inventario de secretos en
+      `docs/21-inventario-secretos.md` (qué protege cada variable, dónde vive,
+      rotación y procedimiento sin tiempo muerto), `.env.example` alineado con
+      las variables reales del proyecto y `.gitignore` cubriendo `.env.testing`
+      y `.env.*.local`. Queda abierto: `phpunit.xml` todavía lleva la clave de la
+      base de tests escrita en el XML (riesgo aceptado: base descartable).
+- [x] **T38 (2026-12-05)**: `php artisan backup:database` existe y corre a las
+      02:00 (`pg_dump` + gzip de PHP en `storage/app/private/backups`, retención
+      por `BACKUP_KEEP_DAYS`, aborta si el volcado queda vacío, aviso opcional
+      por correo). Restore probado contra una base descartable: 8,5 MB, 10 s, sin
+      errores y conteos idénticos al origen; el procedimiento quedó en
+      `docs/08-despliegue.md` y en `Doc requerimientos/Runbook despliegue.md`.
+      `BackupDatabaseTest` (2 tests). **Solo local**: nunca corrió en un
+      servidor porque no hay entorno de producción desplegado, y la sección
+      nueva del runbook (`docs/08` y `Doc requerimientos/Runbook despliegue.md`)
+      no fue revisada por una segunda persona. Se cierra T38 recién con el
+      primer backup de las 02:00 en el servidor, el restore repetido ahí y la
+      revisión firmada.
 - [ ] Integrar CUCU / Libélula (SIN) para la factura fiscal.
 - **Situación**: sandbox de PagosYa aprobado el 2026-12-01; G9 sigue
   **condicional** hasta la cotización escrita y el alta/contrato. El sandbox no

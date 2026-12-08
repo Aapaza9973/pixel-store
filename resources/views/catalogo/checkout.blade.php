@@ -5,6 +5,9 @@
 @section('title', 'Finalizar compra')
 
 @section('content')
+{{-- T21: el costo del delivery lo resuelve EnvioService en el servidor. --}}
+<script>window.pixelEnvio = @json($envio);</script>
+
 @php
     $inputClass = 'mt-1.5 w-full rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface transition focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/25';
     $labelClass = 'font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline';
@@ -24,7 +27,8 @@
         <p class="{{ $labelClass }}">Pixel Store</p>
         <h1 class="mt-1 font-headline-lg text-headline-lg text-on-surface">Finalizar compra</h1>
         <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
-            Dejanos tus datos y coordinamos la entrega. El pago se realiza al recibir el pedido.
+            Dejanos tus datos y coordinamos la entrega. Después podés pagar en línea, subir el
+            comprobante de una transferencia o pagar al recibir el pedido.
         </p>
     </header>
 
@@ -90,8 +94,64 @@
                 </div>
 
                 <div class="sm:col-span-2">
+                    <label for="cupon" class="{{ $labelClass }}">Cupón de descuento (opcional)</label>
+                    <div class="mt-1.5 flex gap-2">
+                        <input id="cupon" name="cupon" type="text" maxlength="40" x-model="cupon"
+                               value="{{ old('cupon') }}" placeholder="PIXEL10"
+                               class="{{ $inputClass }} mt-0 uppercase">
+                        <button type="button" x-on:click="aplicarCupon()" x-bind:disabled="aplicandoCupon || cupon.trim() === ''"
+                                class="shrink-0 rounded-obsidian border border-outline-variant/40 px-3 py-2 font-label-sm text-label-sm uppercase tracking-[0.14em] text-on-surface-variant transition hover:text-on-surface disabled:opacity-50">
+                            <span x-show="! aplicandoCupon">Aplicar</span>
+                            <span x-show="aplicandoCupon" x-cloak>…</span>
+                        </button>
+                    </div>
+                    <p x-show="cuponMensaje" x-cloak x-text="cuponMensaje" class="mt-1.5 font-body-sm text-body-sm text-emerald-400"></p>
+                    <p x-show="cuponError" x-cloak x-text="cuponError" class="mt-1.5 font-body-sm text-body-sm text-error"></p>
+                    @error('cupon')
+                        <p class="mt-1.5 font-body-sm text-body-sm text-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="sm:col-span-2 space-y-3">
+                    <span class="{{ $labelClass }}">¿Cómo querés recibir el pedido?</span>
+
+                    <label class="flex cursor-pointer items-start gap-3 rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-3 py-2.5">
+                        <input type="radio" name="tipo_entrega" value="retiro" x-model="tipoEntrega" required
+                               @checked(old('tipo_entrega', 'retiro') === 'retiro')
+                               class="mt-0.5 border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container/40">
+                        <span class="font-body-sm text-body-sm text-on-surface">
+                            Retiro en tienda
+                            <span class="block text-on-surface-variant">Sin costo de envío.</span>
+                        </span>
+                    </label>
+
+                    <label class="flex cursor-pointer items-start gap-3 rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-3 py-2.5">
+                        <input type="radio" name="tipo_entrega" value="delivery" x-model="tipoEntrega"
+                               @checked(old('tipo_entrega') === 'delivery')
+                               class="mt-0.5 border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container/40">
+                        <span class="font-body-sm text-body-sm text-on-surface">
+                            Delivery
+                            <span class="block text-on-surface-variant">
+                                @if ($envio['costo'] === null)
+                                    No disponible por ahora: escribinos para coordinar.
+                                @elseif ($envio['gratis_desde'])
+                                    {{ \App\Support\Dinero::formatear($envio['costo']) }}, gratis desde {{ \App\Support\Dinero::formatear($envio['gratis_desde']) }}.
+                                @else
+                                    {{ \App\Support\Dinero::formatear($envio['costo']) }}.
+                                @endif
+                            </span>
+                        </span>
+                    </label>
+
+                    @error('tipo_entrega')
+                        <p class="font-body-sm text-body-sm text-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="sm:col-span-2" x-show="tipoEntrega === 'delivery'" x-cloak>
                     <label for="direccion" class="{{ $labelClass }}">Dirección de entrega</label>
-                    <input id="direccion" name="direccion" type="text" required maxlength="255"
+                    <input id="direccion" name="direccion" type="text" maxlength="255"
+                           x-bind:required="tipoEntrega === 'delivery'"
                            value="{{ old('direccion') }}" class="{{ $inputClass }}">
                     @error('direccion')
                         <p class="mt-1 font-body-sm text-body-sm text-error">{{ $message }}</p>
@@ -123,9 +183,28 @@
                 </template>
             </ul>
 
+            <div class="space-y-2 border-b border-outline-variant/20 pb-3">
+                <div class="flex items-baseline justify-between">
+                    <span class="font-body-sm text-body-sm text-on-surface-variant">Subtotal</span>
+                    <span class="font-body-sm text-body-sm tabular-nums text-on-surface" x-text="formato(subtotal)"></span>
+                </div>
+
+                <div class="flex items-baseline justify-between" x-show="cuponDescuento > 0" x-cloak>
+                    <span class="font-body-sm text-body-sm text-on-surface-variant">Descuento por cupón</span>
+                    <span class="font-body-sm text-body-sm tabular-nums text-emerald-400" x-text="'- ' + formato(cuponDescuento)"></span>
+                </div>
+
+                <div class="flex items-baseline justify-between">
+                    <span class="font-body-sm text-body-sm text-on-surface-variant">
+                        Envío <span x-show="tipoEntrega === 'delivery'" x-cloak>(delivery)</span>
+                    </span>
+                    <span class="font-body-sm text-body-sm tabular-nums text-on-surface" x-text="formato(costoEnvio)"></span>
+                </div>
+            </div>
+
             <div class="flex items-baseline justify-between">
                 <span class="{{ $labelClass }}">Total</span>
-                <span class="font-headline-sm text-headline-sm tabular-nums text-on-surface" x-text="formato(subtotal)"></span>
+                <span class="font-headline-sm text-headline-sm tabular-nums text-on-surface" x-text="formato(total)"></span>
             </div>
 
             <p x-show="checkoutError" x-cloak x-text="checkoutError"

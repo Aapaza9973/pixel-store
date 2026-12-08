@@ -28,6 +28,11 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    {{-- HU-S3-07: contenedor de medición para el evento purchase. --}}
+    <script>
+        window.dataLayer = window.dataLayer || [];
+    </script>
+
     @stack('head')
 </head>
 <body class="min-h-screen bg-surface font-body-md text-body-md text-on-surface antialiased" x-data="carritoPublico()">
@@ -60,6 +65,7 @@
                     Favoritos
                     <span class="min-w-[1.25rem] rounded-obsidian bg-surface-container px-1 text-center font-label-sm text-label-sm tabular-nums text-on-surface-variant">{{ $favoritosCount ?? 0 }}</span>
                 </a>
+                <a href="{{ route('pedido.mi') }}" class="transition hover:text-on-surface">Mi pedido</a>
             </nav>
 
             <form method="GET" action="{{ route('catalogo.index') }}" role="search"
@@ -77,18 +83,28 @@
                 </div>
             </form>
 
-            <button type="button" x-on:click="abierto = true"
-                    class="relative ml-auto inline-flex items-center gap-2 rounded-obsidian-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-label-sm uppercase tracking-[0.14em] text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface md:ml-0"
-                    x-bind:aria-label="`Carrito: ${items.length} artículos`">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6A1 1 0 005.6 19H19M9 22a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
-                </svg>
-                <span>Carrito</span>
-                <span x-show="items.length > 0" x-cloak
-                      class="rounded-obsidian bg-primary-container px-1.5 py-0.5 font-label-sm text-label-sm tabular-nums text-on-primary-container"
-                      x-text="items.reduce((n, i) => n + i.cantidad, 0)"></span>
-            </button>
+            <div class="ml-auto flex items-center gap-4 md:ml-0">
+                <a href="{{ route('pedido.mi') }}" aria-label="Consultar mi pedido" title="Consultar mi pedido"
+                   class="inline-flex items-center justify-center rounded-obsidian-lg border border-outline-variant/40 p-2 text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60 md:hidden">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                </a>
+
+                <button type="button" x-on:click="abierto = true"
+                        class="relative inline-flex items-center gap-2 rounded-obsidian-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-label-sm uppercase tracking-[0.14em] text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface"
+                        x-bind:aria-label="`Carrito: ${items.length} artículos`">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6A1 1 0 005.6 19H19M9 22a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+                    </svg>
+                    <span>Carrito</span>
+                    <span x-show="items.length > 0" x-cloak
+                          class="rounded-obsidian bg-primary-container px-1.5 py-0.5 font-label-sm text-label-sm tabular-nums text-on-primary-container"
+                          x-text="items.reduce((n, i) => n + i.cantidad, 0)"></span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -113,6 +129,7 @@
                 <a href="{{ route('catalogo.index') }}" class="transition hover:text-on-surface">Catálogo completo</a>
                 <a href="{{ route('catalogo.favoritos.index') }}" class="transition hover:text-on-surface">Mis favoritos</a>
                 <a href="{{ route('catalogo.checkout') }}" class="transition hover:text-on-surface">Finalizar compra</a>
+                <a href="{{ route('pedido.mi') }}" class="transition hover:text-on-surface">Consultar mi pedido</a>
             </nav>
 
             <div class="space-y-2 font-label-sm text-label-sm text-outline">

@@ -5,6 +5,14 @@
 **Responsable:** Einar  
 **Guía técnica asociada:** `docs/08-despliegue.md` y `Doc requerimientos/Runbook despliegue.md`
 
+**Estado del Sprint 3 al 2026-12-07:** 42 de 49 tareas cerradas (89 de 108 h).
+Quedan 7 tareas abiertas: **T01** y **T40** por dependencia externa (Jose:
+cotización y contrato del proveedor de cobro; Einar: compra real E2E en
+producción, cierre de caja y acta de G16), **T02–T04** con el código escrito
+pero en «En progreso» hasta homologar el cobro real de T01, y **T28/T31**
+(Rich Results y Search Console). Ninguna casilla de este checklist se ejecutó
+todavía: no hay servidor de producción.
+
 ---
 
 ## 1. Inventario de Secretos y Rotación de Claves (T37)
@@ -35,7 +43,7 @@
 - [ ] **Infraestructura (`docs/08-despliegue.md`):**
   - [ ] Certificado SSL/TLS activo (`https://`) con redirección `301` desde HTTP y cabecera `HSTS`.
   - [ ] Workers de cola (`supervisorctl`) y cron del scheduler (`schedule:run`) activos.
-  - [ ] Backup automático configurado a las `02:00` (`America/La_Paz`) y *restore* probado según Runbook (T38).
+  - [ ] Backup automático configurado a las `02:00` (`America/La_Paz`) y *restore* probado según Runbook (T38). **Verificado en local el 2026-12-05** (`docs/08` → «Restore probado»); **nunca corrió en un servidor porque todavía no hay entorno de producción**, y la sección nueva del Runbook **no fue revisada por una persona**. Falta configurarlo, esperar el primer backup real de las 02:00 y repetir el restore en el servidor.
   - [ ] Modo mantenimiento probado (`php artisan down` / `php artisan up`).
 - [ ] **Políticas legales visibles:** Enlaces a Términos y Condiciones, Política de Privacidad y Política de Devoluciones accesibles en el checkout y pie de página.
 

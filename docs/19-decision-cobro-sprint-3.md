@@ -3,6 +3,9 @@
 **Estado**: borrador para firma · **Gate**: G9 · **Cut-off**: cierre de D1, 18:00
 **Responsable**: Jose · **Aprueba**: dueño del negocio
 **Fecha de investigación**: 2026-11-26 · **Sin cambios de código**
+**Revisado**: 2026-12-07 · El Sprint 3 va **42 de 49 tareas cerradas y 89 de
+108 h**; G9 sigue **condicional** y **T01** (cotización escrita y contrato) es su
+única dependencia pendiente.
 
 ---
 
@@ -167,6 +170,11 @@ Adjuntar al acta, sin excepción:
 
 **Estado al 2026-12-01**: sandbox ✅, firma del webhook ✅. Faltan la cotización
 por escrito y el alta/contrato → G9 queda **condicional**, no cerrado.
+
+**Estado al 2026-12-06**: el sandbox sigue aprobado y la firma del webhook ya está
+implementada en el código (T02–T04, T44); siguen faltando la cotización escrita y
+el alta/contrato. G9 sigue **condicional** y T01 es, junto con T40 (G16), una de
+las dos únicas tareas del sprint pendientes por dependencia externa.
 - [ ] Datos de la cuenta de abono y titular.
 - [ ] Contacto de soporte y horario de atención.
 - [ ] Fecha de la primera prueba de cobro real de bajo monto.
@@ -194,6 +202,11 @@ aunque el proveedor haya respondido por WhatsApp.
 - El QR es ficticio y **no pagable**; no hay dinero ni comisión real.
 - **No devuelve `checkout_url` ni `status_url`**: la consulta de estado no se
   puede probar ahí. Se homologa en producción con Bs 0,10 o Bs 1.
+  Implementada el 2026-12-05 en `PagosYaService::consultarEstado()` según el
+  contrato de la doc del proveedor: `GET …/get-checkout-status?checkout_id=<uuid>`
+  con `Authorization: Bearer <API key>` (el `checkout_id` va como query param,
+  no en el cuerpo). El identificador se guarda en `pagos.referencia` al crear el
+  checkout; el retorno lo lee de ahí para consultar.
 - **No envía webhooks**: T44 se valida con tests locales que firmen el cuerpo
   con el secreto, y el callback real se confirma en la prueba de bajo monto.
 - Reusar un `order_id` devuelve **409 `DUPLICATE_ORDER_ID`**: los tests deben

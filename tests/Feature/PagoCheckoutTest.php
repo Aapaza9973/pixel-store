@@ -56,15 +56,25 @@ class PagoCheckoutTest extends TestCase
                 && $request['currency'] === 'BOB'
                 && $request['order_id'] === ReferenciaPedido::para($venta->id)
                 && $request['metadata']['venta_id'] === $venta->id
-                && $request['success_url'] === route('pedido.pagar.form', [
+                && $request['success_url'] === route('pedido.pago.retorno', [
+                    'venta' => $venta->id,
+                    'token' => $venta->token_confirmacion,
+                ])
+                && $request['cancel_url'] === route('pedido.pago.cancelado', [
                     'venta' => $venta->id,
                     'token' => $venta->token_confirmacion,
                 ]);
         });
 
         // El retorno del navegador no acredita: eso lo hace el webhook firmado.
+        // El pago queda Pendiente con el checkout_id, que es lo que permite
+        // consultar el estado cuando se vuelve del checkout.
         $this->assertSame('Pendiente', $venta->fresh()->estado);
-        $this->assertDatabaseCount('pagos', 0);
+        $this->assertDatabaseHas('pagos', [
+            'venta_id' => $venta->id,
+            'estado' => 'Pendiente',
+            'referencia' => 'chk_1',
+        ]);
     }
 
     public function test_la_url_del_checkout_cambia_con_el_ambiente(): void
@@ -73,6 +83,7 @@ class PagoCheckoutTest extends TestCase
 
         Http::fake([
             self::URL_PROD => Http::response([
+                'checkout_id' => 'chk_prod',
                 'checkout_url' => 'https://checkout.pagosya.test/chk_prod',
                 'status' => 'pending',
             ]),

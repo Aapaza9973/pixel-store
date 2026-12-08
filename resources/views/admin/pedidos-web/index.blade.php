@@ -117,7 +117,7 @@
                                     </a>
 
                                     @if ($pedido->estado === 'Pendiente')
-                                        @can('editar ventas')
+                                        @can('confirmar pedidos')
                                             <form method="POST" action="{{ route('admin.pedidos-web.pagar', $pedido) }}"
                                                   onsubmit="return confirm('¿Marcar el pedido {{ $numero }} como pagado? Se registrará el ingreso.')"
                                                   class="inline">
@@ -128,7 +128,7 @@
                                             </form>
                                         @endcan
 
-                                        @can('cancelar ventas')
+                                        @can('cancelar pedidos')
                                             <button type="button"
                                                     x-on:click="cancelarAbierto = true; cancelarUrl = '{{ route('admin.pedidos-web.cancelar', $pedido) }}'; cancelarNumero = '{{ $numero }}'; cancelarUnidades = {{ $unidades }}"
                                                     class="text-body-sm text-error transition hover:text-error/80">

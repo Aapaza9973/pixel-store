@@ -57,7 +57,11 @@ class ExpirarPedidosWeb extends Command
 
         foreach ($vencidos as $venta) {
             try {
-                $cancelado = $ventas->cancelarPedidoWeb($venta);
+                $cancelado = $ventas->cancelarPedidoWeb(
+                    $venta,
+                    null,
+                    'El pedido venció sin confirmarse y liberamos el stock reservado.'
+                );
                 $cancelados++;
                 $unidades += (int) $cancelado->detalles->sum('cantidad');
             } catch (Throwable $e) {

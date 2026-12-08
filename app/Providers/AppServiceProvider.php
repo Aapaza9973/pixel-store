@@ -70,6 +70,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(\App\Models\OrdenCompra::class, \App\Policies\OrdenCompraPolicy::class);
         Gate::policy(\App\Models\Cotizacion::class, \App\Policies\CotizacionPolicy::class);
         Gate::policy(\App\Models\NumeroSerie::class, \App\Policies\NumeroSeriePolicy::class);
+        Gate::policy(\App\Models\TarifaEnvio::class, \App\Policies\TarifaEnvioPolicy::class);
+        Gate::policy(\App\Models\Cupon::class, \App\Policies\CuponPolicy::class);
 
         // Auditoría de cambios CRUD sobre usuarios (tarea 1.1.15)
         User::observe(UserObserver::class);
