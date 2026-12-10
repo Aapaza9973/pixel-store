@@ -43,6 +43,9 @@ class DevolucionDetalle extends Model
         return $this->belongsTo(Devolucion::class, 'devolucion_id');
     }
 
+    /**
+     * @return BelongsTo<DetalleVenta, $this>
+     */
     public function ventaDetalle(): BelongsTo
     {
         return $this->belongsTo(DetalleVenta::class, 'venta_detalle_id');
@@ -53,6 +56,9 @@ class DevolucionDetalle extends Model
         return $this->belongsTo(Venta::class, 'venta_id');
     }
 
+    /**
+     * @return BelongsTo<Producto, $this>
+     */
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);

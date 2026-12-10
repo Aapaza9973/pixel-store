@@ -82,11 +82,8 @@ class ConciliacionService
             return $bloqueado->fresh();
         });
 
-        // Fuera de la transacción: un SMTP lento no retiene el lock del pedido.
-        $this->notificaciones->pagoAprobado(
-            Venta::with('cliente')->findOrFail($aprobado->venta_id)
-        );
-
+        // El aviso al comprador sale dentro de `pagarPedidoWeb`: así todos los
+        // caminos de cobro mandan el mismo correo con el comprobante.
         return $aprobado;
     }
 

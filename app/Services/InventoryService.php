@@ -214,7 +214,8 @@ class InventoryService
             ->lockForUpdate()
             ->first();
 
-        $cantidadActual = $stockUbicacion?->cantidad ?? 0;
+        $cantidadEnUbicacion = $stockUbicacion?->cantidad;
+        $cantidadActual = $cantidadEnUbicacion ?? 0;
         $cantidadNueva = $cantidadActual + $cantidad;
 
         if ($cantidadNueva < 0) {

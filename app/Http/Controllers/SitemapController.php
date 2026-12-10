@@ -12,8 +12,8 @@ use Illuminate\Http\Response;
  * Sitemap público para buscadores.
  *
  * Solo incluye lo que un visitante anónimo puede ver: la home, el catálogo (con
- * su paginación), las categorías con productos visibles y las fichas de esos
- * productos. Nada del panel.
+ * su paginación), las categorías con productos visibles, las fichas de esos
+ * productos y las páginas legales. Nada del panel.
  */
 class SitemapController extends Controller
 {

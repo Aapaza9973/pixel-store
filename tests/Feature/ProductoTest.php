@@ -10,6 +10,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\UbicacionSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class ProductoTest extends TestCase
@@ -59,6 +60,8 @@ class ProductoTest extends TestCase
             'sku' => 'SKU-TEST-001',
             'codigo_barras' => '123456789',
             'visible_catalogo' => '1',
+            // Publicar exige foto principal y descripción (ver ProductoPublicable).
+            'imagen' => UploadedFile::fake()->image('producto.jpg', 400, 400),
         ], $cambios);
     }
 

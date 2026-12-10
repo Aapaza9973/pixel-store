@@ -75,6 +75,17 @@ class CheckoutController extends Controller
                 $datos['cupon'] ?? null,
                 $utm
             );
+        } catch (StockInsuficienteException $e) {
+            // Falta de stock: 409, para que el carrito sepa que puede reintentar
+            // con menos unidades. Va antes que DomainException porque la hereda.
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'code' => 'stock_insuficiente',
+                ], 409);
+            }
+
+            return back()->withInput()->with('error', $e->getMessage());
         } catch (DomainException $e) {
             // Delivery sin tarifa configurada, por ejemplo: 422 con el mensaje
             // que ya está escrito para el comprador.
@@ -86,15 +97,6 @@ class CheckoutController extends Controller
             }
 
             return back()->withInput()->with('error', $e->getUserMessage());
-        } catch (StockInsuficienteException $e) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => $e->getMessage(),
-                    'code' => 'stock_insuficiente',
-                ], 409);
-            }
-
-            return back()->withInput()->with('error', $e->getMessage());
         }
 
         $this->enviarConfirmacion($venta);

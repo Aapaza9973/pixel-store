@@ -237,28 +237,65 @@ Configura la BD de tests:
 
 ### `tests/TestCase.php`
 
-Carga el schema en la BD de tests si no existe:
+Arma la base de tests una sola vez por proceso: carga el schema base si la
+base está vacía y después corre todas las migraciones.
 
 ```php
 abstract class TestCase extends BaseTestCase
 {
+    private static bool $baseLista = false;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Carga pgsql-schema.sql si la BD de tests está vacía
         if ($this->app->environment('testing')) {
-            $this->loadDatabaseSchemaIfEmpty();
+            $this->prepararBaseDeTests();
         }
     }
 
-    private function loadDatabaseSchemaIfEmpty(): void
+    private function prepararBaseDeTests(): void
     {
-        // Verifica si existe la tabla 'users'
-        // Si no, ejecuta el schema vía PDO paralelo
+        if (self::$baseLista) {
+            return;
+        }
+
+        // 1. Si no hay tablas, carga pgsql-schema.sql con un PDO paralelo.
+        //    Ese PDO confirma la carga y DatabaseTransactions no la revierte.
+        $this->cargarSchemaSiEstaVacio();
+
+        // 2. Corre las migraciones en una conexión aparte. Con la conexión
+        //    por defecto, la transacción del test revertiría el esquema.
+        $this->migrar();
+
+        self::$baseLista = true;
+    }
+
+    private function migrar(): void
+    {
+        $porDefecto = config('database.default');
+
+        Config::set('database.connections.pgsql_migraciones', config('database.connections.'.$porDefecto));
+        Config::set('database.default', 'pgsql_migraciones');
+
+        try {
+            Artisan::call('migrate', [
+                '--database' => 'pgsql_migraciones',
+                '--force' => true,
+                // Las tablas base ya están cargadas: no recargar el dump.
+                '--schema-path' => database_path('schema/sin-dump.sql'),
+            ]);
+        } finally {
+            Config::set('database.default', $porDefecto);
+            DB::purge('pgsql_migraciones');
+        }
     }
 }
 ```
+
+> El schema base (`database/schema/pgsql-schema.sql`) solo crea las tablas:
+> las migraciones son las que dejan el esquema al día. Por eso se corren
+> siempre después de la carga, y no se cargan dos veces.
 
 ---
 

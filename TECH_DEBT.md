@@ -154,6 +154,24 @@ en el backlog. Por eso T02–T04 están marcadas acá y siguen abiertas allá.
       `Pendiente` hasta el webhook: el retorno del navegador no acredita nada.
 - [x] **Monto y moneda en el webhook**: un evento firmado con otro monto u otra
       divisa se registra en `pago_eventos`, no acredita y se loguea como error.
+- [x] **T02 esquema (2026-12-08)**: la tabla `pagos` no tenía `proveedor` ni
+      `estado_externo` y la migración `*_add_proveedor_to_pagos.php` que pedía la
+      tarea no existía. Migración
+      `2026_12_08_000001_add_proveedor_y_estado_externo_to_pagos_table.php`:
+      `pagos.proveedor` (40, null) dice quién cobró (`pagosya`) y
+      `pagos.estado_externo` (40, null) guarda el último estado del proveedor
+      (`pending`, `completed`, `expired`…). `referencia` sigue siendo la
+      referencia externa (`checkout_id`). El checkout escribe el proveedor; el
+      retorno registra el estado externo **sin** acreditar (el interno sigue
+      `Pendiente`); el webhook firmado deja `proveedor` + `estado_externo =
+      completed` al acreditar. Un cobro del mostrador, una transferencia
+      aprobada o el modo simulado quedan en `null` porque no pasaron por
+      pasarela. El detalle del pedido web muestra «Cobro en línea» con proveedor,
+      referencia externa y estado del proveedor, y avisa «Banco confirmó, webhook
+      pendiente» cuando el checkout está `completed` y el pago interno sigue
+      `Pendiente`, para conciliar a mano. `PagoProveedorTest` (4) y
+      `PedidoWebPagoExternoTest` (4). La tarea sigue «En progreso» en el backlog:
+      lo que falta para cerrarla es la homologación real de T01.
 - [x] **T03 (2026-12-05)**: `PagosYaService::consultarEstado()` consulta
       `GET get-checkout-status?checkout_id=<uuid>` (query param, según la doc del
       proveedor) y devuelve `EstadoCheckout`
@@ -309,6 +327,26 @@ desde el cierre.
   → bajo contraste sobre fondos oscuros
 - **Detectado**: spike /preview (validación frontend-design)
 - **Cuándo arreglarlo**: antes de producción del catálogo público
+
+### PHPStan — fuera del job de CI
+- [x] Borrar `phpstan-baseline.neon` y dejar PHPStan en 0 errores
+- **Cerrado (2026-12-09)**: se corrigieron los 63 errores visibles y los 59 que
+      tapaba el baseline (547 líneas). El archivo ya no existe y la config no lo
+      incluye.
+- [x] Agregar `phpstan analyse` como paso del job de CI bloqueante
+- **Cerrado (2026-12-09)**: paso «Analisis estatico (PHPStan)» en
+      `.github/workflows/tests.yml`, entre Pint y las migraciones. Sin
+      `continue-on-error`: un error nuevo deja el check en rojo.
+- **Pendiente de ver**: todavía no corrió en GitHub.
+
+### CSP — todavía permisiva en scripts
+- [ ] Pasar a nonce y quitar `'unsafe-inline'` y `'unsafe-eval'` de `script-src`
+- Hace falta sacar 25 handlers en línea (`onclick`, `onsubmit`) de 24 vistas y
+  usar Alpine en su lugar
+- Alpine 3 evalúa expresiones con `new Function`, así que `'unsafe-eval'` no se
+  va sin cambiar a la versión CSP de Alpine
+- **Cuándo arreglarlo**: cuando el resto de la seguridad esté cerrado; hoy no se
+  rompe nada con la CSP actual
 
 ---
 

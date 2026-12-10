@@ -20,6 +20,24 @@
                     por <strong style="color:#f8fafc;">{{ \App\Support\Dinero::formatear((float) $venta->total) }}</strong>.
                     Ya está en preparación.
                 </p>
+
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border-collapse:collapse;font-size:13px;">
+                    @foreach ($venta->detalles as $detalle)
+                        <tr>
+                            <td style="padding:4px 0;border-bottom:1px solid #1f2937;color:#cbd5e1;">
+                                {{ $detalle->producto?->nombre ?? 'Producto' }} × {{ $detalle->cantidad }}
+                            </td>
+                            <td style="padding:4px 0;border-bottom:1px solid #1f2937;color:#cbd5e1;text-align:right;white-space:nowrap;">
+                                {{ \App\Support\Dinero::formatear($detalle->subtotal()) }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </table>
+
+                <p style="margin:0 0 12px;">
+                    Adjuntamos tu comprobante de pago en PDF. También podés guardarlo
+                    desde el correo para tus registros.
+                </p>
                 <p style="margin:0;">Te contactamos al teléfono que dejaste para coordinar la entrega.</p>
             </td>
         </tr>

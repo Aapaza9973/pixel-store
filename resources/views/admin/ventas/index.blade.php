@@ -138,10 +138,25 @@
                             </td>
 
                             <td class="px-4 py-3.5 text-right">
-                                <a href="{{ route('admin.ventas.show', $venta) }}"
-                                   class="text-body-sm text-on-surface-variant transition hover:text-on-surface">
-                                    Ver detalle
-                                </a>
+                                <div class="flex items-center justify-end gap-3 whitespace-nowrap">
+                                    {{-- Abre el comprobante en otra pestaña, con su botón Imprimir. --}}
+                                    <a href="{{ route('admin.ventas.comprobante', ['venta' => $venta, 'formato' => 'ticket']) }}"
+                                       target="_blank" rel="noopener"
+                                       title="Abrir el comprobante para imprimir"
+                                       class="inline-flex items-center gap-1.5 rounded-obsidian border border-outline-variant/30 bg-surface-container-low px-2.5 py-1 font-label-sm text-label-sm text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true">
+                                            <path d="M6 9V4h12v5" />
+                                            <path d="M6 18H4v-6h16v6h-2" />
+                                            <path d="M6 14h12v6H6z" />
+                                        </svg>
+                                        Imprimir
+                                    </a>
+
+                                    <a href="{{ route('admin.ventas.show', $venta) }}"
+                                       class="text-body-sm text-on-surface-variant transition hover:text-on-surface">
+                                        Ver detalle
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

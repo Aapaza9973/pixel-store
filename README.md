@@ -88,7 +88,7 @@ DB_USERNAME=postgres
 DB_PASSWORD=tu_password
 ```
 
-**5. Crear la base de datos y cargar schema + seeders:**
+**5. Crear la base de datos y armar el esquema:**
 
 ```bash
 # Linux / macOS
@@ -98,11 +98,16 @@ psql -U postgres -c "CREATE DATABASE pixel_store WITH ENCODING='UTF8' TEMPLATE=t
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres `
     -c "CREATE DATABASE pixel_store WITH ENCODING='UTF8' TEMPLATE=template0;"
 
-# Cargar schema, migraciones y datos demo
+# Armar el esquema (dump + migraciones) y cargar los datos demo
 php artisan migrate:fresh --seed
 ```
 
 > 💡 **Windows**: si `psql` no está en tu PATH, usa la ruta completa como en el ejemplo anterior. Alternativamente, crea la BD desde **pgAdmin** (Query Tool).
+
+> 🗄️ **Cómo se arma el esquema**: en dos partes. `database/schema/pgsql-schema.sql`
+> crea las 47 tablas base y las migraciones de `database/migrations/` aplican las
+> columnas, los índices y las tablas nuevas. `migrate:fresh` carga el dump y
+> después corre todas las migraciones. Ver [docs/03 — Base de datos](docs/03-base-de-datos.md).
 
 **6. Compilar assets:**
 

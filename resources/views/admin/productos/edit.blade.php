@@ -80,10 +80,11 @@
             <div class="space-y-3">
                 <label for="imagen" class="block text-sm font-medium text-on-surface-variant">Imagen principal</label>
 
-                @if ($producto->imagen_principal)
+                @php $fotoActual = $producto->fotoPrincipal(); @endphp
+                @if ($fotoActual)
                     <div class="flex items-center gap-3">
-                        <img src="{{ asset('storage/'.$producto->imagen_principal) }}"
-                             alt="{{ $producto->nombre }}"
+                        <img src="{{ $fotoActual->url() }}"
+                             alt="{{ $fotoActual->alt ?? $producto->nombre }}"
                              class="w-20 h-20 object-cover rounded-obsidian-lg border border-outline-variant/15">
                         <span class="text-xs text-outline">Imagen actual</span>
                     </div>
@@ -91,6 +92,7 @@
 
                 <input type="file" name="imagen" id="imagen" accept="image/*"
                        class="w-full text-sm text-on-surface-variant file:mr-3 file:py-2 file:px-3 file:rounded-obsidian-lg file:border-0 file:bg-surface-container-low file:text-on-surface hover:file:bg-surface-container">
+                <p class="mt-1 text-xs text-outline">Reemplaza a la foto principal actual: el catálogo la muestra al instante.</p>
                 @error('imagen') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
             </div>
         </div>
@@ -171,6 +173,10 @@
                     <span class="text-sm text-on-surface-variant">Visible en catálogo</span>
                 </label>
 
+                @error('visible_catalogo')
+                    <p role="alert" class="text-xs text-error">{{ $message }}</p>
+                @enderror
+
                 <div x-data="{ oculto: {{ old('ocultar_si_sin_stock', $producto->ocultar_si_sin_stock) ? 'true' : 'false' }} }" class="flex flex-col">
                     <label class="inline-flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="ocultar_si_sin_stock" value="1" x-model="oculto"
@@ -225,6 +231,18 @@
                                 Principal
                             </span>
                         @endif
+
+                        @unless ($imagen->es_principal)
+                            <form method="POST"
+                                  action="{{ route('admin.productos.imagenes.principal', [$producto, $imagen]) }}"
+                                  class="absolute bottom-1.5 left-1.5">
+                                @csrf
+                                <button type="submit"
+                                        class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-surface-container-lowest/90 text-secondary hover:text-on-surface transition">
+                                    Hacer principal
+                                </button>
+                            </form>
+                        @endunless
 
                         <form method="POST"
                               action="{{ route('admin.productos.imagenes.destroy', [$producto, $imagen]) }}"

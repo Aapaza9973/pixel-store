@@ -26,6 +26,7 @@ class DescuentoService
      */
     public function validar(Role|string $rol, float $montoDescuento, float $montoBase): bool
     {
+        /** @var Role $rolObj */
         $rolObj = is_string($rol) ? Role::findByName($rol) : $rol;
 
         // Sin base no hay porcentaje que comparar.

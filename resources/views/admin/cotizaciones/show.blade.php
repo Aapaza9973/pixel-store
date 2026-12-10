@@ -30,13 +30,43 @@
         </div>
     </div>
 
+    {{-- Aprobación: fija el descuento y habilita el pago del cliente. --}}
+    @can('aprobar', $cotizacion)
+        <div class="rounded-obsidian-xl border border-outline-variant/30 bg-surface-container-lowest/60 p-5 backdrop-blur-xl">
+            <form method="POST" action="{{ route('admin.cotizaciones.aprobar', $cotizacion) }}" class="flex flex-wrap items-end gap-3">
+                @csrf
+                <div class="min-w-[220px] flex-1">
+                    <label for="descuento" class="mb-1 block font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">
+                        Descuento en Bs (máximo {{ \App\Support\Dinero::formatear((float) $cotizacion->subtotal) }})
+                    </label>
+                    <input type="number" name="descuento" id="descuento" step="0.01" min="0"
+                           max="{{ (float) $cotizacion->subtotal }}"
+                           value="{{ old('descuento', (float) $cotizacion->descuento) }}"
+                           class="w-full rounded-obsidian border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-md text-body-md text-on-surface tabular-nums">
+                    @error('descuento')
+                        <p class="mt-1 font-body-sm text-body-sm text-error">{{ $message }}</p>
+                    @enderror
+                </div>
+                <button type="submit"
+                        class="rounded-obsidian bg-primary-container px-4 py-2 font-label-md text-label-md uppercase tracking-[0.14em] text-white transition hover:bg-primary-container/85">
+                    Aprobar y habilitar pago
+                </button>
+            </form>
+            <p class="mt-2 font-body-sm text-body-sm text-outline">
+                Al aprobar, el cliente ve el descuento en su hoja y puede pasar a pagar.
+            </p>
+        </div>
+    @endcan
+
     {{-- HU-2.1b: envío por correo y compartir por WhatsApp --}}
     @can('ver cotizaciones')
         @php
             $telefono = preg_replace('/\D/', '', (string) $cotizacion->telefono);
+            $enlacePublico = $cotizacion->enlacePublico();
             $textoWhatsapp = rawurlencode(
                 "Cotización {$cotizacion->numero} de Pixel Store para {$cotizacion->nombre_cliente}. "
                 ."Total: Bs ".number_format((float) $cotizacion->total, 2, ',', '.')."."
+                .($enlacePublico ? "\n\nVer la cotización en línea: ".$enlacePublico : '')
             );
             $urlWhatsapp = 'https://wa.me/'.($telefono !== '' ? '591'.$telefono : '').'?text='.$textoWhatsapp;
         @endphp
@@ -62,6 +92,51 @@
                     WhatsApp
                 </a>
             </form>
+
+            {{-- Enlace público con token: el cliente vuelve a ver su cotización. --}}
+            @if ($enlacePublico)
+                <div class="mt-4 border-t border-outline-variant/20 pt-4"
+                     x-data="{
+                         copiado: false,
+                         copiar() {
+                             const marcar = () => {
+                                 this.copiado = true;
+                                 setTimeout(() => this.copiado = false, 2000);
+                             };
+                             if (navigator.clipboard && window.isSecureContext) {
+                                 navigator.clipboard.writeText(this.$refs.enlace.value).then(marcar).catch(() => {
+                                     this.$refs.enlace.select();
+                                     document.execCommand('copy');
+                                     marcar();
+                                 });
+                             } else {
+                                 this.$refs.enlace.select();
+                                 document.execCommand('copy');
+                                 marcar();
+                             }
+                         }
+                     }">
+                    <label for="enlace-publico" class="mb-1 block font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Enlace público del cliente</label>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="enlace-publico" x-ref="enlace" readonly
+                               value="{{ $enlacePublico }}"
+                               x-on:focus="$event.target.select()"
+                               class="min-w-[240px] flex-1 rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface-variant">
+                        <button type="button" x-on:click="copiar()"
+                                class="rounded-obsidian border border-outline-variant/40 px-4 py-2 font-label-sm text-label-sm uppercase tracking-[0.14em] text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface">
+                            <span x-show="! copiado">Copiar</span>
+                            <span x-show="copiado" x-cloak class="text-emerald-400">Copiado</span>
+                        </button>
+                    </div>
+                    <p class="mt-1 font-body-sm text-body-sm text-outline">
+                        El cliente abre este enlace sin cuenta. Se envía también en el correo de la cotización.
+                    </p>
+                </div>
+            @else
+                <p class="mt-4 border-t border-outline-variant/20 pt-4 font-body-sm text-body-sm text-outline">
+                    El enlace público se crea cuando enviás la cotización por correo.
+                </p>
+            @endif
         </div>
     @endcan
 
@@ -80,9 +155,24 @@
                 <dd class="mt-1 text-on-surface">{{ $cotizacion->vendedor?->name ?? '—' }}</dd>
             </div>
             <div>
+                <dt class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Origen</dt>
+                <dd class="mt-1 text-on-surface">
+                    {{ $cotizacion->esSolicitudWeb() ? 'Catálogo web (solicitud del cliente)' : 'Mostrador' }}
+                </dd>
+            </div>
+            <div>
                 <dt class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Estado</dt>
                 <dd class="mt-1 text-on-surface">{{ $cotizacion->estado }}</dd>
             </div>
+            @if ($cotizacion->aprobada_at)
+                <div>
+                    <dt class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Aprobada</dt>
+                    <dd class="mt-1 text-on-surface">
+                        {{ $cotizacion->aprobada_at->format('d/m/Y H:i') }}
+                        <span class="block text-on-surface-variant">{{ $cotizacion->aprobador?->name ?? '—' }}</span>
+                    </dd>
+                </div>
+            @endif
             <div>
                 <dt class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Emisión</dt>
                 <dd class="mt-1 text-on-surface">{{ $cotizacion->fecha_emision->format('d/m/Y H:i') }}</dd>

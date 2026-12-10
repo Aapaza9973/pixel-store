@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Contracts\PasarelaPago;
 use App\Exceptions\DomainException;
 use App\Models\Pago;
 use App\Models\Venta;
@@ -44,12 +45,12 @@ class PagoPedidoController extends Controller
         Venta $venta,
         string $token,
         VentaService $ventas,
-        PagosYaService $pagosYa
+        PasarelaPago $pasarela
     ): View|RedirectResponse {
         $this->validar($venta, $token);
 
         if (! $this->esSimulado()) {
-            return $this->iniciarCheckout($venta, $token, $pagosYa);
+            return $this->iniciarCheckout($venta, $token, $pasarela);
         }
 
         try {
@@ -73,9 +74,9 @@ class PagoPedidoController extends Controller
     /**
      * Vuelta satisfactoria del checkout (`success_url`).
      */
-    public function retorno(Venta $venta, string $token, PagosYaService $pagosYa): View
+    public function retorno(Venta $venta, string $token, PasarelaPago $pasarela): View
     {
-        return $this->volverDelCheckout($venta, $token, $pagosYa, cancelado: false);
+        return $this->volverDelCheckout($venta, $token, $pasarela, cancelado: false);
     }
 
     /**
@@ -84,9 +85,9 @@ class PagoPedidoController extends Controller
      * También consulta el estado: el comprador puede haber pagado y después
      * tocar "volver", así que el mensaje no se decide por la URL de vuelta.
      */
-    public function cancelado(Venta $venta, string $token, PagosYaService $pagosYa): View
+    public function cancelado(Venta $venta, string $token, PasarelaPago $pasarela): View
     {
-        return $this->volverDelCheckout($venta, $token, $pagosYa, cancelado: true);
+        return $this->volverDelCheckout($venta, $token, $pasarela, cancelado: true);
     }
 
     /**
@@ -96,10 +97,10 @@ class PagoPedidoController extends Controller
      * permite consultar el estado al volver y conciliar si el webhook no llega.
      * El pedido sigue `Pendiente` a propósito.
      */
-    private function iniciarCheckout(Venta $venta, string $token, PagosYaService $pagosYa): View|RedirectResponse
+    private function iniciarCheckout(Venta $venta, string $token, PasarelaPago $pasarela): View|RedirectResponse
     {
         try {
-            $checkout = $pagosYa->crearCheckout($venta, $token);
+            $checkout = $pasarela->crearCheckout($venta, $token);
         } catch (DomainException $e) {
             return view('catalogo.pedido-estado', [
                 'venta' => $venta->fresh(['detalles.producto', 'cliente']),
@@ -115,6 +116,8 @@ class PagoPedidoController extends Controller
                 'metodo' => 'QR',
                 'estado' => 'Pendiente',
                 'referencia' => $checkout['checkout_id'],
+                'proveedor' => PagosYaService::PROVEEDOR,
+                'estado_externo' => null,
             ]
         );
 
@@ -128,13 +131,15 @@ class PagoPedidoController extends Controller
     private function volverDelCheckout(
         Venta $venta,
         string $token,
-        PagosYaService $pagosYa,
+        PasarelaPago $pasarela,
         bool $cancelado
     ): View {
         $this->validar($venta, $token);
 
         $venta->refresh();
-        $referencia = trim((string) ($venta->pagos()->latest('id')->first()?->referencia ?? ''));
+        $pago = $venta->pagos()->latest('id')->first();
+        $referenciaDelPago = $pago?->referencia;
+        $referencia = trim((string) ($referenciaDelPago ?? ''));
 
         if ($referencia === '') {
             return $this->vistaEstado(
@@ -153,7 +158,7 @@ class PagoPedidoController extends Controller
         }
 
         try {
-            $estado = $pagosYa->consultarEstado($referencia);
+            $estado = $pasarela->consultarEstado($referencia);
         } catch (DomainException $e) {
             Log::warning('No se pudo consultar el checkout al volver del pago.', [
                 'venta_id' => $venta->id,
@@ -163,6 +168,14 @@ class PagoPedidoController extends Controller
 
             return $this->vistaEstado($venta, 'sin_cambios', $e->getUserMessage());
         }
+
+        // T02: quién cobró y qué dijo el proveedor, sin tocar `estado`. El pago
+        // sigue `Pendiente` hasta el webhook firmado, pero el caso «el banco
+        // confirmó y el webhook no llegó» queda consultable en la tabla.
+        $pago?->update([
+            'proveedor' => PagosYaService::PROVEEDOR,
+            'estado_externo' => $estado->estado === '' ? null : substr($estado->estado, 0, 40),
+        ]);
 
         return $this->mensajeSegunEstado($venta, $estado, $token, $cancelado);
     }

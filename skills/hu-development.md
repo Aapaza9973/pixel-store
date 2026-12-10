@@ -25,7 +25,7 @@ Esta skill le indica al agente (Freebuff CLI) cómo desarrollar **una Historia d
 
 ### Stack
 - **Backend**: PHP 8.3 + Laravel 13
-- **BD**: PostgreSQL 18 (schema dump + migraciones incrementales)
+- **BD**: PostgreSQL 18 (dump base + migraciones incrementales)
 - **Frontend**: Blade + Tailwind CSS + Alpine.js
 - **Permisos**: Spatie Laravel-Permission
 - **Tests**: PHPUnit 12
@@ -46,7 +46,7 @@ app/
 
 database/
 ├── migrations/                ← Migraciones incrementales
-├── schema/pgsql-schema.sql    ← Schema completo (fuente de verdad)
+├── schema/pgsql-schema.sql    ← Tablas base (47); el resto va en migraciones
 └── seeders/                   ← Datos maestros
 
 resources/views/
@@ -86,7 +86,7 @@ tests/
 ### 2.3. Nunca hagas esto sin pedir permiso
 - ❌ Ejecutar `migrate:fresh` (destruye datos)
 - ❌ Modificar `.env` ni credenciales
-- ❌ Cambiar el schema dump sin migración
+- ❌ Cambiar el dump base sin migración
 - ❌ Instalar paquetes composer/npm nuevos
 - ❌ Modificar archivos fuera del scope de la tarea
 - ❌ Borrar archivos existentes sin backup
@@ -253,6 +253,11 @@ public function up(): void
 - ✅ FK con política correcta: `restrictOnDelete`, `cascadeOnDelete`, `nullOnDelete`
 - ✅ `declare(strict_types=1)`
 - ⚠️ Si agregas columnas, **también actualiza** `database/schema/pgsql-schema.sql`
+
+> El esquema se arma en dos partes: el dump crea las 47 tablas base y las
+> migraciones aplican los cambios posteriores. `php artisan migrate` carga el
+> dump solo cuando la base no tiene ninguna migración corrida, y después corre
+> todas las migraciones. Ver `docs/03-base-de-datos.md`.
 
 ---
 
@@ -850,7 +855,7 @@ Al desarrollar **cada tarea del Sprint Backlog**, verifica esta lista antes de r
 - [ ] `up()` y `down()` completos
 - [ ] Índices en columnas de búsqueda
 - [ ] FK con política correcta
-- [ ] Si altera tabla, actualicé el schema dump
+- [ ] Si altera tabla, actualicé el dump base
 
 **Policy**:
 - [ ] Un método por acción
@@ -980,7 +985,7 @@ Una tarea se considera **TERMINADA** cuando:
 | Vistas sin `@can` | Siempre `@can` en acciones sensibles |
 | Tests con `RefreshDatabase` | `DatabaseTransactions` |
 | Commitear `.env` | Está en `.gitignore` |
-| Cambiar el schema dump sin migración | Ambas cosas juntas |
+| Cambiar el dump base sin migración | Ambas cosas juntas |
 | Ignorar la singularización de rutas | Usar `->parameters(['x' => 'y'])` |
 | `session()->regenerate()` para extender | Usar `save()` (preserva CSRF) |
 | `beforeunload` para cleanup | `pagehide`/`pageshow` (bfcache) |

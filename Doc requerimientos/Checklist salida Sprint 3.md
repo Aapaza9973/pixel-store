@@ -15,6 +15,28 @@ todavía: no hay servidor de producción.
 
 ---
 
+## 0. Decisiones que el dueño debe confirmar antes de firmar G16
+
+Lista única de lo que falta decidir por el negocio. Ninguna está firmada: hasta
+que lo estén, G16 se posterga (regla del gate: se posterga la salida, no se
+recorta). El registro oficial de la firma es `docs/20-plantilla-decisiones-d1.md`
+§5; acá queda el consolidado con lo que hoy muestra el sistema.
+
+| # | Qué tiene que confirmar | Estado actual / propuesta | Dónde vive hoy | Preparó | Firmado |
+|---|---|---|---|---|:-:|
+| 1 | **Plazos de devolución y garantía**: 7 días para devolver, 30 de garantía, 5 días hábiles de revisión, 10 días hábiles de reembolso | Valores **propuestos por el equipo**, sin confirmar. Mientras `POLITICAS_DEVOLUCIONES_CONFIRMADAS` siga en `false`, `/devoluciones` muestra el aviso «Plazos pendientes de confirmación» | `config/politicas.php` (`politicas.*`); se leen en `resources/views/publico/devoluciones.blade.php` y en `resources/views/publico/terminos.blade.php`; ficha D1-5 de `docs/20` | Equipo | ☐ |
+| 2 | **Texto legal completo**: Términos y condiciones, Política de privacidad y Política de devoluciones (lectura y aprobación, no solo el enlace) | Redactadas el 2026-12-08 sobre cómo opera hoy el sistema; falta la lectura del dueño. Incluyen el aviso de factura en simulación y de que hoy no hay analítica de terceros | `resources/views/publico/terminos.blade.php`, `privacidad.blade.php`, `devoluciones.blade.php` + `_nav-legal.blade.php`; rutas `legal.*` en `routes/web.php`; enlaces en el pie (`resources/views/layouts/public.blade.php`) y en el checkout (`resources/views/catalogo/checkout.blade.php`); referencia en `docs/17-alcance-externo.md` §7.3 | Equipo | ☐ |
+| 3 | **Tarifas de envío y zonas**: cuánto cuesta el delivery y si hay zonas (La Paz / El Alto / provincias) o una tarifa plana; desde qué monto es gratis | Hoy hay **una sola tarifa fija de Bs 15** para delivery y retiro en Bs 0; no hay zonas ni umbral de envío gratis cargado. Es dato editable, no código | Seeder `database/seeders/TarifaEnvioSeeder.php`; tabla `tarifas_envio` con CRUD en `/admin/tarifas-envio` (`App\Http\Controllers\Admin\TarifaEnvioController`); el cálculo lo hace `app/Services/EnvioService.php`; decisión en ficha D1-2 de `docs/20` y en `docs/18-plan-sprint-3.md` (T45: «Decisión pendiente del dueño») | Alvaro | ☐ |
+| 4 | **Decisión fiscal**: salir con comprobante interno (factura SIN en modo simulación, marcada como no válida) o postergar la publicación hasta tener proveedor autorizado | Texto de la decisión ya escrito, acta sin firmar. El sistema emite comprobante interno con `<modo>simulacion</modo>` y lo advierte en pantalla y en `/terminos` §7 | `docs/17-alcance-externo.md` §7; `app/Services/FacturacionService.php`; aviso en `/admin/facturacion` y en `resources/views/publico/terminos.blade.php`; ficha D1-5 de `docs/20` y §3 de este checklist | Einar | ☐ |
+| 5 | **Destinatario interno**: a qué buzón llega el aviso de pedido nuevo y quién lo atiende (y si va copia al dueño) | Hoy **vacío**: si no se define, cae a `MAIL_FROM_ADDRESS`, que en local es un buzón de ejemplo (`hello@example.com`). Ningún correo real llegaría a una persona | `MAIL_PEDIDOS_DESTINATARIO` en el `.env` del servidor, leído por `config/mail.php` (`mail.pedidos.destinatario`) y usado por `app/Services/NotificacionPedidoService.php` y `app/Mail/PedidoNuevoInterno.php`; inventario en `docs/21-inventario-secretos.md`; ficha D1-3 de `docs/20` | Brandon | ☐ |
+
+**Cómo se cierra**: se decide en la reunión de D1, se firma en `docs/20` §5
+y se marca acá. Las otras dos dependencias de G16 no son decisiones del dueño:
+**T01** (cotización y contrato del proveedor de cobro, Jose) y **T40** (compra
+real end-to-end en producción y cierre de caja, Einar).
+
+---
+
 ## 1. Inventario de Secretos y Rotación de Claves (T37)
 
 - [ ] `.env` y `.env.testing` excluidos del control de versiones (verificado con `git status` y `.gitignore`).
@@ -45,7 +67,9 @@ todavía: no hay servidor de producción.
   - [ ] Workers de cola (`supervisorctl`) y cron del scheduler (`schedule:run`) activos.
   - [ ] Backup automático configurado a las `02:00` (`America/La_Paz`) y *restore* probado según Runbook (T38). **Verificado en local el 2026-12-05** (`docs/08` → «Restore probado»); **nunca corrió en un servidor porque todavía no hay entorno de producción**, y la sección nueva del Runbook **no fue revisada por una persona**. Falta configurarlo, esperar el primer backup real de las 02:00 y repetir el restore en el servidor.
   - [ ] Modo mantenimiento probado (`php artisan down` / `php artisan up`).
-- [ ] **Políticas legales visibles:** Enlaces a Términos y Condiciones, Política de Privacidad y Política de Devoluciones accesibles en el checkout y pie de página.
+- [ ] **Consulta de estado de PagosYa homologada:** al 2026-12-08 `get-checkout-status` devuelve **401 `Unauthorized`** incluso con la clave sandbox válida (el `POST …/sandbox-create-checkout` sí responde 201 con esa misma clave), con el `checkout_id` que el propio sandbox emitió y sin cabecera `Authorization`. Detalle y las cinco preguntas al proveedor en `docs/19` §7.2. Sin respuesta, el retorno del checkout no puede confirmar el pago y **T02–T04 no salen de «En progreso»**: esta casilla bloquea G16.
+- [ ] **Políticas legales visibles:** Enlaces a Términos y Condiciones, Política de Privacidad y Política de Devoluciones accesibles en el checkout y pie de página (montado el 2026-12-08: `/terminos`, `/privacidad`, `/devoluciones`; falta verificarlo en el servidor).
+- [ ] **Plazos de devolución confirmados por el dueño:** los valores de `config/politicas.php` (7 / 30 / 5 / 10 días) los propuso el equipo y siguen provisorios; la página lo advierte mientras `POLITICAS_DEVOLUCIONES_CONFIRMADAS` sea `false`. Sin esta confirmación (ficha D1-5 de `docs/20`) no se firma G16.
 
 ---
 

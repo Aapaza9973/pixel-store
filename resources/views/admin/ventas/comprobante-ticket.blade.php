@@ -59,7 +59,9 @@
                    class="rounded-obsidian bg-surface-container px-3 py-1.5 font-label-sm text-label-sm uppercase tracking-[0.14em] text-on-surface-variant transition hover:text-on-surface">
                     A4
                 </a>
-                <button type="button" x-on:click="window.print()"
+                {{-- onclick común: esta página no tiene x-data, así que Alpine no
+                     engancha x-on:click y el botón quedaba muerto. --}}
+                <button type="button" onclick="window.print()"
                         class="inline-flex items-center gap-2 rounded-obsidian-lg bg-primary-container px-3 py-2 text-body-sm font-medium text-on-primary-container transition hover:bg-primary-container/90">
                     Imprimir
                 </button>

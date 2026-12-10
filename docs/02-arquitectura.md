@@ -128,7 +128,7 @@ pixel-store/
 │   ├── migrations/
 │   │   └── 2026_09_27_000001_add_estructura_fisica_to_ubicaciones_table.php
 │   ├── schema/
-│   │   └── pgsql-schema.sql             # Schema completo (47 tablas)
+│   │   └── pgsql-schema.sql             # Tablas base (47); el resto va en migraciones
 │   └── seeders/
 │       ├── DatabaseSeeder.php
 │       ├── RoleSeeder.php

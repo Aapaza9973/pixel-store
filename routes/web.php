@@ -25,20 +25,27 @@ use App\Http\Controllers\AlertaController;
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ComprobantePagoController;
+use App\Http\Controllers\CotizacionPublicaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoritoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MiPedidoController;
+use App\Http\Controllers\PaginaLegalController;
 use App\Http\Controllers\PagoPedidoController;
 use App\Http\Controllers\PagoWebhookController;
 use App\Http\Controllers\PedidoPublicoController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QuienesSomosController;
+use App\Http\Controllers\SaludController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Tienda pública: home, catálogo y sitemap se sirven sin sesión.
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Estado del sistema para monitoreo externo: solo booleanos, sin datos internos.
+Route::get('/salud', SaludController::class)->name('salud');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('/robots.txt', fn () => response(
@@ -46,6 +53,14 @@ Route::get('/robots.txt', fn () => response(
     200,
     ['Content-Type' => 'text/plain; charset=UTF-8']
 ))->name('robots');
+
+// Páginas legales públicas: G16 exige enlaces visibles en el checkout y el pie.
+Route::get('/terminos', [PaginaLegalController::class, 'terminos'])->name('legal.terminos');
+Route::get('/privacidad', [PaginaLegalController::class, 'privacidad'])->name('legal.privacidad');
+Route::get('/devoluciones', [PaginaLegalController::class, 'devoluciones'])->name('legal.devoluciones');
+
+// Página institucional: el pie la enlaza y el sitemap la publica.
+Route::get('/quienes-somos', QuienesSomosController::class)->name('quienes-somos');
 
 Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
 Route::get('/producto/{slug}', [CatalogoController::class, 'show'])->name('catalogo.producto');
@@ -60,6 +75,22 @@ Route::post('/catalogo/checkout/cupon', [CheckoutController::class, 'validarCupo
 Route::get('/catalogo/gracias/{venta}', [CheckoutController::class, 'gracias'])
     ->middleware('signed')
     ->name('catalogo.gracias');
+
+// Cotización pública: el cliente arma una lista desde el catálogo y pide
+// precio. La copia se consulta solo con el token impreso en la URL.
+Route::get('/cotizacion', [CotizacionPublicaController::class, 'create'])
+    ->name('cotizacion.create');
+Route::post('/cotizacion', [CotizacionPublicaController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('cotizacion.store');
+Route::get('/cotizacion/{cotizacion}/{token}', [CotizacionPublicaController::class, 'show'])
+    ->name('cotizacion.show');
+// Copia en PDF para que el cliente la descargue o la imprima.
+Route::get('/cotizacion/{cotizacion}/{token}/pdf', [CotizacionPublicaController::class, 'pdf'])
+    ->name('cotizacion.pdf');
+// Hoja A4 para imprimir desde el navegador (mismo token que la vista).
+Route::get('/cotizacion/{cotizacion}/{token}/imprimir', [CotizacionPublicaController::class, 'imprimir'])
+    ->name('cotizacion.imprimir');
 
 // Favoritos (2.7.3-2.7.4): sirven para visitantes y usuarios autenticados.
 Route::post('/favoritos/{producto}', [FavoritoController::class, 'toggle'])->name('catalogo.favoritos.toggle');
@@ -271,6 +302,10 @@ Route::middleware(['auth', 'verified', 'user.active'])->group(function () {
             Route::post('cotizaciones/{cotizacion}/enviar', [CotizacionController::class, 'enviar'])
                 ->name('cotizaciones.enviar');
 
+            // Aprobación con descuento: habilita el pago del cliente.
+            Route::post('cotizaciones/{cotizacion}/aprobar', [CotizacionController::class, 'aprobar'])
+                ->name('cotizaciones.aprobar');
+
             // HU-2.4b: bandeja de devoluciones con aprobación/rechazo.
             Route::get('devoluciones', [DevolucionController::class, 'index'])
                 ->name('devoluciones.index');
@@ -376,6 +411,8 @@ Route::middleware(['auth', 'verified', 'user.active'])->group(function () {
 
             Route::post('productos/{producto}/imagenes', [ProductoImagenController::class, 'store'])
                 ->name('productos.imagenes.store');
+            Route::post('productos/{producto}/imagenes/{imagen}/principal', [ProductoImagenController::class, 'principal'])
+                ->name('productos.imagenes.principal');
             Route::delete('productos/{producto}/imagenes/{imagen}', [ProductoImagenController::class, 'destroy'])
                 ->name('productos.imagenes.destroy');
 

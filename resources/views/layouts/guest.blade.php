@@ -10,7 +10,9 @@
     <link rel="icon" type="image/png" href="{{ asset('images/logo/pixel-icon-sm.png') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|geist:400,500,600" rel="stylesheet" />
+    {{-- display=swap: el texto usa la fuente del sistema mientras baja la del sitio,
+         en vez de quedar invisible. --}}
+    <link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|geist:400,500,600&amp;display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

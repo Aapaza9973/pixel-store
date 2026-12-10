@@ -1,0 +1,117 @@
+name: tests
+
+# Tests, estilo y analisis estatico en cada push a main y en cada pull request.
+# Es bloqueante a proposito: si falla un test, Pint o PHPStan, el check queda en
+# rojo.
+#
+# La base es PostgreSQL 18 efimera y se arma con `php artisan migrate`:
+# primero carga las tablas base desde database/schema/pgsql-schema.sql (necesita
+# el cliente psql, que viene en el runner) y despues corre todas las migraciones.
+# Ninguna migracion crea las tablas base, por eso el dump es obligatorio aca.
+
+on:
+  # En push solo main: las ramas de trabajo se validan por pull request, así
+  # un push a una rama con PR abierto no arranca la suite dos veces.
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests, Pint y PHPStan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          # Mismo usuario y clave que phpunit.xml (base descartable en CI).
+          POSTGRES_PASSWORD: 'PixelStore2026!'
+          POSTGRES_DB: pixel_store_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'true'
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: pixel_store_test
+      DB_USERNAME: postgres
+      DB_PASSWORD: 'PixelStore2026!'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pgsql, pdo_pgsql, gd, zip, intl, mbstring, bcmath
+          coverage: none
+          tools: composer
+
+      - name: Cache de Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Dependencias PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: .env de CI
+        # .env.example arranca con una linea [TEMPLATE] que no es dotenv valida;
+        # en CI se crea un .env minimo en vez de copiarlo.
+        run: |
+          printf 'APP_NAME="Pixel Store"\nAPP_ENV=testing\nAPP_KEY=\nAPP_DEBUG=true\n' > .env
+          php artisan key:generate --force
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Assets para @vite
+        # Las vistas usan @vite(): sin public/build/manifest.json los tests que
+        # renderizan Blade fallan.
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
+      - name: Estilo (Pint)
+        run: ./vendor/bin/pint --test
+
+      - name: Analisis estatico (PHPStan)
+        # Nivel 5 y sin baseline: cualquier error nuevo rompe el check.
+        # larastan viene en require-dev, asi que `composer install` la trae.
+        run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Migraciones
+        # Carga el schema base desde el dump y aplica las migraciones pendientes.
+        run: php artisan migrate --force --no-interaction
+
+      - name: Tests
+        run: php artisan test --no-coverage

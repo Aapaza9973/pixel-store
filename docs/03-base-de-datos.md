@@ -11,14 +11,24 @@ Diseño del schema, relaciones y seeders.
 | Motor | PostgreSQL 18.6 |
 | Codificación | UTF8 |
 | Collation | en_US.UTF-8 (o es_BO.UTF-8) |
-| Total de tablas | 60 al 2026-12-06 (47 del schema dump + 10 de migraciones + 3 de Telescope) |
+| Total de tablas | 60 al 2026-12-06 (47 del dump base + 10 de migraciones + 3 de Telescope) |
 | Tipos ENUM | 20 |
 | Índices de búsqueda | 20+ |
 | Extensiones | `pg_trgm`, `unaccent` |
 
-**Fuente de verdad**: `database/schema/pgsql-schema.sql`
+**Cómo se arma el esquema**: en dos partes.
 
-Este archivo se carga automáticamente con `php artisan migrate:fresh` (gracias al schema dump de Laravel 11+).
+1. `database/schema/pgsql-schema.sql` crea las **tablas base** (47). Es un dump
+   hecho a mano: no es un `schema:dump` de Laravel y no tiene filas en
+   `migrations`.
+2. Las **migraciones** de `database/migrations/` aplican los cambios
+   posteriores: columnas, índices y tablas nuevas.
+
+`php artisan migrate` carga el dump cuando la base no tiene ninguna migración
+corrida y después aplica todas las migraciones. Por eso el dump y las
+migraciones juntos forman el esquema completo. Si el dump ya está cargado pero
+la tabla `migrations` está vacía, se pasa `--schema-path` a un archivo que no
+existe para que el dump no se cargue dos veces; lo hace `tests/TestCase.php`.
 
 ---
 
@@ -108,7 +118,7 @@ Este archivo se carga automáticamente con `php artisan migrate:fresh` (gracias 
 | `cache`, `cache_locks` | Cache |
 | `jobs`, `job_batches`, `failed_jobs` | Colas |
 
-> Estos grupos suman **47 tablas** (las del `pgsql-schema.sql`). Al 2026-12-06 la
+> Estos grupos suman **47 tablas** (las que crea el dump). Al 2026-12-06 la
 > base tiene **60**: se agregan 10 por migraciones posteriores
 > (`cierre_caja_pagos`, `favoritos`, `ingresos`, `orden_compra_recepcion`,
 > `orden_compra_recepcion_items`, `password_histories`, más las del Sprint 3:
@@ -301,9 +311,9 @@ btree (`users_email_key`) cubre las búsquedas por igualdad. Un segundo índice
 sobre la misma columna sería **redundante**: solo agregaría coste de escritura y
 espacio en disco, sin aportar un camino de acceso nuevo al planner.
 
-### Migración y schema dump
+### Migración y schema base
 
-La estructura proviene del schema dump (`database/schema/pgsql-schema.sql`), que
+La estructura proviene del dump base (`database/schema/pgsql-schema.sql`), que
 ya declaraba `idx_users_activo`. La migración
 `2026_10_01_000001_add_indexes_to_users_table` es **idempotente**: consulta
 `pg_indexes` y solo crea el índice si no existe, por lo que puede correrse sobre

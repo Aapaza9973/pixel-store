@@ -102,7 +102,7 @@
 
                 <div class="relative">
                     <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-outline"
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                         fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                               d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
                     </svg>
@@ -208,7 +208,7 @@
                 <template x-if="items.length === 0">
                     <div class="flex flex-col items-center justify-center gap-3 px-6 py-20 text-center">
                         <div class="flex h-12 w-12 items-center justify-center rounded-obsidian-lg border border-outline-variant/30 bg-surface-container-low text-outline">
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                       d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6A1 1 0 006 19h11M9 22a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
                             </svg>

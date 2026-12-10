@@ -36,7 +36,48 @@ class CotizacionEnvioTest extends TestCase
             ->post(route('admin.cotizaciones.enviar', $cotizacion), ['email' => 'cliente@correo.com'])
             ->assertSessionHas('success');
 
-        Mail::assertSent(CotizacionEnviada::class, fn (CotizacionEnviada $mail): bool => $mail->hasTo('cliente@correo.com'));
+        Mail::assertQueued(CotizacionEnviada::class, fn (CotizacionEnviada $mail): bool => $mail->hasTo('cliente@correo.com'));
+    }
+
+    public function test_el_correo_del_panel_lleva_el_enlace_con_token(): void
+    {
+        Mail::fake();
+        $cotizacion = $this->crearCotizacion();
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.cotizaciones.enviar', $cotizacion), ['email' => 'cliente@correo.com'])
+            ->assertSessionHas('success');
+
+        $cotizacion->refresh();
+        $this->assertNotEmpty($cotizacion->token);
+
+        $enlace = route('cotizacion.show', [
+            'cotizacion' => $cotizacion->id,
+            'token' => $cotizacion->token,
+        ]);
+
+        Mail::assertQueued(CotizacionEnviada::class, function (CotizacionEnviada $mail) use ($enlace): bool {
+            return $mail->hasTo('cliente@correo.com') && str_contains($mail->render(), $enlace);
+        });
+    }
+
+    public function test_el_detalle_muestra_el_enlace_publico_del_cliente(): void
+    {
+        $cotizacion = $this->crearCotizacion();
+        $cotizacion->asegurarToken();
+
+        $enlace = route('cotizacion.show', [
+            'cotizacion' => $cotizacion->id,
+            'token' => $cotizacion->token,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.cotizaciones.show', $cotizacion))
+            ->assertOk()
+            ->assertSee('Enlace público del cliente')
+            ->assertSee($enlace, false)
+            // El mensaje de WhatsApp lleva el mismo enlace con token.
+            ->assertSee(rawurlencode('Ver la cotización en línea: '.$enlace), false);
     }
 
     public function test_rechaza_un_correo_invalido(): void

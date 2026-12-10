@@ -14,22 +14,28 @@ use App\Models\Producto;
 use App\Models\ProductoAtributo;
 use App\Models\Ubicacion;
 use App\Services\InventoryService;
+use App\Services\ProductoImagenService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProductoController extends Controller
 {
-    public function __construct(private readonly InventoryService $inventory)
-    {
+    public function __construct(
+        private readonly InventoryService $inventory,
+        private readonly ProductoImagenService $imagenes,
+    ) {
         $this->authorizeResource(Producto::class, 'producto');
     }
 
     public function index(Request $request): View
     {
-        $query = Producto::query()->with(['categoria', 'marca']);
+        // La galería trae la miniatura y avisa si falta la foto, sin una
+        // consulta por producto.
+        $query = Producto::query()
+            ->with(['categoria', 'marca', 'imagenesGaleria']);
 
         if ($request->filled('buscar')) {
             $query->buscar($request->string('buscar')->trim()->toString());
@@ -104,9 +110,26 @@ class ProductoController extends Controller
         DB::transaction(function () use ($request) {
             // El stock inicial nunca se escribe directo: pasa por InventoryService.
             $datos = $request->safe()->except(['atributos', 'imagen', 'stock', 'ubicacion_id']);
-            $datos['stock'] = 0;
 
-            $producto = Producto::create($datos);
+            // Campos explícitos: el array validado es `array<string, mixed>`.
+            // El stock inicial nunca se escribe acá: pasa por InventoryService.
+            $producto = Producto::create([
+                'categoria_id' => (int) $datos['categoria_id'],
+                'marca_id' => $datos['marca_id'] ?? null,
+                'nombre' => (string) $datos['nombre'],
+                'descripcion' => $datos['descripcion'] ?? null,
+                'precio_unitario' => (string) $datos['precio_unitario'],
+                'costo' => isset($datos['costo']) ? (string) $datos['costo'] : null,
+                'stock' => 0,
+                'umbral_alerta' => (int) $datos['umbral_alerta'],
+                'maneja_numero_serie' => (bool) ($datos['maneja_numero_serie'] ?? false),
+                'sku' => $datos['sku'] ?? null,
+                'codigo_barras' => $datos['codigo_barras'] ?? null,
+                // Sin el campo, el producto nace oculto: publicar exige foto y
+                // descripción (ver App\Rules\ProductoPublicable).
+                'visible_catalogo' => (bool) ($datos['visible_catalogo'] ?? false),
+                'ocultar_si_sin_stock' => (bool) ($datos['ocultar_si_sin_stock'] ?? false),
+            ]);
 
             $this->guardarImagen($request, $producto);
             $this->guardarAtributos($producto, $request->input('atributos', []));
@@ -134,7 +157,7 @@ class ProductoController extends Controller
     {
         $producto->load([
             'categoria', 'marca', 'atributos.atributo', 'atributos.valorEnum',
-            'stockUbicaciones.ubicacion',
+            'stockUbicaciones.ubicacion', 'imagenesGaleria',
         ]);
 
         return view('admin.productos.show', [
@@ -145,7 +168,7 @@ class ProductoController extends Controller
 
     public function edit(Producto $producto): View
     {
-        $producto->load(['atributos.atributo', 'atributos.valorEnum']);
+        $producto->load(['atributos.atributo', 'atributos.valorEnum', 'imagenesGaleria']);
 
         return view('admin.productos.edit', [
             'producto' => $producto,
@@ -222,6 +245,7 @@ class ProductoController extends Controller
                 ->with('error', 'No se puede eliminar: el producto tiene ventas asociadas.');
         }
 
+        // El modelo borra las filas de la galería y sus archivos en `deleting`.
         $producto->delete();
 
         return redirect()
@@ -370,21 +394,18 @@ class ProductoController extends Controller
     }
 
     /**
-     * Guarda la imagen principal en storage/app/public/productos.
+     * Guarda la foto del formulario como principal de la galería.
+     *
+     * La foto nueva reemplaza a la principal anterior: la fila vieja de la
+     * galería y sus archivos se borran, para no dejar miniaturas ni copias.
      */
     private function guardarImagen(Request $request, Producto $producto): void
     {
-        if (! $request->hasFile('imagen')) {
-            return;
+        $archivo = $request->file('imagen');
+
+        if ($archivo instanceof UploadedFile) {
+            $this->imagenes->reemplazarPrincipal($producto, $archivo);
         }
-
-        if ($producto->imagen_principal) {
-            Storage::disk('public')->delete($producto->imagen_principal);
-        }
-
-        $ruta = $request->file('imagen')->store('productos', 'public');
-
-        $producto->update(['imagen_principal' => $ruta]);
     }
 
     /**

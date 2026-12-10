@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -71,7 +72,11 @@ class NumeroSerie extends Model
         return $this->belongsTo(Ubicacion::class);
     }
 
-    public function scopeDisponibles($query)
+    /**
+     * @param  Builder<NumeroSerie>  $query
+     * @return Builder<NumeroSerie>
+     */
+    public function scopeDisponibles(Builder $query): Builder
     {
         return $query->where('estado', 'disponible');
     }

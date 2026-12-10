@@ -16,7 +16,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $monto
  * @property string $metodo Efectivo|Tarjeta|Transferencia|QR|Otro
  * @property string $estado Completado|Pendiente|Cancelado
- * @property string|null $referencia
+ * @property string|null $referencia Referencia externa (checkout_id del proveedor)
+ * @property string|null $proveedor Proveedor externo (pagosya); null si no pasó por pasarela
+ * @property string|null $estado_externo Último estado informado por el proveedor
  */
 class Pago extends Model
 {
@@ -26,6 +28,7 @@ class Pago extends Model
 
     protected $fillable = [
         'venta_id', 'monto', 'metodo', 'estado', 'referencia',
+        'proveedor', 'estado_externo',
     ];
 
     protected $casts = [

@@ -37,6 +37,19 @@
 | 20 | [Plantilla de decisiones D1](20-plantilla-decisiones-d1.md) | Las cinco decisiones que cierran antes del cut-off de D1 | 📝 Plantilla |
 | 21 | [Inventario de secretos](21-inventario-secretos.md) | Credenciales, dónde viven y cómo se rotan (T37) | ✅ |
 
+---
+
+## 🧪 Calidad y proceso
+
+| # | Documento | Descripción | Estado |
+|:-:|---|---|:-:|
+| 22 | [Modelo de calidad ISO 25010](22-modelo-calidad-iso-25000.md) | Los ocho atributos de calidad con su evidencia real y su brecha | ✅ |
+| 23 | [Tablero Kanban](23-tablero-kanban.md) | Columnas, límite de WIP y métricas de flujo del Sprint 3 | ✅ |
+| 24 | [Análisis de impacto del POS](24-analisis-impacto-pos.md) | Problema, impacto y consecuencia de las pantallas de mostrador | ✅ |
+| 25 | [Cuatro fases de la usabilidad](25-cuatro-fases-usabilidad.md) | Información, estructura, iconografía y prueba, más la práctica de User Inyerface | ✅ |
+| 26 | [Prueba de usabilidad](26-prueba-usabilidad.md) | Protocolo y planilla de la fase 4: 5 personas, 3 tareas, satisfacción | 📝 |
+| 27 | [Catálogo público](27-catalogo-publico-usabilidad.md) | Análisis de impacto del comprador, imágenes, checkout y estado vacío | ✅ |
+
 > El cierre del Sprint 2 se documentó dentro de `10-qa-final-sprint2.md`; no existe
 > un archivo `06-sprint-02.md`. El manual de usuario es `10-manual-usuario.md` y
 > convive con ese cierre, igual que `09-roadmap.md` y `09-hu-pos.md`.

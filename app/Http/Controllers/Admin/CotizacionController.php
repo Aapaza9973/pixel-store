@@ -12,6 +12,7 @@ use App\Models\Cliente;
 use App\Models\Cotizacion;
 use App\Models\Producto;
 use App\Services\CotizacionService;
+use App\Services\NotificacionCotizacionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -20,8 +21,10 @@ use Illuminate\View\View;
 
 class CotizacionController extends Controller
 {
-    public function __construct(private readonly CotizacionService $cotizaciones)
-    {
+    public function __construct(
+        private readonly CotizacionService $cotizaciones,
+        private readonly NotificacionCotizacionService $notificaciones,
+    ) {
         $this->authorizeResource(Cotizacion::class, 'cotizacion');
     }
 
@@ -70,7 +73,7 @@ class CotizacionController extends Controller
 
     public function show(Cotizacion $cotizacion): View
     {
-        $cotizacion->load(['items.producto', 'vendedor', 'cliente']);
+        $cotizacion->load(['items.producto', 'vendedor', 'cliente', 'aprobador', 'venta']);
 
         return view('admin.cotizaciones.show', compact('cotizacion'));
     }
@@ -87,6 +90,40 @@ class CotizacionController extends Controller
         ]);
     }
 
+    /**
+     * Aprueba la solicitud con un descuento y la habilita para pago.
+     */
+    public function aprobar(Request $request, Cotizacion $cotizacion): RedirectResponse
+    {
+        $this->authorize('aprobar', $cotizacion);
+
+        $datos = $request->validate([
+            'descuento' => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'descuento.numeric' => 'El descuento debe ser un número.',
+            'descuento.min' => 'El descuento no puede ser negativo.',
+        ]);
+
+        try {
+            $cotizacion = $this->cotizaciones->aprobar($cotizacion, $request->user(), (float) ($datos['descuento'] ?? 0));
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        // El aviso al cliente es best-effort: la aprobación ya quedó guardada.
+        $aviso = $this->notificaciones->aprobada($cotizacion);
+
+        $mensaje = "Cotización {$cotizacion->numero} aprobada.";
+
+        if (! $aviso && is_string($cotizacion->email) && $cotizacion->email !== '') {
+            $mensaje .= ' No se pudo enviar el correo al cliente.';
+        }
+
+        return redirect()
+            ->route('admin.cotizaciones.show', $cotizacion)
+            ->with('success', $mensaje);
+    }
+
     public function convertir(Cotizacion $cotizacion): RedirectResponse
     {
         $this->authorize('convertir', $cotizacion);
@@ -97,9 +134,18 @@ class CotizacionController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
+        // El cliente paga con el enlace del correo; el aviso es best-effort.
+        $aviso = $this->notificaciones->listaParaPagar($cotizacion, $venta);
+
+        $mensaje = "Cotización {$cotizacion->numero} convertida en venta #{$venta->id}.";
+
+        if (! $aviso && is_string($cotizacion->email) && $cotizacion->email !== '') {
+            $mensaje .= ' No se pudo enviar el correo de pago al cliente.';
+        }
+
         return redirect()
             ->route('admin.ventas.show', $venta)
-            ->with('success', "Cotización {$cotizacion->numero} convertida en venta #{$venta->id}.");
+            ->with('success', $mensaje);
     }
 
     public function anular(Cotizacion $cotizacion): RedirectResponse
@@ -128,11 +174,15 @@ class CotizacionController extends Controller
         ]);
 
         try {
+            // El correo lleva el enlace con token, también para las cotizaciones
+            // del panel: se crea el token si la cotización es anterior.
+            $cotizacion->asegurarToken();
+
             Mail::to($datos['email'])->send(new CotizacionEnviada($cotizacion->load('items')));
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->with('error', 'No se pudo enviar el correo. Verifique la configuración de correo.');
+            return back()->with('error', 'No se pudo programar el correo. Revisá la cola y la configuración de correo.');
         }
 
         return back()->with('success', "Cotización {$cotizacion->numero} enviada a {$datos['email']}.");

@@ -11,6 +11,21 @@
         <priority>0.9</priority>
     </url>
 
+    <url>
+        <loc>{{ route('quienes-somos') }}</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.5</priority>
+    </url>
+
+    {{-- Páginas legales públicas (G16): se descubren aunque el catálogo esté vacío --}}
+    @foreach (['legal.terminos', 'legal.privacidad', 'legal.devoluciones'] as $paginaLegal)
+        <url>
+            <loc>{{ route($paginaLegal) }}</loc>
+            <changefreq>monthly</changefreq>
+            <priority>0.3</priority>
+        </url>
+    @endforeach
+
     {{-- Paginación del catálogo general --}}
     @for ($pagina = 2; $pagina <= $totalPaginas; $pagina++)
         <url>

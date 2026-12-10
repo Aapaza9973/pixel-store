@@ -94,9 +94,15 @@ class UserController extends Controller
     {
         DB::transaction(function () use ($request): void {
             $datos = $request->safe()->except(['roles', 'password']);
-            $datos['password'] = Hash::make($request->validated('password'));
 
-            $user = User::create($datos);
+            $user = User::create([
+                'name' => (string) $datos['name'],
+                'email' => (string) $datos['email'],
+                'password' => Hash::make((string) $request->validated('password')),
+                'telefono' => $datos['telefono'] ?? null,
+                'nit_ci' => $datos['nit_ci'] ?? null,
+                'activo' => (bool) ($datos['activo'] ?? true),
+            ]);
             $user->syncRoles($request->validated('roles'));
         });
 

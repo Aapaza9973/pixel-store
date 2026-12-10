@@ -3,7 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property string $nombre
+ * @property string $tipo
+ * @property array<int, string>|null $atributos_aplicables
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Producto> $productos
+ */
 class Categoria extends Model
 {
     protected $table = 'categorias';
@@ -18,12 +26,18 @@ class Categoria extends Model
         'atributos_aplicables' => 'array',
     ];
 
-    public function productos()
+    /**
+     * @return HasMany<Producto, $this>
+     */
+    public function productos(): HasMany
     {
         return $this->hasMany(Producto::class, 'categoria_id');
     }
 
-    public function atributos()
+    /**
+     * @return HasMany<AtributoTecnico, $this>
+     */
+    public function atributos(): HasMany
     {
         return $this->hasMany(AtributoTecnico::class, 'categoria_id');
     }

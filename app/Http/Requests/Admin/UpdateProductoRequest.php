@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\ProductoPublicable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +15,12 @@ class UpdateProductoRequest extends FormRequest
 
     public function rules(): array
     {
-        $productoId = $this->route('producto')->id;
+        $producto = $this->route('producto');
+        $productoId = $producto->id;
+
+        // La regla corre solo al publicar (oculto → visible). Un producto que ya
+        // estaba visible se puede seguir editando aunque le falte la foto.
+        $sePublicaAhora = ! $producto->visible_catalogo;
 
         return [
             'categoria_id' => ['required', 'exists:categorias,id'],
@@ -29,7 +35,9 @@ class UpdateProductoRequest extends FormRequest
             'maneja_numero_serie' => ['boolean'],
             'sku' => ['nullable', 'string', 'max:50', Rule::unique('productos', 'sku')->ignore($productoId)],
             'codigo_barras' => ['nullable', 'string', 'max:50'],
-            'visible_catalogo' => ['boolean'],
+            'visible_catalogo' => $sePublicaAhora
+                ? ['boolean', new ProductoPublicable($producto)]
+                : ['boolean'],
             'ocultar_si_sin_stock' => ['boolean'],
             'imagen' => ['nullable', 'image', 'max:2048'],
             'atributos' => ['nullable', 'array'],

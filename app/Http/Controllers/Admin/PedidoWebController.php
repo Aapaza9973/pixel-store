@@ -63,7 +63,7 @@ class PedidoWebController extends Controller
         abort_unless($request->user()?->can('ver pedidos'), 403);
         abort_unless($venta->origen === 'web', 404);
 
-        $venta->load(['cliente', 'detalles.producto', 'comprobantes.aprobador']);
+        $venta->load(['cliente', 'detalles.producto', 'comprobantes.aprobador', 'pagos']);
 
         return view('admin.pedidos-web.show', compact('venta'));
     }

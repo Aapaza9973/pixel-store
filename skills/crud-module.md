@@ -48,7 +48,7 @@ tests/Feature/
 database/seeders/
 └── MiEntidadSeeder.php                   # Datos demo (si aplica)
 
-database/schema/pgsql-schema.sql          # Actualizado si hay tabla nueva
+database/schema/pgsql-schema.sql          # Tablas base (47); el resto va en migraciones
 ```
 
 ---
@@ -200,6 +200,11 @@ return new class extends Migration
 - [ ] `up()` y `down()` completos
 - [ ] Índices en columnas de búsqueda
 - [ ] **Actualizar también `database/schema/pgsql-schema.sql`** con el mismo bloque `CREATE TABLE`
+
+> El esquema se arma en dos partes: el dump crea las 47 tablas base y las
+> migraciones aplican los cambios posteriores. `php artisan migrate` carga el
+> dump solo cuando la base no tiene ninguna migración corrida, y después corre
+> todas las migraciones. Ver `docs/03-base-de-datos.md`.
 
 ---
 
@@ -922,7 +927,7 @@ Antes de reportar OK, verificar:
 ### Estructura
 - [ ] Modelo creado con `$fillable`, `$casts`, relaciones, scopes
 - [ ] Migración creada (si aplica) con `up()` y `down()`
-- [ ] Schema dump actualizado (si aplica)
+- [ ] Dump base actualizado (si aplica)
 - [ ] Policy creada y registrada
 - [ ] StoreRequest y UpdateRequest creados
 - [ ] Controller creado con `authorizeResource`

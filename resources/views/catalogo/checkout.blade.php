@@ -60,6 +60,7 @@
                 <div class="sm:col-span-2">
                     <label for="nombre" class="{{ $labelClass }}">Nombre completo</label>
                     <input id="nombre" name="nombre" type="text" required maxlength="255"
+                           autocomplete="name"
                            value="{{ old('nombre') }}" class="{{ $inputClass }}">
                     @error('nombre')
                         <p class="mt-1 font-body-sm text-body-sm text-error">{{ $message }}</p>
@@ -69,6 +70,7 @@
                 <div>
                     <label for="nit_ci" class="{{ $labelClass }}">NIT / CI</label>
                     <input id="nit_ci" name="nit_ci" type="text" required maxlength="20"
+                           inputmode="numeric" autocomplete="off" placeholder="Ej. 7654321"
                            value="{{ old('nit_ci') }}" class="{{ $inputClass }}">
                     @error('nit_ci')
                         <p class="mt-1 font-body-sm text-body-sm text-error">{{ $message }}</p>
@@ -78,6 +80,7 @@
                 <div>
                     <label for="telefono" class="{{ $labelClass }}">Teléfono</label>
                     <input id="telefono" name="telefono" type="tel" required minlength="7" maxlength="30"
+                           inputmode="tel" autocomplete="tel" placeholder="Ej. 77712345"
                            value="{{ old('telefono') }}" class="{{ $inputClass }}">
                     @error('telefono')
                         <p class="mt-1 font-body-sm text-body-sm text-error">{{ $message }}</p>
@@ -87,6 +90,7 @@
                 <div class="sm:col-span-2">
                     <label for="email" class="{{ $labelClass }}">Correo electrónico</label>
                     <input id="email" name="email" type="email" required maxlength="255"
+                           inputmode="email" autocomplete="email"
                            value="{{ old('email') }}" class="{{ $inputClass }}">
                     @error('email')
                         <p class="mt-1 font-body-sm text-body-sm text-error">{{ $message }}</p>
@@ -151,6 +155,7 @@
                 <div class="sm:col-span-2" x-show="tipoEntrega === 'delivery'" x-cloak>
                     <label for="direccion" class="{{ $labelClass }}">Dirección de entrega</label>
                     <input id="direccion" name="direccion" type="text" maxlength="255"
+                           autocomplete="street-address" placeholder="Calle, número, zona, ciudad"
                            x-bind:required="tipoEntrega === 'delivery'"
                            value="{{ old('direccion') }}" class="{{ $inputClass }}">
                     @error('direccion')
@@ -215,6 +220,14 @@
                 <span x-show="! procesando">Confirmar pedido</span>
                 <span x-show="procesando" x-cloak>Enviando…</span>
             </button>
+
+            {{-- G16: aceptación explícita de las páginas legales al confirmar. --}}
+            <p class="font-label-sm text-label-sm leading-relaxed text-outline">
+                Al confirmar el pedido aceptás los
+                <a href="{{ route('legal.terminos') }}" class="text-secondary underline-offset-2 hover:underline">términos y condiciones</a>,
+                la <a href="{{ route('legal.privacidad') }}" class="text-secondary underline-offset-2 hover:underline">política de privacidad</a>
+                y la <a href="{{ route('legal.devoluciones') }}" class="text-secondary underline-offset-2 hover:underline">política de devoluciones</a>.
+            </p>
 
             <a href="{{ route('catalogo.index') }}"
                class="block text-center font-label-sm text-label-sm uppercase tracking-[0.14em] text-secondary transition hover:text-on-surface">

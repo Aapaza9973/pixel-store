@@ -44,7 +44,7 @@ class ExpirarPedidosWeb extends Command
 
         if ($this->option('dry-run')) {
             foreach ($vencidos as $venta) {
-                $this->line("#{$venta->id} · {$venta->created_at?->format('d/m/Y H:i')} · Bs ".\App\Support\Dinero::numero($venta->total));
+                $this->line("#{$venta->id} · {$venta->created_at->format('d/m/Y H:i')} · Bs ".\App\Support\Dinero::numero($venta->total));
             }
 
             $this->info("Se cancelarían {$vencidos->count()} pedido(s).");

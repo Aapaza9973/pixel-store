@@ -88,6 +88,16 @@ class SitemapTest extends TestCase
             ->assertDontSee(route('catalogo.index', ['categoria_id' => $categoria->id]), false);
     }
 
+    public function test_el_sitemap_incluye_las_paginas_legales(): void
+    {
+        $response = $this->get(route('sitemap'));
+
+        $response->assertOk();
+        $response->assertSee(route('legal.terminos'), false);
+        $response->assertSee(route('legal.privacidad'), false);
+        $response->assertSee(route('legal.devoluciones'), false);
+    }
+
     public function test_el_sitemap_pagina_el_catalogo_al_superar_doce_productos(): void
     {
         $categoria = Categoria::create(['nombre' => 'Categoría Paginada', 'tipo' => 'Componente']);

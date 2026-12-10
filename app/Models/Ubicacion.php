@@ -2,9 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Lugar físico donde vive el stock.
+ *
+ * @property int $id
+ * @property string $nombre
+ * @property string $tipo tienda|almacen|sububicacion
+ * @property string|null $direccion
+ * @property string|null $pasillo
+ * @property string|null $estante
+ * @property string|null $anaquel
+ * @property bool $activa
+ * @property-read string $nombre_completo
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, StockUbicacion> $stockUbicaciones
+ */
 class Ubicacion extends Model
 {
     protected $table = 'ubicaciones';
@@ -23,6 +38,9 @@ class Ubicacion extends Model
         'activa' => 'boolean',
     ];
 
+    /**
+     * @return HasMany<StockUbicacion, $this>
+     */
     public function stockUbicaciones(): HasMany
     {
         return $this->hasMany(StockUbicacion::class);
@@ -39,17 +57,22 @@ class Ubicacion extends Model
      */
     public function getNombreCompletoAttribute(): string
     {
-        return collect([$this->nombre, $this->pasillo, $this->estante, $this->anaquel])
-            ->filter(fn ($valor) => $valor !== null && $valor !== '')
-            ->implode(' · ');
+        $partes = [$this->nombre, $this->pasillo, $this->estante, $this->anaquel];
+
+        $partes = array_filter($partes, static fn (?string $valor): bool => $valor !== null && $valor !== '');
+
+        return implode(' · ', $partes);
     }
 
     /**
      * Ubicaciones que representan una subdivisión física concreta.
+     *
+     * @param  Builder<Ubicacion>  $query
+     * @return Builder<Ubicacion>
      */
-    public function scopeSububicaciones($query)
+    public function scopeSububicaciones(Builder $query): Builder
     {
-        return $query->where(function ($q) {
+        return $query->where(function (Builder $q) {
             $q->whereNotNull('pasillo')
                 ->orWhereNotNull('estante')
                 ->orWhereNotNull('anaquel');

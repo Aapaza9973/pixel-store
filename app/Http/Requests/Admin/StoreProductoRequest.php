@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\ProductoPublicable;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreProductoRequest extends FormRequest
@@ -26,7 +27,8 @@ class StoreProductoRequest extends FormRequest
             'maneja_numero_serie' => ['boolean'],
             'sku' => ['nullable', 'string', 'max:50', 'unique:productos,sku'],
             'codigo_barras' => ['nullable', 'string', 'max:50'],
-            'visible_catalogo' => ['boolean'],
+            // Publicar exige foto principal y descripción (ver ProductoPublicable).
+            'visible_catalogo' => ['boolean', new ProductoPublicable],
             'ocultar_si_sin_stock' => ['boolean'],
             'imagen' => ['nullable', 'image', 'max:2048'],
             'atributos' => ['nullable', 'array'],

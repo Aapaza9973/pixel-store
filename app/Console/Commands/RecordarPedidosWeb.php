@@ -50,7 +50,7 @@ class RecordarPedidosWeb extends Command
 
         if ($this->option('dry-run')) {
             foreach ($pedidos as $venta) {
-                $this->line("#{$venta->id} · {$venta->created_at?->format('d/m/Y H:i')} · {$venta->cliente?->email}");
+                $this->line("#{$venta->id} · {$venta->created_at->format('d/m/Y H:i')} · {$venta->cliente?->email}");
             }
 
             $this->info("Se avisarían {$pedidos->count()} pedido(s).");

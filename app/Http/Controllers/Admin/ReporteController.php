@@ -233,10 +233,12 @@ class ReporteController extends Controller
             ->get();
 
         foreach ($cierres as $cierre) {
+            $nombreCajero = $cierre->user?->name;
+
             $filas[] = [
                 'CIERRE DE CAJA',
                 'Arqueo de turno',
-                ucfirst($cierre->turno).' · '.($cierre->user?->name ?? 'Sin usuario'),
+                ucfirst($cierre->turno).' · '.($nombreCajero ?? 'Sin usuario'),
                 null,
                 (float) $cierre->efectivo_esperado,
                 (float) $cierre->efectivo_real,
@@ -280,9 +282,11 @@ class ReporteController extends Controller
 
         $cierres = CierreCaja::query()->with('user:id,name')->whereDate('fecha', $fecha)->orderBy('turno')->get();
         foreach ($cierres as $cierre) {
+            $nombreCajero = $cierre->user?->name;
+
             $filas[] = [
                 'Cierre de caja',
-                ucfirst($cierre->turno).' · '.($cierre->user?->name ?? '—'),
+                ucfirst($cierre->turno).' · '.($nombreCajero ?? '—'),
                 'Esperado Bs '.number_format((float) $cierre->efectivo_esperado, 2, ',', '.'),
                 'Real Bs '.number_format((float) $cierre->efectivo_real, 2, ',', '.').' · Diferencia Bs '.number_format((float) $cierre->diferencia, 2, ',', '.'),
             ];

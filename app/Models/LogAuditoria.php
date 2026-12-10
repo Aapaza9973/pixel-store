@@ -73,6 +73,9 @@ class LogAuditoria extends Model
     /**
      * Usuario asociado al evento auditado.
      */
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

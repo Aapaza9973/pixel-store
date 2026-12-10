@@ -25,6 +25,13 @@ window.Alpine = Alpine;
  */
 const CARRITO_KEY = 'pixelstore_carrito';
 
+/**
+ * Lista de cotización: separada del carrito para que pedir precio no mezcle
+ * el deseo de compra con el pedido. No lleva stock: una cotización puede
+ * pedir más unidades de las disponibles.
+ */
+const COTIZACION_KEY = 'pixelstore_cotizacion';
+
 const aNumero = (valor, porDefecto = 0) => {
     const numero = Number(valor);
 
@@ -38,7 +45,10 @@ const aNumero = (valor, porDefecto = 0) => {
  */
 Alpine.data('carritoPublico', () => ({
     items: [],
+    cotizacion: [],
     abierto: false,
+    enviandoCotizacion: false,
+    cotizacionError: '',
     procesando: false,
     checkoutError: '',
     operacionId: '',
@@ -51,6 +61,7 @@ Alpine.data('carritoPublico', () => ({
 
     init() {
         this.items = this.leerGuardado();
+        this.cotizacion = this.leerCotizacion();
 
         // Restaura la entrega elegida cuando el formulario vuelve con errores.
         const elegida = document.querySelector('input[name="tipo_entrega"]:checked');
@@ -58,6 +69,22 @@ Alpine.data('carritoPublico', () => ({
         if (elegida) {
             this.tipoEntrega = elegida.value;
         }
+    },
+
+    // --- Derivados ------------------------------------------------------
+    get totalUnidades() {
+        return this.items.reduce((n, item) => n + (Number(item.cantidad) || 0), 0);
+    },
+
+    // Texto que se anuncia al lector de pantalla cuando cambia el carrito.
+    get resumenCarrito() {
+        const total = this.totalUnidades;
+
+        if (total === 0) {
+            return 'Carrito vacío';
+        }
+
+        return `Carrito: ${total} ${total === 1 ? 'artículo' : 'artículos'}`;
     },
 
     // --- Persistencia ---------------------------------------------------
@@ -163,6 +190,168 @@ Alpine.data('carritoPublico', () => ({
     vaciar() {
         this.items = [];
         this.guardar();
+    },
+
+    // --- Cotización pública --------------------------------------------
+    leerCotizacion() {
+        try {
+            const guardado = JSON.parse(localStorage.getItem(COTIZACION_KEY) ?? '[]');
+
+            if (! Array.isArray(guardado)) {
+                return [];
+            }
+
+            return guardado
+                .map((item) => this.normalizarCotizacion(item))
+                .filter((item) => item.producto_id > 0 && item.cantidad > 0);
+        } catch {
+            return [];
+        }
+    },
+
+    guardarCotizacion() {
+        try {
+            localStorage.setItem(COTIZACION_KEY, JSON.stringify(this.cotizacion));
+        } catch {
+            // Navegación privada: la lista sigue viva en memoria.
+        }
+    },
+
+    normalizarCotizacion(item) {
+        const cantidad = Math.min(100, Math.max(1, Math.trunc(aNumero(item?.cantidad, 1))));
+
+        return {
+            producto_id: Math.trunc(aNumero(item?.producto_id)),
+            nombre: String(item?.nombre ?? ''),
+            precio: Math.max(0, aNumero(item?.precio)),
+            cantidad,
+            imagen: item?.imagen ?? null,
+            slug: String(item?.slug ?? ''),
+        };
+    },
+
+    agregarCotizacion(producto) {
+        const id = Math.trunc(aNumero(producto?.producto_id));
+
+        if (id <= 0) {
+            return;
+        }
+
+        const existente = this.cotizacion.find((item) => item.producto_id === id);
+
+        if (existente) {
+            existente.cantidad = Math.min(100, existente.cantidad + 1);
+        } else {
+            this.cotizacion.push(this.normalizarCotizacion({
+                producto_id: id,
+                nombre: producto?.nombre,
+                precio: producto?.precio,
+                imagen: producto?.imagen,
+                slug: producto?.slug,
+                cantidad: 1,
+            }));
+        }
+
+        this.guardarCotizacion();
+    },
+
+    quitarCotizacion(index) {
+        if (index < 0 || index >= this.cotizacion.length) {
+            return;
+        }
+
+        this.cotizacion.splice(index, 1);
+        this.guardarCotizacion();
+    },
+
+    cambiarCantidadCotizacion(index, delta) {
+        const item = this.cotizacion[index];
+
+        if (! item) {
+            return;
+        }
+
+        const nueva = Math.trunc(aNumero(item.cantidad, 1)) + Math.trunc(aNumero(delta));
+
+        if (nueva <= 0) {
+            this.quitarCotizacion(index);
+
+            return;
+        }
+
+        item.cantidad = Math.min(100, nueva);
+        this.guardarCotizacion();
+    },
+
+    vaciarCotizacion() {
+        this.cotizacion = [];
+        this.guardarCotizacion();
+    },
+
+    get cotizacionSubtotal() {
+        return this.cotizacion.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
+    },
+
+    get cotizacionTotalItems() {
+        return this.cotizacion.reduce((suma, item) => suma + item.cantidad, 0);
+    },
+
+    /**
+     * El precio no se envía: el servidor lo lee del producto y recalcula.
+     */
+    async enviarCotizacion(form) {
+        if (this.enviandoCotizacion || this.cotizacion.length === 0) {
+            return;
+        }
+
+        this.enviandoCotizacion = true;
+        this.cotizacionError = '';
+
+        const datos = Object.fromEntries(new FormData(form).entries());
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+
+        try {
+            const respuesta = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify({
+                    ...datos,
+                    items: this.cotizacion.map((item) => ({
+                        producto_id: item.producto_id,
+                        cantidad: item.cantidad,
+                    })),
+                }),
+            });
+
+            const cuerpo = await respuesta.json().catch(() => ({}));
+
+            if (! respuesta.ok) {
+                this.cotizacionError = cuerpo.message
+                    ?? 'No pudimos registrar tu solicitud. Intentá de nuevo.';
+
+                return;
+            }
+
+            this.cotizacion = [];
+            this.guardarCotizacion();
+
+            window.location.assign(cuerpo.redirect);
+        } catch {
+            this.cotizacionError = 'No pudimos conectar con la tienda. Revisá tu conexión e intentá de nuevo.';
+        } finally {
+            this.enviandoCotizacion = false;
+        }
+    },
+
+    cantidadEnCotizacion(productoId) {
+        const id = Math.trunc(aNumero(productoId));
+        const item = this.cotizacion.find((linea) => linea.producto_id === id);
+
+        return item ? item.cantidad : 0;
     },
 
     // --- Lecturas -------------------------------------------------------

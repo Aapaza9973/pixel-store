@@ -99,7 +99,7 @@ Implementar el **módulo de inventario completo**, incluyendo:
 
 #### Lecciones aprendidas
 
-- Migración idempotente sobre schema dump: guard contra `pg_indexes` y ciclo
+- Migración idempotente sobre el dump base: guard contra `pg_indexes` y ciclo
   `up`/`down` probado a mano (no basta con que `migrate` "no falle").
 - `syncRoles()` **no** dispara eventos de Eloquent → el cambio de rol hubo que
   auditarlo explícitamente desde el controller.

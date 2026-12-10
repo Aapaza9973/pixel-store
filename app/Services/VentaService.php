@@ -66,7 +66,7 @@ class VentaService
      *
      * @param  array<int, array{producto_id:int, cantidad:int, numero_serie_id?:?int, ubicacion_id?:?int}>  $items
      * @param  array<int, array{metodo:'Efectivo'|'Tarjeta'|'Transferencia'|'QR'|'Otro', monto:float, referencia?:?string}>  $pagos
-     * @param  array{cliente_id?:?int, vendedor_id:int, operacion_id:string, descuento_porcentaje?:float|int|string, autorizado_por?:?int, autorizacion_id?:?int, rol_descuento?:?string}  $meta
+     * @param  array{cliente_id?:?int, vendedor_id:int, operacion_id?:string, descuento_porcentaje?:float|int|string, autorizado_por?:?int, autorizacion_id?:?int, rol_descuento?:?string}  $meta
      *
      * @throws StockInsuficienteException
      * @throws SerieNoDisponibleException
@@ -194,7 +194,9 @@ class VentaService
                     'total' => $total,
                     'descuento' => $descuento,
                     'descuento_porcentaje' => $porcentaje,
-                    'autorizado_por' => $autorizacion?->admin_id ?? ($meta['autorizado_por'] ?? null),
+                    'autorizado_por' => $autorizacion !== null
+                        ? $autorizacion->admin_id
+                        : ($meta['autorizado_por'] ?? null),
                     'estado' => 'Pagado',
                 ]);
 
@@ -202,7 +204,7 @@ class VentaService
                 // transacción, para que no exista venta cobrada sin asiento.
                 Ingreso::create([
                     'venta_id' => $venta->id,
-                    'user_id' => $meta['vendedor_id'] ?? auth()->id(),
+                    'user_id' => $meta['vendedor_id'],
                     'monto' => $total,
                     'tipo' => 'venta',
                     'fecha' => now(),
@@ -326,8 +328,8 @@ class VentaService
      * nunca del cliente. El canal web no aplica descuento por rol (T46): el cupón
      * es el único descuento; el POS aplica descuento por rol y no acepta cupón.
      *
-     * @param  array<int, array{producto_id:int, cantidad:int}>  $items
-     * @param  array{nombre:string, nit_ci:string, telefono:string, email:string, direccion:string}  $cliente
+     * @param  array<int, array{producto_id:int, cantidad?:int}>  $items
+     * @param  array{nombre:string, nit_ci:string, telefono:string, email:string, direccion?:string}  $cliente
      * @param  array<string, string>  $utm  Atribución UTM capturada en la sesión (HU-S3-07).
      *
      * @throws StockInsuficienteException
@@ -346,7 +348,7 @@ class VentaService
         }
 
         foreach ($items as $item) {
-            if ((int) ($item['cantidad'] ?? 0) <= 0) {
+            if ((int) $item['cantidad'] <= 0) {
                 throw new DomainException('La cantidad de cada producto debe ser mayor que cero.');
             }
         }
@@ -565,7 +567,7 @@ class VentaService
         string $metodo = 'Efectivo',
         ?string $referencia = null
     ): Venta {
-        return DB::transaction(function () use ($venta, $userId, $metodo, $referencia) {
+        $cobrada = DB::transaction(function () use ($venta, $userId, $metodo, $referencia) {
             $bloqueada = Venta::whereKey($venta->id)->lockForUpdate()->firstOrFail();
 
             if ($bloqueada->origen !== 'web') {
@@ -606,8 +608,15 @@ class VentaService
 
             $pago->save();
 
-            return $bloqueada->fresh(['detalles.producto', 'cliente']);
+            return $bloqueada->fresh(['detalles.producto', 'cliente', 'pagos']);
         });
+
+        // Único punto de cobro web: acá se encola el correo con el comprobante
+        // (`PagoAprobado` va a la cola). El envío es best-effort y no revierte el
+        // pago si el SMTP falla; sin worker corriendo, el correo queda en cola.
+        $this->notificaciones->pagoAprobado($cobrada);
+
+        return $cobrada;
     }
 
     /**
@@ -848,7 +857,7 @@ class VentaService
         }
 
         foreach ($items as $item) {
-            if ((int) ($item['cantidad'] ?? 0) <= 0) {
+            if ((int) $item['cantidad'] <= 0) {
                 throw new DomainException('La cantidad de cada producto debe ser mayor que cero.');
             }
         }

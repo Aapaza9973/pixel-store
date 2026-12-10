@@ -25,6 +25,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $estado
  * @property string $origen pos|web
  * @property int|null $cotizacion_id
+ * @property string|null $token_confirmacion
+ * @property \Carbon\Carbon|null $confirmado_en
+ * @property \Carbon\Carbon|null $recordatorio_enviado_en
+ * @property \Carbon\Carbon $created_at
+ * @property \Carbon\Carbon $updated_at
+ * @property-read Cliente|null $cliente
+ * @property-read User|null $vendedor
+ * @property-read Cupon|null $cupon
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, DetalleVenta> $detalles
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Pago> $pagos
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ComprobantePago> $comprobantes
  */
 class Venta extends Model
 {
@@ -54,6 +65,9 @@ class Venta extends Model
         'descuento_cupon' => 'decimal:2',
     ];
 
+    /**
+     * @return BelongsTo<Cliente, $this>
+     */
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);
@@ -74,16 +88,25 @@ class Venta extends Model
         return $this->belongsTo(User::class, 'autorizado_por');
     }
 
+    /**
+     * @return HasMany<DetalleVenta, $this>
+     */
     public function detalles(): HasMany
     {
         return $this->hasMany(DetalleVenta::class, 'venta_id');
     }
 
+    /**
+     * @return HasMany<Pago, $this>
+     */
     public function pagos(): HasMany
     {
         return $this->hasMany(Pago::class, 'venta_id');
     }
 
+    /**
+     * @return HasMany<ComprobantePago, $this>
+     */
     public function comprobantes(): HasMany
     {
         return $this->hasMany(ComprobantePago::class, 'venta_id');

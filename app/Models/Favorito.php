@@ -8,6 +8,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int|null $user_id
+ * @property string|null $session_token
+ * @property int $producto_id
+ * @property-read User|null $user
+ * @property-read Producto|null $producto
+ */
 class Favorito extends Model
 {
     use HasFactory;
@@ -30,6 +38,9 @@ class Favorito extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Producto, $this>
+     */
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);

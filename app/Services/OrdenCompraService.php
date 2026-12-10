@@ -27,7 +27,7 @@ class OrdenCompraService
     /**
      * Calcula las líneas y los totales de una orden.
      *
-     * @param  array<int, array{producto_id:int|string, cantidad:int|string, precio_unitario:float|string}>  $items
+     * @param  array<int, array{producto_id?:int|string, cantidad?:int|string, precio_unitario?:float|string}>  $items
      * @return array{lineas: array<int, array{producto_id:int, cantidad:int, precio_unitario:float, subtotal:float}>, subtotal: float, impuestos: float, total: float}
      *
      * @throws DomainException
@@ -86,7 +86,7 @@ class OrdenCompraService
     /**
      * Crea una orden en estado borrador con su correlativo del año.
      *
-     * @param  array<int, array{producto_id:int|string, cantidad:int|string, precio_unitario:float|string}>  $items
+     * @param  array<int, array{producto_id?:int|string, cantidad?:int|string, precio_unitario?:float|string}>  $items
      * @param  array{fecha_emision?: string, fecha_entrega?: string|null, impuestos?: float|string, notas?: string|null}  $datos
      *
      * @throws DomainException
@@ -136,7 +136,7 @@ class OrdenCompraService
      * recepciones previas ('recibida_parcial'). Un 'borrador' no se pidió, así
      * que no tiene nada que recibir.
      *
-     * @param  array<int, array{orden_compra_item_id:int|string, cantidad:int|string}>  $items
+     * @param  array<int, array{orden_compra_item_id?:int|string, cantidad?:int|string}>  $items
      * @param  array{notas?: string|null}  $datos
      *
      * @throws DomainException
@@ -174,10 +174,16 @@ class OrdenCompraService
                     throw new DomainException('Una de las líneas no pertenece a esta orden.');
                 }
 
+                $productoLinea = $linea->producto;
+
+                if ($productoLinea === null) {
+                    throw new DomainException('La línea apunta a un producto que ya no existe.');
+                }
+
                 $pendiente = (int) $linea->cantidad - $this->recibidoDe($linea);
 
                 if ($cantidad > $pendiente) {
-                    $producto = $linea->producto?->nombre ?? 'el producto';
+                    $producto = $productoLinea->nombre;
 
                     $frase = $pendiente === 1
                         ? 'Solo falta 1 unidad'
@@ -186,7 +192,7 @@ class OrdenCompraService
                     throw new DomainException("{$frase} por recibir de {$producto}.");
                 }
 
-                $lineas[] = ['linea' => $linea, 'cantidad' => $cantidad];
+                $lineas[] = ['linea' => $linea, 'producto' => $productoLinea, 'cantidad' => $cantidad];
             }
 
             $recepcion = OrdenCompraRecepcion::create([
@@ -196,7 +202,7 @@ class OrdenCompraService
                 'notas' => $datos['notas'] ?? null,
             ]);
 
-            foreach ($lineas as ['linea' => $linea, 'cantidad' => $cantidad]) {
+            foreach ($lineas as ['linea' => $linea, 'producto' => $productoLinea, 'cantidad' => $cantidad]) {
                 OrdenCompraRecepcionItem::create([
                     'recepcion_id' => $recepcion->id,
                     'orden_compra_item_id' => $linea->id,
@@ -204,7 +210,7 @@ class OrdenCompraService
                 ]);
 
                 $inventario->ajustarStock(
-                    $linea->producto,
+                    $productoLinea,
                     $cantidad,
                     'entrada',
                     "Recepción OC {$orden->numero}",

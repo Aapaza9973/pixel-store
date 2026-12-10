@@ -34,9 +34,28 @@ class ProductoImagen extends Model
         'es_principal' => 'boolean',
     ];
 
+    /**
+     * Al borrar la fila, se borran sus archivos. Cubre el panel, los seeders,
+     * tinker y la cascada que dispara el modelo Producto.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (ProductoImagen $imagen): void {
+            $imagen->borrarArchivos();
+        });
+    }
+
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);
+    }
+
+    /**
+     * Borra el original y el thumbnail del disco público.
+     */
+    public function borrarArchivos(): void
+    {
+        Storage::disk('public')->delete([$this->path, $this->pathThumbnail()]);
     }
 
     public function url(): string

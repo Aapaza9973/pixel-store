@@ -55,6 +55,20 @@
             </td>
         </tr>
 
+        @if (! empty($enlace))
+            <tr>
+                <td style="padding:8px 24px 24px;">
+                    <a href="{{ $enlace }}"
+                       style="display:inline-block;padding:12px 20px;border-radius:8px;background:#2563eb;color:#ffffff;font-size:14px;font-weight:bold;text-decoration:none;">
+                        Ver mi cotización en línea
+                    </a>
+                    <p style="margin:12px 0 0;font-size:12px;line-height:1.6;color:#94a3b8;">
+                        Guardá este enlace: es tu cotización y no necesitás cuenta para abrirla.
+                    </p>
+                </td>
+            </tr>
+        @endif
+
         <tr>
             <td style="padding:24px;font-size:12px;line-height:1.6;color:#64748b;border-top:1px solid #1f2937;">
                 <p style="margin:0;">

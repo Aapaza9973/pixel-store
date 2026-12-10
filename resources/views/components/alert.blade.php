@@ -16,8 +16,8 @@ $colors = [
      class="mx-6 mt-4 rounded-obsidian-lg border px-4 py-3 {{ $colors[$type] }}">
     <div class="flex items-center justify-between">
         <p class="text-body-sm font-medium">{{ $message }}</p>
-        <button @click="show = false" class="text-current opacity-60 hover:opacity-100">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button type="button" @click="show = false" aria-label="Cerrar aviso" class="text-current opacity-60 hover:opacity-100">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
             </svg>
         </button>

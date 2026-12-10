@@ -26,6 +26,9 @@ class NotificacionPedidoService
 {
     public function pagoAprobado(Venta $venta): bool
     {
+        // El correo muestra el detalle y arma el comprobante adjunto.
+        $venta->loadMissing(['cliente', 'detalles.producto', 'pagos', 'cupon']);
+
         return $this->alComprador($venta, new PagoAprobado($venta), 'pago aprobado');
     }
 

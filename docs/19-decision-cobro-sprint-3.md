@@ -175,6 +175,12 @@ por escrito y el alta/contrato → G9 queda **condicional**, no cerrado.
 implementada en el código (T02–T04, T44); siguen faltando la cotización escrita y
 el alta/contrato. G9 sigue **condicional** y T01 es, junto con T40 (G16), una de
 las dos únicas tareas del sprint pendientes por dependencia externa.
+
+**Estado al 2026-12-08**: la clave sandbox sigue vigente (crea checkouts con
+`201`), pero `get-checkout-status` responde `401` a toda petición, incluida la de
+un `checkout_id` recién emitido por el sandbox y la que va sin credenciales. La
+consulta de estado queda sin homologar hasta que el proveedor aclare cómo se
+autentica; reproducción y preguntas en **§7.2**.
 - [ ] Datos de la cuenta de abono y titular.
 - [ ] Contacto de soporte y horario de atención.
 - [ ] Fecha de la primera prueba de cobro real de bajo monto.
@@ -211,6 +217,50 @@ aunque el proveedor haya respondido por WhatsApp.
   con el secreto, y el callback real se confirma en la prueba de bajo monto.
 - Reusar un `order_id` devuelve **409 `DUPLICATE_ORDER_ID`**: los tests deben
   generar referencias únicas por corrida.
+
+### 7.2 · Prueba del sandbox al 2026-12-08: la consulta de estado responde `401`
+
+Sonda directa a las URLs de `config/pagos.php`, sin pasar por la aplicación:
+
+| Prueba | Resultado |
+|---|---|
+| `POST …/sandbox-create-checkout` con la clave de `.env` | **201** `environment: "sandbox"`, `livemode: false`, `status: "pending"`, con `checkout_id`, `qr_code: PAGOSYA-SANDBOX:…:NON_PAYABLE` y `warning`. No incluye `checkout_url` ni `status_url`, como ya estaba documentado |
+| El mismo `POST` con una clave inventada | **401** `{"error":"Invalid sandbox API key"}` |
+| `GET …/get-checkout-status?checkout_id=<uuid recién creado>` con `Authorization: Bearer <clave válida>` | **401** `{"error":"Unauthorized"}` |
+| El mismo `GET` con cabecera `apikey`, con `apikey` + `Bearer`, y **sin cabecera** | **401** `Unauthorized` en los tres casos |
+| `GET` con un `checkout_id` que no es UUID | **400** `Invalid checkout_id` (valida el id antes de autenticar) |
+
+`checkout_id` de prueba emitido por el sandbox: `234a0fa5-c114-4c80-83f6-6dbe1d3375a1`
+(`order_id` `probe-20261208081644-7082-real-777`, Bs 1, QR no pagable).
+
+**Lectura:** la clave sandbox **sigue vigente** —con ella se crea el checkout—,
+pero `get-checkout-status` rechaza toda petición: tanto la del `checkout_id` que
+el propio sandbox acaba de emitir como la que no lleva credenciales. No es un
+problema de `.env`, del formato del `checkout_id` ni de nuestra red: el endpoint
+no acepta el esquema `Authorization: Bearer <API key>` que documenta el contrato
+de §7.1.
+
+**Consecuencia:** `PagosYaService::consultarEstado()` no se puede homologar en
+sandbox. Si se la llama hoy contra el sandbox, cae en la rama `401` de
+`mensajeEstadoFallido()` («La pasarela rechazó nuestras credenciales»). Por eso
+**T02–T04 siguen «En progreso»**: es una dependencia del proveedor, no del
+código. El cobro por webhook firmado no se ve afectado por esto.
+
+**Qué hay que preguntarle a PagosYa** (por escrito, para adjuntar a G9 y G16):
+
+1. Con qué credencial se llama a `get-checkout-status`: ¿la API key va en
+   `Authorization: Bearer <API key>`, en la cabecera `apikey`, o el endpoint
+   exige un token de sesión/JWT del panel?
+2. Si esa credencial es distinta de la `sk_test_…`, cómo se emite y si la misma
+   sirve en producción (el contrato dice «mismo endpoint para sandbox y
+   producción»).
+3. Si el endpoint está habilitado en el proyecto sandbox
+   `nbjwpakpimrqfocsxkda` o si requiere que ellos activen algo (verificación de
+   JWT, plan, permiso de la clave).
+4. Si el `status_url` de la respuesta del checkout —cuando exista— es la forma
+   prevista de consultar el estado y con qué autenticación se abre.
+5. Confirmación por escrito de que la clave `sk_test_…` en uso sigue vigente y
+   hasta cuándo, y de la fecha de la prueba de cobro real de bajo monto.
 
 ---
 

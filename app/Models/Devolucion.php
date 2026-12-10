@@ -46,6 +46,9 @@ class Devolucion extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * @return HasMany<DevolucionDetalle, $this>
+     */
     public function detalles(): HasMany
     {
         return $this->hasMany(DevolucionDetalle::class, 'devolucion_id');

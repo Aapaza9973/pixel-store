@@ -42,7 +42,11 @@ class FavoritoService
 
             // firstOrCreate absorbe la carrera si dos requests llegan a la vez:
             // el índice único parcial lo rechaza en el segundo insert.
-            Favorito::firstOrCreate($atributos + ['producto_id' => $producto->id]);
+            Favorito::firstOrCreate([
+                'user_id' => $atributos['user_id'] ?? null,
+                'session_token' => $atributos['session_token'] ?? null,
+                'producto_id' => $producto->id,
+            ]);
 
             return true;
         });

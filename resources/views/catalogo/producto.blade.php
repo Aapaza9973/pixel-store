@@ -1,8 +1,7 @@
 @extends('layouts.public')
 
 @php
-    $imagenSeo = $producto->imagenesGaleria->firstWhere('es_principal', true)
-        ?? $producto->imagenesGaleria->first();
+    $imagenSeo = $producto->fotoPrincipal();
 
     $disponibleSeo = (int) $producto->stock > 0;
 @endphp
@@ -16,7 +15,7 @@
 @php
     $imagenes = $producto->imagenesGaleria;
 
-    $principal = $imagenes->firstWhere('es_principal', true) ?? $imagenes->first();
+    $principal = $producto->fotoPrincipal();
 
     $estadoStock = match (true) {
         (int) $producto->stock <= 0 => ['label' => 'Agotado', 'clase' => 'border-error/60 bg-error/10 text-error'],
@@ -49,6 +48,7 @@
                 <template x-if="activa">
                     <img x-bind:src="'{{ asset('storage') }}/' + activa"
                          alt="{{ $principal->alt ?? $producto->nombre }}"
+                         width="800" height="800" fetchpriority="high" decoding="async"
                          class="aspect-square w-full object-cover">
                 </template>
 
@@ -60,7 +60,7 @@
             @else
                 <div class="flex aspect-square w-full items-center justify-center bg-surface-container-low">
                     <div class="flex flex-col items-center gap-3 text-outline">
-                        <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
                                   d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M4 4h16v16H4z"/>
                         </svg>
@@ -81,6 +81,7 @@
                                 aria-label="Ver imagen {{ $loop->iteration }}">
                             <img src="{{ $miniatura->urlThumbnail() }}"
                                  alt="{{ $miniatura->alt ?? $producto->nombre }}"
+                                 width="120" height="120" loading="lazy" decoding="async"
                                  class="aspect-square w-full object-cover">
                         </button>
                     @endforeach
@@ -143,9 +144,27 @@
                         </button>
                     @endif
 
-                    <a href="mailto:ventas@pixelstore.com?subject={{ rawurlencode('Consulta: '.$producto->nombre) }}"
+                    {{-- Cotización pública: suma el producto y abre el formulario. --}}
+                    <a href="{{ route('cotizacion.create') }}"
+                       x-on:click="agregarCotizacion({
+                           producto_id: {{ (int) $producto->id }},
+                           nombre: @js($producto->nombre),
+                           precio: {{ (float) $producto->precio_unitario }},
+                           imagen: @js($principal?->urlThumbnail()),
+                           slug: @js($producto->slug),
+                       })"
                        class="inline-flex items-center gap-2 rounded-obsidian-lg border border-outline-variant/40 px-4 py-2.5 text-body-md font-medium text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface">
-                        Consultar disponibilidad
+                        Cotizar
+                        <span x-show="cantidadEnCotizacion({{ (int) $producto->id }}) > 0" x-cloak
+                              x-text="cantidadEnCotizacion({{ (int) $producto->id }})"
+                              class="min-w-[1.25rem] rounded-full bg-surface-container px-1.5 py-0.5 text-center font-label-sm text-label-sm tabular-nums"></span>
+                    </a>
+
+                    {{-- Consulta directa: abre WhatsApp con el producto y su enlace ya escritos. --}}
+                    <a href="{{ config('tienda.whatsapp_url') }}?text={{ rawurlencode('Hola, quiero consultar por '.$producto->nombre.' en Pixel Store: '.route('catalogo.producto', $producto->slug)) }}"
+                       target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-2 rounded-obsidian-lg border border-emerald-500/30 px-4 py-2.5 text-body-md font-medium text-emerald-400 transition hover:bg-emerald-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+                        Consultar por WhatsApp
                     </a>
 
                     @include('catalogo._boton-favorito', [

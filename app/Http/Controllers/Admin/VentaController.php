@@ -80,7 +80,9 @@ class VentaController extends Controller
         // Límite de descuento del rol del cajero para la UI del carrito (HU-5.10).
         // Se resuelve con el primer rol, igual que la validación del servidor,
         // para que la UI no ofrezca un límite que luego se rechace.
-        $descuentoMaximo = (float) (auth()->user()?->roles->first()?->descuento_maximo ?? 0);
+        $usuario = auth()->user();
+        $rol = $usuario === null ? null : $usuario->roles()->first();
+        $descuentoMaximo = (float) ($rol?->getAttribute('descuento_maximo') ?? 0);
 
         return view('admin.ventas.create', compact('descuentoMaximo'));
     }
@@ -109,7 +111,7 @@ class VentaController extends Controller
                 // autorización (creada en 5.11.4) lo habilita dentro del servicio.
                 'autorizacion_id' => $datos['autorizacion_id'] ?? null,
                 // El límite aplica al rol AUTENTICADO, no a meta.vendedor_id.
-                'rol_descuento' => $request->user()->roles->first()?->name,
+                'rol_descuento' => $request->user()?->getRoleNames()->first(),
             ]);
         } catch (StockInsuficienteException|SerieNoDisponibleException $e) {
             return $this->respuestaDominio($e, 409);

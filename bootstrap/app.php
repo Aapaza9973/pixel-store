@@ -17,8 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'inventario.access' => \App\Http\Middleware\EnsureInventarioAccess::class,
         ]);
 
-        // HU-S3-07: captura de parámetros UTM en la primera visita con campaña.
+        // Cabeceras de seguridad (CSP, X-Frame-Options, Referrer-Policy y HSTS).
+        // Va primero para que envuelva al resto de los middlewares de `web`.
         $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
+            // HU-S3-07: captura de parámetros UTM en la primera visita con campaña.
             \App\Http\Middleware\CaptureUtm::class,
         ]);
 

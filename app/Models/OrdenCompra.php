@@ -44,11 +44,17 @@ class OrdenCompra extends Model
         'total' => 'decimal:2',
     ];
 
+    /**
+     * @return BelongsTo<Proveedor, $this>
+     */
     public function proveedor(): BelongsTo
     {
         return $this->belongsTo(Proveedor::class, 'proveedor_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -59,11 +65,17 @@ class OrdenCompra extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * @return HasMany<OrdenCompraDetalle, $this>
+     */
     public function detalles(): HasMany
     {
         return $this->hasMany(OrdenCompraDetalle::class, 'orden_compra_id');
     }
 
+    /**
+     * @return HasMany<OrdenCompraRecepcion, $this>
+     */
     public function recepciones(): HasMany
     {
         return $this->hasMany(OrdenCompraRecepcion::class, 'orden_id');

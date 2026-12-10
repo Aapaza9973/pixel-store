@@ -3,7 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property string $nombre
+ * @property string $tipo_dato
+ * @property string|null $unidad
+ * @property int|null $categoria_id
+ * @property bool $es_filtrable
+ * @property bool $es_comparable
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ValorAtributo> $valoresPredefinidos
+ */
 class AtributoTecnico extends Model
 {
     protected $table = 'atributos_tecnicos';
@@ -23,7 +34,7 @@ class AtributoTecnico extends Model
         'es_comparable' => 'boolean',
     ];
 
-    public function valoresPredefinidos()
+    public function valoresPredefinidos(): HasMany
     {
         return $this->hasMany(ValorAtributo::class, 'atributo_id');
     }

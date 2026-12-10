@@ -21,7 +21,8 @@ class LogFailedLogin
     {
         try {
             $user = $event->user instanceof User ? $event->user : null;
-            $loginIntentado = (string) ($event->credentials['email'] ?? $user?->email ?? request()->input('email', ''));
+            $emailUsuario = $user === null ? null : $user->email;
+            $loginIntentado = (string) ($event->credentials['email'] ?? $emailUsuario ?? request()->input('email', ''));
             $ip = (string) (request()->ip() ?? '');
 
             $this->auditoriaService->registrarIntentoFallido($loginIntentado, $ip);

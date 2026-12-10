@@ -5,7 +5,7 @@ CREATE TYPE enum_categoria_tipo        AS ENUM ('Componente','Periférico','Acce
 CREATE TYPE enum_atributo_tipo_dato    AS ENUM ('string','integer','decimal','boolean','enum');
 CREATE TYPE enum_numero_serie_estado   AS ENUM ('disponible','vendido','reservado','devuelto','defectuoso','baja');
 CREATE TYPE enum_ubicacion_tipo        AS ENUM ('tienda','deposito');
-CREATE TYPE enum_cotizacion_estado     AS ENUM ('Vigente','Vencida','Convertida','Anulada');
+CREATE TYPE enum_cotizacion_estado     AS ENUM ('Vigente','Aprobada','Vencida','Convertida','Anulada');
 CREATE TYPE enum_proveedor_tipo        AS ENUM ('Mayorista','Importador','Distribuidor','Local');
 CREATE TYPE enum_orden_compra_estado   AS ENUM ('Borrador','Enviada','Recibida','Cancelada');
 CREATE TYPE enum_venta_estado          AS ENUM ('Pendiente','Pagado','Cancelada');
@@ -143,8 +143,7 @@ CREATE TABLE productos (
     codigo_barras         VARCHAR(50) NULL,
     visible_catalogo      BOOLEAN NOT NULL DEFAULT TRUE,
     ocultar_si_sin_stock  BOOLEAN NOT NULL DEFAULT FALSE,
-    imagen_principal      VARCHAR(255) NULL,
-    imagenes              JSONB NULL,
+    -- La foto del producto vive en `producto_imagenes` (galería).
     created_at            TIMESTAMP NOT NULL DEFAULT now(),
     updated_at            TIMESTAMP NOT NULL DEFAULT now()
 );
@@ -218,7 +217,7 @@ CREATE TABLE cotizaciones (
     id                  BIGSERIAL PRIMARY KEY,
     numero              VARCHAR(20) NOT NULL UNIQUE,
     cliente_id          BIGINT NULL,
-    user_id             BIGINT NOT NULL,
+    user_id             BIGINT NULL,
     nombre_cliente      VARCHAR(255) NOT NULL,
     nit_ci              VARCHAR(20) NULL,
     telefono            VARCHAR(30) NULL,
@@ -230,6 +229,10 @@ CREATE TABLE cotizaciones (
     fecha_emision       TIMESTAMP NOT NULL DEFAULT now(),
     fecha_vencimiento   TIMESTAMP NOT NULL,
     estado              enum_cotizacion_estado NOT NULL DEFAULT 'Vigente',
+    origen              VARCHAR(20) NOT NULL DEFAULT 'mostrador',
+    token               VARCHAR(64) NULL UNIQUE,
+    aprobada_at         TIMESTAMP NULL,
+    aprobada_por_id     BIGINT NULL,
     pdf_path            VARCHAR(255) NULL,
     notas               TEXT NULL,
     created_at          TIMESTAMP NOT NULL DEFAULT now(),
@@ -611,6 +614,7 @@ ALTER TABLE stock_ubicacion ADD CONSTRAINT fk_su_ubicacion FOREIGN KEY (ubicacio
 
 ALTER TABLE cotizaciones ADD CONSTRAINT fk_cot_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL;
 ALTER TABLE cotizaciones ADD CONSTRAINT fk_cot_user    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT;
+ALTER TABLE cotizaciones ADD CONSTRAINT fk_cot_aprobador FOREIGN KEY (aprobada_por_id) REFERENCES users(id) ON DELETE SET NULL;
 
 ALTER TABLE cotizacion_items ADD CONSTRAINT fk_ci_cotizacion FOREIGN KEY (cotizacion_id) REFERENCES cotizaciones(id) ON DELETE CASCADE;
 ALTER TABLE cotizacion_items ADD CONSTRAINT fk_ci_producto   FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE SET NULL;

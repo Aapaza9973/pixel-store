@@ -20,6 +20,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $descuento_item Descuento por línea. Queda en 0 hasta que
  *                                  exista descuento a nivel de item: hoy el descuento se aplica al total de
  *                                  la venta, no por línea.
+ * @property-read Producto|null $producto
+ * @property-read NumeroSerie|null $numeroSerie
+ * @property-read Venta $venta
  */
 class DetalleVenta extends Model
 {
@@ -44,11 +47,17 @@ class DetalleVenta extends Model
         return $this->belongsTo(Venta::class, 'venta_id');
     }
 
+    /**
+     * @return BelongsTo<Producto, $this>
+     */
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);
     }
 
+    /**
+     * @return BelongsTo<NumeroSerie, $this>
+     */
     public function numeroSerie(): BelongsTo
     {
         return $this->belongsTo(NumeroSerie::class, 'numero_serie_id');

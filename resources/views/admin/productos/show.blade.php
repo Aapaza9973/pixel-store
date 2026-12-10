@@ -204,7 +204,7 @@
                     <h3 id="transferir-stock-title" class="text-sm font-semibold text-on-surface">Transferir stock</h3>
                     <button type="button" @click="transferirAbierto = false"
                             class="text-on-surface-variant hover:text-on-surface transition" aria-label="Cerrar">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
@@ -278,6 +278,18 @@
                             <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-primary-container text-on-surface">
                                 Principal
                             </span>
+                        @else
+                            @can('editar productos')
+                                <form method="POST"
+                                      action="{{ route('admin.productos.imagenes.principal', [$producto, $imagen]) }}"
+                                      class="absolute bottom-1.5 right-1.5">
+                                    @csrf
+                                    <button type="submit"
+                                            class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-surface-container-lowest/90 text-secondary hover:text-on-surface transition">
+                                        Hacer principal
+                                    </button>
+                                </form>
+                            @endcan
                         @endif
                     </div>
                 @endforeach

@@ -303,13 +303,14 @@
                         <tr class="hover:bg-primary-container/[0.04] transition">
                             <td class="px-3 py-3">
                                 <div class="flex items-center gap-3">
-                                    @if ($producto->imagen_principal)
-                                        <img src="{{ asset('storage/'.$producto->imagen_principal) }}"
-                                             alt="{{ $producto->nombre }}"
+                                    @php $foto = $producto->fotoPrincipal(); @endphp
+                                    @if ($foto)
+                                        <img src="{{ $foto->urlThumbnail() }}"
+                                             alt="{{ $foto->alt ?? $producto->nombre }}"
                                              class="w-10 h-10 object-cover rounded-obsidian-lg border border-outline-variant/15">
                                     @else
                                         <div class="w-10 h-10 rounded-obsidian-lg border border-outline-variant/30 bg-surface-container-low flex items-center justify-center">
-                                            <svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                                             </svg>
                                         </div>
@@ -320,6 +321,21 @@
                                         @if (! $producto->visible_catalogo)
                                             <span class="inline-flex mt-1 px-2 py-0.5 text-[10px] font-semibold uppercase rounded-full bg-surface-container-low text-on-surface-variant">
                                                 Oculto
+                                            </span>
+                                        @endif
+
+                                        {{-- Sin esto el producto no se puede publicar en el catálogo --}}
+                                        @if (! $producto->tieneFotoPrincipal())
+                                            <span class="inline-flex mt-1 px-2 py-0.5 text-[10px] font-semibold uppercase rounded-full border border-amber-500/25 bg-amber-500/10 text-amber-400"
+                                                  title="No se puede publicar en el catálogo sin foto principal">
+                                                Sin foto
+                                            </span>
+                                        @endif
+
+                                        @if (! $producto->tieneDescripcion())
+                                            <span class="inline-flex mt-1 px-2 py-0.5 text-[10px] font-semibold uppercase rounded-full border border-amber-500/25 bg-amber-500/10 text-amber-400"
+                                                  title="No se puede publicar en el catálogo sin descripción">
+                                                Sin descripción
                                             </span>
                                         @endif
                                     </div>

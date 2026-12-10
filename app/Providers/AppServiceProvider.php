@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\PasarelaPago;
 use App\Listeners\FusionarFavoritosAlLogin;
 use App\Listeners\LogFailedLogin;
 use App\Listeners\LogSuccessfulLogin;
@@ -12,6 +13,7 @@ use App\Models\AlertaStock;
 use App\Models\User;
 use App\Observers\UserObserver;
 use App\Services\FavoritoService;
+use App\Services\PagosYaService;
 use App\Support\Pagos\EntornoPagos;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -29,7 +31,9 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Borde de cobro: los controladores piden el contrato y reciben PagosYa.
+        // Cambiar de proveedor es cambiar esta línea (y escribir la clase).
+        $this->app->bind(PasarelaPago::class, PagosYaService::class);
     }
 
     public function boot(): void
@@ -55,7 +59,9 @@ class AppServiceProvider extends ServiceProvider
         // HU-5.11: 5 intentos por minuto para autorizar descuentos. La clave es
         // el vendedor autenticado (la IP solo si no hay sesión).
         RateLimiter::for('autorizar-descuento', function (Request $request) {
-            return Limit::perMinute(5)->by((string) ($request->user()?->id ?? $request->ip()));
+            $usuarioId = $request->user()?->id;
+
+            return Limit::perMinute(5)->by((string) ($usuarioId ?? $request->ip()));
         });
 
         // Paginación con Tailwind

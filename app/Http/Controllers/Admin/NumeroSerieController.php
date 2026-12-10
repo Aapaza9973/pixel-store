@@ -56,10 +56,18 @@ class NumeroSerieController extends Controller
     public function store(StoreNumeroSerieRequest $request): RedirectResponse
     {
         $datos = $request->validated();
-        $datos['estado'] = 'disponible';
-        $datos['fecha_ingreso'] = $datos['fecha_ingreso'] ?? now();
 
-        $serie = NumeroSerie::create($datos);
+        // Campos explícitos: el array validado es `array<string, mixed>` y no
+        // deja que el análisis sepa qué columnas recibe el modelo.
+        $serie = NumeroSerie::create([
+            'producto_id' => (int) $datos['producto_id'],
+            'numero_serie' => (string) $datos['numero_serie'],
+            'estado' => 'disponible',
+            'costo_unitario' => $datos['costo_unitario'] ?? null,
+            'fecha_ingreso' => $datos['fecha_ingreso'] ?? now(),
+            'ubicacion_id' => $datos['ubicacion_id'] ?? null,
+            'notas' => $datos['notas'] ?? null,
+        ]);
 
         return redirect()
             ->route('admin.series.show', $serie)

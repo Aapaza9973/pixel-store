@@ -79,6 +79,18 @@ class CatalogoPublicoTest extends TestCase
         $response->assertDontSee('Punto de Venta');
     }
 
+    public function test_la_ficha_ofrece_consultar_el_producto_por_whatsapp(): void
+    {
+        $response = $this->get(route('catalogo.producto', $this->producto->slug));
+
+        $response->assertOk();
+        $response->assertSee('Consultar por WhatsApp');
+        $response->assertSee(config('tienda.whatsapp_url').'?text=', false);
+        $response->assertSee(rawurlencode($this->producto->nombre), false);
+        $response->assertSee(rawurlencode(route('catalogo.producto', $this->producto->slug)), false);
+        $response->assertSee('Cotizar');
+    }
+
     public function test_el_checkout_es_publico(): void
     {
         $response = $this->get(route('catalogo.checkout'));

@@ -209,16 +209,28 @@ php artisan optimize:clear
 
 ### Error: Tests fallan con `no such table`
 
-**Causa**: la BD de tests (`pixel_store_test`) no existe o no tiene el schema.
+**Causa**: la BD de tests (`pixel_store_test`) no existe.
 
-**Solución**:
+**Solución**: solo crea la base vacía.
 ```bash
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres `
     -c "CREATE DATABASE pixel_store_test WITH ENCODING='UTF8' TEMPLATE=template0;"
-
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres `
-    -d pixel_store_test -f "database\schema\pgsql-schema.sql"
 ```
+
+> El esquema se arma en dos partes: el dump crea las 47 tablas base y las
+> migraciones aplican los cambios posteriores. `tests/TestCase.php` hace las dos
+> cosas: carga el dump si la base está vacía y después corre `migrate` una vez
+> por proceso. Por eso no hace falta cargar el dump a mano con `psql -f`.
+>
+> Si prefieres armarla a mano, carga el dump y luego corre las migraciones:
+>
+> ```bash
+> & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres `
+>     -d pixel_store_test -f "database\schema\pgsql-schema.sql"
+> php artisan migrate --force
+> ```
+>
+> Ver [03 — Base de Datos](03-base-de-datos.md).
 
 ---
 

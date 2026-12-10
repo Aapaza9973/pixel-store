@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Exceptions\DomainException;
+use App\Models\DetalleVenta;
 use App\Models\FacturaElectronica;
 use App\Models\Venta;
 use Illuminate\Support\Facades\DB;
@@ -109,16 +110,22 @@ class FacturacionService
     {
         $venta->loadMissing(['cliente', 'detalles.producto']);
 
-        $lineas = $venta->detalles->map(fn ($detalle): string => sprintf(
-            '<detalle><descripcion>%s</descripcion><cantidad>%d</cantidad><precio>%s</precio></detalle>',
-            e($detalle->producto?->nombre ?? 'Producto'),
-            (int) $detalle->cantidad,
-            number_format((float) $detalle->precio_unitario, 2, '.', '')
-        ))->implode('');
+        $lineas = $venta->detalles->map(function (DetalleVenta $detalle): string {
+            $nombreProducto = $detalle->producto?->nombre;
+
+            return sprintf(
+                '<detalle><descripcion>%s</descripcion><cantidad>%d</cantidad><precio>%s</precio></detalle>',
+                e($nombreProducto ?? 'Producto'),
+                (int) $detalle->cantidad,
+                number_format((float) $detalle->precio_unitario, 2, '.', '')
+            );
+        })->implode('');
+
+        $nombreCliente = $venta->cliente?->nombre;
 
         return '<?xml version="1.0" encoding="UTF-8"?>'
             .'<factura><cabecera><venta>'.$venta->id.'</venta>'
-            .'<cliente>'.e($venta->cliente?->nombre ?? 'Consumidor final').'</cliente>'
+            .'<cliente>'.e($nombreCliente ?? 'Consumidor final').'</cliente>'
             .'<total>'.number_format((float) $venta->total, 2, '.', '').'</total>'
             .'<fecha>'.now()->toIso8601String().'</fecha>'
             .'<modo>simulacion</modo></cabecera>'

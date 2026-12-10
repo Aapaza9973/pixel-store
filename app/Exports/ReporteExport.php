@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Exports;
 
 use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -20,13 +20,13 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
  * Exportación Excel con presentación corporativa para los reportes (HU-6.5).
  * La clase recibe los datos ya calculados por los servicios del sistema.
  */
-class ReporteExport implements FromArray, WithCustomStartCell, WithEvents, ShouldAutoSize, WithColumnFormatting, WithTitle
+class ReporteExport implements FromArray, ShouldAutoSize, WithColumnFormatting, WithCustomStartCell, WithEvents, WithTitle
 {
     /**
-     * @param array<int, array<array-key, mixed>> $filas
-     * @param array<int, string> $encabezados
-     * @param array<int, array{0:string,1:mixed}> $resumen
-     * @param array<string, string> $formatosColumnas
+     * @param  array<int, array<array-key, mixed>>  $filas
+     * @param  array<int, string>  $encabezados
+     * @param  array<int, array{0:string,1:mixed}>  $resumen
+     * @param  array<string, string>  $formatosColumnas
      */
     public function __construct(
         private readonly array $filas,

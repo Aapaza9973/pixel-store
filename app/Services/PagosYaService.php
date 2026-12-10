@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Contracts\PasarelaPago;
 use App\Exceptions\DomainException;
 use App\Models\Venta;
 use App\Support\Pagos\EstadoCheckout;
@@ -27,8 +28,11 @@ use Illuminate\Support\Facades\Log;
  * checkout cuando el webhook no llegó (el sandbox no envía webhooks) o cuando
  * hay que revisar un cobro dudoso antes de conciliarlo.
  */
-class PagosYaService
+class PagosYaService implements PasarelaPago
 {
+    /** Identificador del proveedor tal como se guarda en `pagos` y `pago_eventos`. */
+    public const PROVEEDOR = 'pagosya';
+
     /**
      * PagosYa admite como máximo 5 minutos de vigencia en producción; el
      * sandbox acepta más, pero se usa el mismo valor para no divergir.

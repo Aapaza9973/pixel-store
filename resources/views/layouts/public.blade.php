@@ -24,7 +24,9 @@
     <link rel="apple-touch-icon" href="{{ asset('images/logo/pixel-icon-sm.png') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|geist:400,500,600|jetbrains-mono:400,500,600" rel="stylesheet" />
+    {{-- display=swap: el texto usa la fuente del sistema mientras baja la del sitio,
+         en vez de quedar invisible. --}}
+    <link href="https://fonts.bunny.net/css?family=space-grotesk:400,500,600,700|geist:400,500,600|jetbrains-mono:400,500,600&amp;display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -58,6 +60,12 @@
 
             <nav class="hidden items-center gap-6 font-body-sm text-body-sm text-on-surface-variant md:flex" aria-label="Navegación principal">
                 <a href="{{ route('catalogo.index') }}" class="transition hover:text-on-surface">Catálogo</a>
+                <a href="{{ route('cotizacion.create') }}" class="inline-flex items-center gap-1.5 transition hover:text-on-surface">
+                    Cotización
+                    <span x-show="cotizacionTotalItems > 0" x-cloak
+                          class="min-w-[1.25rem] rounded-obsidian bg-primary-container px-1 text-center font-label-sm text-label-sm tabular-nums text-on-primary-container"
+                          x-text="cotizacionTotalItems"></span>
+                </a>
                 <a href="{{ route('catalogo.favoritos.index') }}"
                    data-favoritos-contador="{{ $favoritosCount ?? 0 }}"
                    title="Favoritos: {{ $favoritosCount ?? 0 }}"
@@ -94,16 +102,21 @@
 
                 <button type="button" x-on:click="abierto = true"
                         class="relative inline-flex items-center gap-2 rounded-obsidian-lg border border-outline-variant/40 px-3 py-2 font-label-sm text-label-sm uppercase tracking-[0.14em] text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface"
-                        x-bind:aria-label="`Carrito: ${items.length} artículos`">
+                        x-bind:aria-label="resumenCarrito">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 4.6A1 1 0 005.6 19H19M9 22a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
                     </svg>
                     <span>Carrito</span>
-                    <span x-show="items.length > 0" x-cloak
+                    <span x-show="items.length > 0" x-cloak aria-hidden="true"
                           class="rounded-obsidian bg-primary-container px-1.5 py-0.5 font-label-sm text-label-sm tabular-nums text-on-primary-container"
-                          x-text="items.reduce((n, i) => n + i.cantidad, 0)"></span>
+                          x-text="totalUnidades"></span>
                 </button>
+
+                {{-- El badge de arriba es visual: cambia sin avisar. Esta región
+                     viva existe siempre y el lector anuncia la cantidad nueva. --}}
+                <span class="sr-only" role="status" aria-live="polite" aria-atomic="true"
+                      x-text="resumenCarrito"></span>
             </div>
         </div>
     </header>
@@ -113,36 +126,94 @@
     </main>
 
     {{-- ============ FOOTER PÚBLICO ============ --}}
-    <footer class="mt-16 border-t border-outline-variant/30">
-        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
-            <div class="flex items-center gap-3">
-                <img src="{{ asset('images/logo/pixel-icon-sm.png') }}"
-                     alt="Pixel Store"
-                     class="h-8 w-8 rounded-obsidian">
-                <span class="flex flex-col leading-none">
-                    <span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">PIXEL STORE</span>
-                    <span class="mt-1 font-label-sm text-label-sm tracking-[0.18em] text-outline">TODO EL MUNDO TECNOLÓGICO, PIXEL A PIXEL</span>
-                </span>
-            </div>
+    @php
+        // Clases compartidas: se escriben una vez y no se repiten por enlace.
+        // min-h-[44px]: en el teléfono cada enlace se toca sin apuntar fino.
+        $enlacePie = 'inline-flex min-h-[44px] items-center transition hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60';
+        $enlaceLegal = 'inline-flex min-h-[44px] items-center transition hover:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60';
+        $tituloPie = 'font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline';
+    @endphp
 
-            <nav class="flex flex-col gap-2 font-body-sm text-body-sm text-on-surface-variant" aria-label="Enlaces del sitio">
-                <a href="{{ route('catalogo.index') }}" class="transition hover:text-on-surface">Catálogo completo</a>
-                <a href="{{ route('catalogo.favoritos.index') }}" class="transition hover:text-on-surface">Mis favoritos</a>
-                <a href="{{ route('catalogo.checkout') }}" class="transition hover:text-on-surface">Finalizar compra</a>
-                <a href="{{ route('pedido.mi') }}" class="transition hover:text-on-surface">Consultar mi pedido</a>
-            </nav>
+    <footer class="mt-12 border-t border-outline-variant/30">
+        {{-- Compacto: marca arriba en el teléfono, tres grupos en fila y nada
+             que se repita en la barra inferior. --}}
+        <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+            <div class="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr] lg:gap-10">
 
-            <div class="space-y-2 font-label-sm text-label-sm text-outline">
-                <p>La Paz, Bolivia</p>
-                <p>Pedidos en línea con stock real</p>
-                <a href="{{ route('login') }}" class="inline-block uppercase tracking-[0.18em] transition hover:text-on-surface-variant">Acceso staff</a>
+                {{-- 1. Marca. El icono va sin alt: el wordmark de al lado ya dice el nombre. --}}
+                <div class="col-span-2 flex items-center gap-3 lg:col-span-1 lg:items-start">
+                    <img src="{{ asset('images/logo/pixel-icon-sm.png') }}"
+                         alt="" aria-hidden="true"
+                         class="h-8 w-8 rounded-obsidian">
+                    <div class="min-w-0">
+                        <p class="font-headline-sm text-headline-sm leading-none tracking-tight text-on-surface">PIXEL STORE</p>
+                        <p class="mt-1 font-label-sm text-label-sm tracking-[0.18em] text-outline">
+                            {{-- &nbsp; mantiene «PIXEL A PIXEL» junto al cortar la línea. --}}
+                            TODO EL MUNDO TECNOLÓGICO, PIXEL&nbsp;A&nbsp;PIXEL
+                        </p>
+                    </div>
+                </div>
+
+                {{-- 2. Comprar --}}
+                <nav aria-labelledby="pie-comprar">
+                    <h2 id="pie-comprar" class="{{ $tituloPie }}">Comprar</h2>
+                    <ul class="flex flex-col font-body-sm text-body-sm text-on-surface-variant">
+                        <li><a href="{{ route('catalogo.index') }}" class="{{ $enlacePie }}">Catálogo completo</a></li>
+                        <li><a href="{{ route('catalogo.favoritos.index') }}" class="{{ $enlacePie }}">Mis favoritos</a></li>
+                        <li><a href="{{ route('catalogo.checkout') }}" class="{{ $enlacePie }}">Finalizar compra</a></li>
+                    </ul>
+                </nav>
+
+                {{-- 3. Ayuda: consultas y posventa --}}
+                <nav aria-labelledby="pie-ayuda">
+                    <h2 id="pie-ayuda" class="{{ $tituloPie }}">Ayuda</h2>
+                    <ul class="flex flex-col font-body-sm text-body-sm text-on-surface-variant">
+                        <li><a href="{{ route('cotizacion.create') }}" class="{{ $enlacePie }}">Solicitar cotización</a></li>
+                        <li><a href="{{ route('pedido.mi') }}" class="{{ $enlacePie }}">Consultar mi pedido</a></li>
+                        <li><a href="{{ route('legal.devoluciones') }}" class="{{ $enlacePie }}">Devoluciones y garantías</a></li>
+                    </ul>
+                </nav>
+
+                {{-- 4. La tienda: dirección, horario y contacto (datos de Tarea 3).
+                     La dirección y la ciudad van en una sola frase para ahorrar filas. --}}
+                <div class="col-span-2 lg:col-span-1">
+                    <h2 class="{{ $tituloPie }}">La tienda</h2>
+                    <address class="font-body-sm text-body-sm not-italic leading-snug text-on-surface-variant">
+                        <p class="text-on-surface">
+                            {{ config('tienda.direccion') }} ·
+                            <span class="whitespace-nowrap">{{ config('tienda.ciudad') }}</span>
+                        </p>
+                        <p class="mt-0.5">Atención de <span class="tabular-nums">{{ config('tienda.horario') }}</span></p>
+                        <p>
+                            <a href="{{ config('tienda.whatsapp_url') }}" target="_blank" rel="noopener"
+                               class="gap-1.5 {{ $enlacePie }}">
+                                <span>WhatsApp</span>
+                                <span class="tabular-nums">{{ config('tienda.whatsapp') }}</span>
+                            </a>
+                        </p>
+                        <p>
+                            <a href="mailto:{{ config('tienda.email') }}" class="{{ $enlacePie }}">
+                                {{ config('tienda.email') }}
+                            </a>
+                        </p>
+                    </address>
+                </div>
             </div>
         </div>
 
+        {{-- Barra inferior: copyright, legales y acceso staff en una sola línea --}}
         <div class="border-t border-outline-variant/20">
-            <p class="mx-auto max-w-6xl px-4 py-4 font-label-sm text-label-sm text-outline sm:px-6">
-                &copy; {{ date('Y') }} Pixel Store · Precios en bolivianos (Bs)
-            </p>
+            <div class="mx-auto flex max-w-6xl flex-col gap-0 px-4 py-1 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <p class="font-label-sm text-label-sm text-outline">
+                    &copy; {{ date('Y') }} Pixel Store<span class="hidden sm:inline"> · Precios en bolivianos (Bs)</span>
+                </p>
+                <nav aria-label="Información del sitio" class="flex flex-wrap items-center gap-x-5 font-label-sm text-label-sm text-outline">
+                    <a href="{{ route('quienes-somos') }}" class="{{ $enlaceLegal }}">Quiénes somos</a>
+                    <a href="{{ route('legal.terminos') }}" class="{{ $enlaceLegal }}">Términos y condiciones</a>
+                    <a href="{{ route('legal.privacidad') }}" class="{{ $enlaceLegal }}">Política de privacidad</a>
+                    <a href="{{ route('login') }}" class="{{ $enlaceLegal }} uppercase tracking-[0.18em]">Acceso staff</a>
+                </nav>
+            </div>
         </div>
     </footer>
 

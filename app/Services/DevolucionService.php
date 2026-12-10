@@ -29,7 +29,7 @@ class DevolucionService
     /**
      * Registra una devolución validando que no se devuelva más de lo vendido.
      *
-     * @param  array<int, array{venta_detalle_id:int, cantidad:int}>  $items
+     * @param  array<int, array{venta_detalle_id?:int, cantidad?:int}>  $items
      *
      * @throws DomainException
      */
@@ -95,7 +95,8 @@ class DevolucionService
 
                     if ($vendidas < $pedidas[$detalle->id] + $devueltas) {
                         $disponibles = max($vendidas - $devueltas, 0);
-                        $nombre = $detalle->producto?->nombre ?? "producto #{$detalle->producto_id}";
+                        $nombreProducto = $detalle->producto?->nombre;
+                        $nombre = $nombreProducto ?? "producto #{$detalle->producto_id}";
                         $frase = $disponibles === 1
                             ? 'Solo queda 1 unidad'
                             : "Solo quedan {$disponibles} unidades";
@@ -211,7 +212,7 @@ class DevolucionService
     /**
      * HU-2.4b: registra la devolución como solicitud, sin tocar stock ni puntos.
      *
-     * @param  array<int, array{venta_detalle_id:int, cantidad:int}>  $items
+     * @param  array<int, array{venta_detalle_id?:int, cantidad?:int}>  $items
      *
      * @throws DomainException
      */
@@ -289,9 +290,14 @@ class DevolucionService
     private function revertirPuntos(Devolucion $devolucion, int $userId): void
     {
         $venta = Venta::whereKey($devolucion->venta_id)->first();
-        $clienteId = (int) ($venta?->cliente_id ?? 0);
 
-        if ($venta === null || $clienteId === 0) {
+        if ($venta === null) {
+            return;
+        }
+
+        $clienteId = (int) ($venta->cliente_id ?? 0);
+
+        if ($clienteId === 0) {
             return;
         }
 
@@ -337,7 +343,7 @@ class DevolucionService
     {
         return (int) DevolucionDetalle::query()
             ->join('devoluciones', 'devoluciones.id', '=', 'devolucion_detalles.devolucion_id')
-            ->where('devolucion_detalles.venta_detalle_id', $ventaDetalleId)
+            ->where('venta_detalle_id', $ventaDetalleId)
             ->where('devoluciones.estado', 'procesada')
             ->sum('devolucion_detalles.cantidad');
     }

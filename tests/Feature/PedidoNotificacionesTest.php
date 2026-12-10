@@ -82,8 +82,32 @@ class PedidoNotificacionesTest extends TestCase
 
         $this->assertSame('Pagado', $venta->fresh()->estado);
 
-        Mail::assertSent(PagoAprobado::class, function (PagoAprobado $mail) use ($venta): bool {
-            return $mail->hasTo('ana@example.com') && $mail->venta->id === $venta->id;
+        // El correo va a la cola: se verifica encolado, no enviado.
+        Mail::assertQueued(PagoAprobado::class, function (PagoAprobado $mail) use ($venta): bool {
+            // El comprobante del pedido va adjunto en PDF.
+            $adjuntos = $mail->attachments();
+
+            return $mail->hasTo('ana@example.com')
+                && $mail->venta->id === $venta->id
+                && count($adjuntos) === 1
+                && str_contains($mail->render(), 'Adjuntamos tu comprobante de pago en PDF');
+        });
+    }
+
+    public function test_el_cobro_desde_el_panel_tambien_manda_el_comprobante(): void
+    {
+        $venta = $this->pedido();
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.pedidos-web.pagar', $venta))
+            ->assertRedirect();
+
+        $this->assertSame('Pagado', $venta->fresh()->estado);
+
+        Mail::assertQueued(PagoAprobado::class, function (PagoAprobado $mail) use ($venta): bool {
+            return $mail->hasTo('ana@example.com')
+                && $mail->venta->id === $venta->id
+                && count($mail->attachments()) === 1;
         });
     }
 

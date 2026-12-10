@@ -2,12 +2,32 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
+/**
+ * @property int $id
+ * @property int $categoria_id
+ * @property int|null $marca_id
+ * @property string $nombre
+ * @property string $slug
+ * @property string|null $descripcion
+ * @property string $precio_unitario
+ * @property string|null $costo
+ * @property int $stock
+ * @property int $umbral_alerta
+ * @property bool $maneja_numero_serie
+ * @property string|null $sku
+ * @property string|null $codigo_barras
+ * @property bool $visible_catalogo
+ * @property bool $ocultar_si_sin_stock
+ * @property-read Categoria|null $categoria
+ * @property-read Marca|null $marca
+ */
 class Producto extends Model
 {
     use HasFactory;
@@ -18,7 +38,7 @@ class Producto extends Model
         'categoria_id', 'marca_id', 'nombre', 'slug', 'descripcion',
         'precio_unitario', 'costo', 'stock', 'umbral_alerta',
         'maneja_numero_serie', 'sku', 'codigo_barras',
-        'visible_catalogo', 'ocultar_si_sin_stock', 'imagen_principal', 'imagenes',
+        'visible_catalogo', 'ocultar_si_sin_stock',
     ];
 
     /**
@@ -32,9 +52,16 @@ class Producto extends Model
                 $producto->slug = static::slugUnico((string) $producto->nombre);
             }
         });
+
+        // Las filas de la galería caen en cascada, pero sus archivos no. Se
+        // borran acá para cubrir el panel, los seeders y tinker; cada fila
+        // borra sus archivos en su propio evento `deleting`.
+        static::deleting(function (Producto $producto): void {
+            $producto->imagenesGaleria()->get()->each->delete();
+        });
     }
 
-    private static function slugUnico(string $nombre): string
+    protected static function slugUnico(string $nombre): string
     {
         $base = Str::slug($nombre) ?: 'producto';
         $slug = $base;
@@ -53,52 +80,76 @@ class Producto extends Model
         'maneja_numero_serie' => 'boolean',
         'visible_catalogo' => 'boolean',
         'ocultar_si_sin_stock' => 'boolean',
-        'imagenes' => 'array',
     ];
 
+    /**
+     * @return BelongsTo<Categoria, $this>
+     */
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class);
     }
 
+    /**
+     * @return BelongsTo<Marca, $this>
+     */
     public function marca(): BelongsTo
     {
         return $this->belongsTo(Marca::class);
     }
 
+    /**
+     * @return HasMany<ProductoAtributo, $this>
+     */
     public function atributos(): HasMany
     {
         return $this->hasMany(ProductoAtributo::class);
     }
 
+    /**
+     * @return HasMany<MovimientoStock, $this>
+     */
     public function movimientosStock(): HasMany
     {
         return $this->hasMany(MovimientoStock::class);
     }
 
+    /**
+     * @return HasMany<AlertaStock, $this>
+     */
     public function alertasStock(): HasMany
     {
         return $this->hasMany(AlertaStock::class);
     }
 
+    /**
+     * @return HasMany<NumeroSerie, $this>
+     */
     public function numerosSerie(): HasMany
     {
         return $this->hasMany(NumeroSerie::class, 'producto_id');
     }
 
+    /**
+     * @return HasMany<StockUbicacion, $this>
+     */
     public function stockUbicaciones(): HasMany
     {
         return $this->hasMany(StockUbicacion::class);
     }
 
+    /**
+     * @return HasMany<DetalleVenta, $this>
+     */
     public function detalleVentas(): HasMany
     {
         return $this->hasMany(DetalleVenta::class, 'producto_id');
     }
 
     /**
-     * Galería normalizada. Se llama distinto de `imagenes` porque ese es el
-     * nombre de la columna JSONB heredada del schema original.
+     * Galería del producto y única fuente de su foto.
+     *
+     * @return HasMany<ProductoImagen, $this>
      */
     public function imagenesGaleria(): HasMany
     {
@@ -108,7 +159,11 @@ class Producto extends Model
     /**
      * 2.8.4: visible en catálogo y, si el producto lo pide, con stock > 0.
      */
-    public function scopeVisible($query)
+    /**
+     * @param  Builder<Producto>  $query
+     * @return Builder<Producto>
+     */
+    public function scopeVisible(Builder $query): Builder
     {
         return $query->where('visible_catalogo', true)
             ->where(function ($query) {
@@ -155,5 +210,46 @@ class Producto extends Model
     public function tieneStockBajo(): bool
     {
         return $this->stock <= $this->umbral_alerta;
+    }
+
+    /**
+     * Hay foto principal: la galería es la única fuente.
+     *
+     * Con `with('imagenesGaleria')` no hace consultas extra: usa la colección.
+     */
+    public function tieneFotoPrincipal(): bool
+    {
+        return $this->imagenesGaleria->isNotEmpty();
+    }
+
+    /**
+     * Foto que muestra el catálogo: la principal de la galería o la primera.
+     * La galería es la única fuente; no hay columna de respaldo.
+     */
+    public function fotoPrincipal(): ?ProductoImagen
+    {
+        return $this->imagenesGaleria->firstWhere('es_principal', true)
+            ?? $this->imagenesGaleria->first();
+    }
+
+    /**
+     * Descripción con texto real: HTML vacío o solo espacios no cuentan.
+     */
+    public function tieneDescripcion(): bool
+    {
+        return trim(strip_tags((string) $this->descripcion)) !== '';
+    }
+
+    /**
+     * Contraparte en SQL de `tieneDescripcion()`: quita las etiquetas HTML y
+     * los espacios. Postgres no tiene `strip_tags`, así que se usa una
+     * expresión regular equivalente.
+     *
+     * @param  Builder<Producto>  $query
+     * @return Builder<Producto>
+     */
+    public function scopeSinDescripcion(Builder $query): Builder
+    {
+        return $query->whereRaw("trim(regexp_replace(coalesce(descripcion, ''), '<[^>]*>', '', 'g')) = ''");
     }
 }

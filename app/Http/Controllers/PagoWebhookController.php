@@ -7,7 +7,9 @@ namespace App\Http\Controllers;
 use App\Models\Pago;
 use App\Models\PagoEvento;
 use App\Models\Venta;
+use App\Services\PagosYaService;
 use App\Services\VentaService;
+use App\Support\Pagos\EstadoCheckout;
 use App\Support\Pagos\ReferenciaPedido;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,8 +39,6 @@ use Illuminate\Support\Facades\Log;
  */
 class PagoWebhookController extends Controller
 {
-    private const PROVEEDOR = 'pagosya';
-
     public function __invoke(Request $request, VentaService $ventas): JsonResponse
     {
         $secreto = (string) config('pagos.pagosya.webhook_secret');
@@ -77,7 +77,7 @@ class PagoWebhookController extends Controller
         $ahora = now();
 
         $insertado = DB::table('pago_eventos')->insertOrIgnore([
-            'proveedor' => self::PROVEEDOR,
+            'proveedor' => PagosYaService::PROVEEDOR,
             'evento_id' => $eventoId,
             'tipo' => $tipo,
             'payload' => json_encode($evento, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
@@ -92,7 +92,7 @@ class PagoWebhookController extends Controller
         }
 
         $registro = PagoEvento::query()
-            ->where('proveedor', self::PROVEEDOR)
+            ->where('proveedor', PagosYaService::PROVEEDOR)
             ->where('evento_id', $eventoId)
             ->firstOrFail();
 
@@ -157,6 +157,13 @@ class PagoWebhookController extends Controller
                 'QR',
                 $checkoutId !== '' ? $checkoutId : 'PAGOSYA-'.$venta->id
             );
+
+            // T02: el pago queda con su proveedor y el estado que informó el
+            // evento. `estado` (interno) ya lo puso `pagarPedidoWeb`.
+            Pago::where('venta_id', $venta->id)->update([
+                'proveedor' => PagosYaService::PROVEEDOR,
+                'estado_externo' => EstadoCheckout::COMPLETADO,
+            ]);
 
             return ['acreditado' => true, 'motivo' => null, 'venta_id' => $cobrado->id];
         });

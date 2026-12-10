@@ -75,12 +75,14 @@
                 <label for="descripcion" class="block text-sm font-medium text-on-surface-variant mb-1.5">Descripción</label>
                 <textarea name="descripcion" id="descripcion" rows="3"
                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">{{ old('descripcion') }}</textarea>
+                @error('descripcion') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
             </div>
 
             <div>
                 <label for="imagen" class="block text-sm font-medium text-on-surface-variant mb-1.5">Imagen principal</label>
                 <input type="file" name="imagen" id="imagen" accept="image/*"
                        class="w-full text-sm text-on-surface-variant file:mr-3 file:py-2 file:px-3 file:rounded-obsidian-lg file:border-0 file:bg-surface-container-low file:text-on-surface hover:file:bg-surface-container">
+                <p class="mt-1 text-xs text-outline">Se guarda como foto principal de la galería y es la que ve el catálogo.</p>
                 @error('imagen') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
             </div>
         </div>
@@ -155,11 +157,19 @@
                     <span class="text-sm text-on-surface-variant">Maneja número de serie</span>
                 </label>
 
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="visible_catalogo" value="1" {{ old('visible_catalogo', true) ? 'checked' : '' }}
-                           class="rounded bg-surface-container-low border-outline-variant/30 text-primary-container focus:ring-primary-container/40">
-                    <span class="text-sm text-on-surface-variant">Visible en catálogo</span>
-                </label>
+                <div class="flex flex-col">
+                    {{-- Nace oculto: se publica cuando ya tiene foto y descripción. --}}
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="visible_catalogo" value="1" {{ old('visible_catalogo', false) ? 'checked' : '' }}
+                               class="rounded bg-surface-container-low border-outline-variant/30 text-primary-container focus:ring-primary-container/40">
+                        <span class="text-sm text-on-surface-variant">Visible en catálogo</span>
+                    </label>
+                    <span class="text-xs text-outline">Para publicar hace falta foto principal y descripción.</span>
+
+                    @error('visible_catalogo')
+                        <p role="alert" class="text-xs text-error">{{ $message }}</p>
+                    @enderror
+                </div>
 
                 <div x-data="{ oculto: {{ old('ocultar_si_sin_stock') ? 'true' : 'false' }} }" class="flex flex-col">
                     <label class="inline-flex items-center gap-2 cursor-pointer">

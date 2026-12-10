@@ -62,9 +62,11 @@ class AuditoriaController extends Controller
 
             $this->consulta($filtros)->chunk(500, function ($logs) use ($salida): void {
                 foreach ($logs as $log) {
+                    $nombreUsuario = $log->user?->name;
+
                     fputcsv($salida, [
                         optional($log->created_at)->format('Y-m-d H:i:s'),
-                        $log->user?->name ?? ($log->user_id === null ? 'Sistema' : 'Usuario #'.$log->user_id),
+                        $nombreUsuario ?? ($log->user_id === null ? 'Sistema' : 'Usuario #'.$log->user_id),
                         $log->accion,
                         $log->modelo,
                         $log->modelo_id,

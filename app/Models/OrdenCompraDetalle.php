@@ -48,6 +48,9 @@ class OrdenCompraDetalle extends Model
         return $this->belongsTo(OrdenCompra::class, 'orden_compra_id');
     }
 
+    /**
+     * @return BelongsTo<Producto, $this>
+     */
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);

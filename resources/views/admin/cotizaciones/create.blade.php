@@ -90,7 +90,7 @@
                                class="w-full rounded-obsidian border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface">
                     </div>
                     <div class="col-span-1 text-right">
-                        <button type="button" @click="quitar(index)" class="font-body-sm text-body-sm text-error transition hover:text-on-surface">✕</button>
+                        <button type="button" @click="quitar(index)" aria-label="Quitar ítem" class="font-body-sm text-body-sm text-error transition hover:text-on-surface">✕</button>
                     </div>
                 </div>
             </template>

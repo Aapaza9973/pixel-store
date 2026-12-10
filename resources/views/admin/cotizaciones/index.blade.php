@@ -60,7 +60,14 @@
                     @forelse ($cotizaciones as $cotizacion)
                         <tr class="border-b border-outline-variant/15 transition hover:bg-primary-container/[0.04] last:border-0">
                             <td class="px-4 py-3.5 font-label-md text-label-md text-on-surface">{{ $cotizacion->numero }}</td>
-                            <td class="px-4 py-3.5 text-on-surface">{{ $cotizacion->nombre_cliente }}</td>
+                            <td class="px-4 py-3.5 text-on-surface">
+                                {{ $cotizacion->nombre_cliente }}
+                                @if ($cotizacion->esSolicitudWeb())
+                                    <span class="ml-2 inline-flex rounded-obsidian border border-tertiary/40 bg-tertiary/10 px-1.5 py-0.5 font-label-sm text-label-sm uppercase tracking-[0.14em] text-tertiary">
+                                        Web
+                                    </span>
+                                @endif
+                            </td>
                             <td class="px-4 py-3.5 text-right tabular-nums text-on-surface">{{ \App\Support\Dinero::formatear($cotizacion->total) }}</td>
                             <td class="px-4 py-3.5 text-center">
                                 @php

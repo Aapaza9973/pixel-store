@@ -7,11 +7,21 @@
 @php
     $numero = '#'.str_pad((string) $venta->id, 6, '0', STR_PAD_LEFT);
 
-    $claseEstado = match ($venta->estado) {
+    // Badge por estado: mismo color para el pedido, el pago y el comprobante.
+    $claseBadge = static fn (?string $estado): string => match ($estado) {
+        'Pagado', 'Completado', 'Aprobado' => 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400',
         'Pendiente' => 'border-amber-500/25 bg-amber-500/10 text-amber-400',
-        'Pagado' => 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400',
+        'Rechazado' => 'border-error/50 bg-error/10 text-error',
         default => 'border-outline-variant/30 bg-surface-container-low text-outline',
     };
+
+    $claseEstado = $claseBadge($venta->estado);
+
+    // T02: pago que pasó por la pasarela, con su estado externo.
+    $pagoExterno = $venta->pagos->whereNotNull('proveedor')->sortByDesc('id')->first();
+    $clasePago = $claseBadge($pagoExterno?->estado);
+    $pagoSinWebhook = $pagoExterno && $pagoExterno->estado_externo === 'completed'
+        && $pagoExterno->estado !== 'Completado';
 
     // HU-S3-07: campaña de la primera visita que trajo al comprador.
     $utmPedido = array_filter([
@@ -176,6 +186,50 @@
         </aside>
     </div>
 
+    {{-- Cobro en línea (T02): proveedor, referencia y estado externo para conciliar --}}
+    @if ($pagoExterno)
+        <div class="rounded-obsidian-xl border border-outline-variant/30 bg-surface-container-lowest/60 p-5 backdrop-blur-xl">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <p class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Cobro en línea</p>
+                    <h3 class="mt-1 font-headline-sm text-headline-sm text-on-surface">Pasarela de pago</h3>
+                </div>
+
+                <span class="inline-flex items-center gap-1.5 rounded-obsidian border px-2 py-1 font-label-sm text-label-sm uppercase tracking-[0.14em] {{ $clasePago }}">
+                    <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                    Pago {{ $pagoExterno->estado }}
+                </span>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 gap-4 border-t border-outline-variant/15 pt-4 sm:grid-cols-3">
+                <div>
+                    <p class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Proveedor</p>
+                    <p class="mt-1 font-label-md text-label-md text-on-surface">{{ $pagoExterno->proveedor }}</p>
+                </div>
+
+                <div>
+                    <p class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Referencia externa</p>
+                    <p class="mt-1 break-all font-label-md text-label-md text-on-surface-variant">{{ $pagoExterno->referencia ?? '—' }}</p>
+                </div>
+
+                <div>
+                    <p class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Estado en el proveedor</p>
+                    <p class="mt-1 font-label-md text-label-md text-on-surface-variant">{{ $pagoExterno->estado_externo ?? 'Sin consultar' }}</p>
+                </div>
+            </div>
+
+            @if ($pagoSinWebhook)
+                <div class="mt-4 rounded-obsidian-lg border border-amber-500/25 bg-amber-500/10 px-4 py-3">
+                    <p class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-amber-400">Banco confirmó, webhook pendiente</p>
+                    <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
+                        El proveedor informó el pago como <span class="text-on-surface">completed</span> pero no llegó el
+                        webhook firmado. Verificá el cobro y, si corresponde, usá «Marcar como pagado» para acreditarlo.
+                    </p>
+                </div>
+            @endif
+        </div>
+    @endif
+
     {{-- Comprobante de transferencia (T06/T42) --}}
     <div class="rounded-obsidian-xl border border-outline-variant/30 bg-surface-container-lowest/60 p-5 backdrop-blur-xl">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -186,12 +240,7 @@
 
             @php
                 $ultimoComprobante = $venta->comprobantes->first();
-                $claseComprobante = match ($ultimoComprobante?->estado) {
-                    'Aprobado' => 'border-emerald-500/25 bg-emerald-500/10 text-emerald-400',
-                    'Rechazado' => 'border-error/50 bg-error/10 text-error',
-                    'Pendiente' => 'border-amber-500/25 bg-amber-500/10 text-amber-400',
-                    default => 'border-outline-variant/30 bg-surface-container-low text-outline',
-                };
+                $claseComprobante = $claseBadge($ultimoComprobante?->estado);
             @endphp
 
             <span class="inline-flex items-center gap-1.5 rounded-obsidian border px-2 py-1 font-label-sm text-label-sm uppercase tracking-[0.14em] {{ $claseComprobante }}">
