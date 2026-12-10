@@ -39,7 +39,7 @@
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group">
                     <img src="{{ asset('images/logo/pixel-icon-sm.png') }}"
                          alt="Pixel Store"
-                         class="w-9 h-9 rounded group-hover:scale-105 transition-transform">
+                         class="w-9 h-9 rounded-sm group-hover:scale-105 transition-transform">
                     <div class="flex flex-col leading-none">
                         <span class="font-headline-md text-headline-sm tracking-tight text-on-surface">PIXEL STORE</span>
                         <span class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">TECNOLOGÍA SERIA</span>
@@ -128,7 +128,7 @@
                                 <button type="button" x-on:click="abierto = true"
                                         x-bind:aria-label="`Carrito: ${totalItems} artículos`"
                                         class="flex w-full items-center gap-3 rounded-obsidian-lg px-3 py-2 font-body-md text-body-md text-on-surface-variant transition-colors hover:bg-surface-container-low/60 hover:text-on-surface">
-                                    <svg class="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                               d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                                     </svg>
@@ -237,7 +237,7 @@
             @endif
 
             {{-- CONTENT --}}
-            <main id="contenido" tabindex="-1" class="flex-1 overflow-y-auto bg-surface p-6 focus:outline-none">
+            <main id="contenido" tabindex="-1" class="flex-1 overflow-y-auto bg-surface p-6 focus:outline-hidden">
                 {{ $slot ?? '' }}
                 @yield('content')
             </main>
@@ -292,10 +292,10 @@
                         <li class="flex gap-3 p-4">
                             <template x-if="item.imagen">
                                 <img x-bind:src="item.imagen" x-bind:alt="item.nombre"
-                                     class="h-16 w-16 flex-shrink-0 rounded-obsidian object-cover">
+                                     class="h-16 w-16 shrink-0 rounded-obsidian object-cover">
                             </template>
                             <template x-if="! item.imagen">
-                                <div class="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-obsidian bg-surface-container-low">
+                                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-obsidian bg-surface-container-low">
                                     <span class="font-label-sm text-label-sm uppercase tracking-[0.14em] text-outline">—</span>
                                 </div>
                             </template>

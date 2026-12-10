@@ -24,14 +24,14 @@
                         Nombre <span class="text-error">*</span>
                     </label>
                     <input type="text" name="nombre" id="nombre" value="{{ old('nombre', $producto->nombre) }}"
-                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                     @error('nombre') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="sku" class="block text-sm font-medium text-on-surface-variant mb-1.5">SKU</label>
                     <input type="text" name="sku" id="sku" value="{{ old('sku', $producto->sku) }}"
-                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                     @error('sku') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
 
@@ -40,7 +40,7 @@
                         Categoría <span class="text-error">*</span>
                     </label>
                     <select name="categoria_id" id="categoria_id" x-model="categoriaSeleccionada"
-                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                         @foreach ($categorias as $cat)
                             <option value="{{ $cat->id }}" {{ old('categoria_id', $producto->categoria_id) == $cat->id ? 'selected' : '' }}>
                                 {{ $cat->nombre }}
@@ -53,7 +53,7 @@
                 <div>
                     <label for="marca_id" class="block text-sm font-medium text-on-surface-variant mb-1.5">Marca</label>
                     <select name="marca_id" id="marca_id"
-                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                         <option value="">Sin marca</option>
                         @foreach ($marcas as $marca)
                             <option value="{{ $marca->id }}" {{ old('marca_id', $producto->marca_id) == $marca->id ? 'selected' : '' }}>
@@ -67,14 +67,14 @@
                 <div>
                     <label for="codigo_barras" class="block text-sm font-medium text-on-surface-variant mb-1.5">Código de barras</label>
                     <input type="text" name="codigo_barras" id="codigo_barras" value="{{ old('codigo_barras', $producto->codigo_barras) }}"
-                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                 </div>
             </div>
 
             <div>
                 <label for="descripcion" class="block text-sm font-medium text-on-surface-variant mb-1.5">Descripción</label>
                 <textarea name="descripcion" id="descripcion" rows="3"
-                          class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">{{ old('descripcion', $producto->descripcion) }}</textarea>
+                          class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">{{ old('descripcion', $producto->descripcion) }}</textarea>
             </div>
 
             <div class="space-y-3">
@@ -107,14 +107,14 @@
                         Precio <span class="text-error">*</span>
                     </label>
                     <input type="number" step="0.01" name="precio_unitario" id="precio_unitario" value="{{ old('precio_unitario', $producto->precio_unitario) }}"
-                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                     @error('precio_unitario') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="costo" class="block text-sm font-medium text-on-surface-variant mb-1.5">Costo</label>
                     <input type="number" step="0.01" name="costo" id="costo" value="{{ old('costo', $producto->costo) }}"
-                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                     @error('costo') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
 
@@ -123,7 +123,7 @@
                         Stock <span class="text-error">*</span>
                     </label>
                     <input type="number" name="stock" id="stock" value="{{ old('stock', $producto->stock) }}"
-                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                     @error('stock') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
 
@@ -132,7 +132,7 @@
                         Umbral alerta <span class="text-error">*</span>
                     </label>
                     <input type="number" name="umbral_alerta" id="umbral_alerta" value="{{ old('umbral_alerta', $producto->umbral_alerta) }}"
-                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                     @error('umbral_alerta') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
             </div>
@@ -142,7 +142,7 @@
                     Ubicación para el ajuste de stock
                 </label>
                 <select name="ubicacion_id" id="ubicacion_id"
-                        class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                        class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                     <option value="">Usar ubicación primaria (Tienda)</option>
                     @foreach (['tienda' => 'Tienda', 'deposito' => 'Depósito'] as $tipo => $etiqueta)
                         @php $grupo = $ubicaciones->where('tipo', $tipo); @endphp
@@ -163,13 +163,13 @@
             <div class="flex items-center gap-6">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" name="maneja_numero_serie" value="1" {{ old('maneja_numero_serie', $producto->maneja_numero_serie) ? 'checked' : '' }}
-                           class="rounded bg-surface-container-low border-outline-variant/30 text-primary-container focus:ring-primary-container/40">
+                           class="rounded-sm bg-surface-container-low border-outline-variant/30 text-primary-container focus:ring-primary-container/40">
                     <span class="text-sm text-on-surface-variant">Maneja número de serie</span>
                 </label>
 
                 <label class="inline-flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" name="visible_catalogo" value="1" {{ old('visible_catalogo', $producto->visible_catalogo) ? 'checked' : '' }}
-                           class="rounded bg-surface-container-low border-outline-variant/30 text-primary-container focus:ring-primary-container/40">
+                           class="rounded-sm bg-surface-container-low border-outline-variant/30 text-primary-container focus:ring-primary-container/40">
                     <span class="text-sm text-on-surface-variant">Visible en catálogo</span>
                 </label>
 
@@ -180,7 +180,7 @@
                 <div x-data="{ oculto: {{ old('ocultar_si_sin_stock', $producto->ocultar_si_sin_stock) ? 'true' : 'false' }} }" class="flex flex-col">
                     <label class="inline-flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="ocultar_si_sin_stock" value="1" x-model="oculto"
-                               class="rounded bg-surface-container-low border-outline-variant/30 text-primary-container focus:ring-primary-container/40">
+                               class="rounded-sm bg-surface-container-low border-outline-variant/30 text-primary-container focus:ring-primary-container/40">
                         <span class="text-sm text-on-surface-variant">Ocultar si no hay stock</span>
                     </label>
                     <span x-show="oculto" x-cloak class="text-xs text-outline">Se ocultará del catálogo cuando el stock llegue a 0.</span>
@@ -227,7 +227,7 @@
                              class="aspect-square w-full object-cover">
 
                         @if ($imagen->es_principal)
-                            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-primary-container text-on-surface">
+                            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-sm bg-primary-container text-on-surface">
                                 Principal
                             </span>
                         @endif
@@ -238,7 +238,7 @@
                                   class="absolute bottom-1.5 left-1.5">
                                 @csrf
                                 <button type="submit"
-                                        class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-surface-container-lowest/90 text-secondary hover:text-on-surface transition">
+                                        class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-sm bg-surface-container-lowest/90 text-secondary hover:text-on-surface transition">
                                     Hacer principal
                                 </button>
                             </form>
@@ -251,7 +251,7 @@
                             @csrf
                             @method('DELETE')
                             <button type="submit"
-                                    class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-surface-container-lowest/90 text-error hover:text-error/80 transition">
+                                    class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-sm bg-surface-container-lowest/90 text-error hover:text-error/80 transition">
                                 Quitar
                             </button>
                         </form>
@@ -272,7 +272,7 @@
                 </label>
                 <input type="file" name="imagenes[]" id="imagenes" multiple accept="image/*"
                        x-on:change="previsualizar($event)"
-                       class="w-full px-3 py-2 border border-outline-variant/30 bg-surface-container-low rounded-obsidian-lg text-on-surface-variant text-sm focus:border-primary-container focus:outline-none">
+                       class="w-full px-3 py-2 border border-outline-variant/30 bg-surface-container-low rounded-obsidian-lg text-on-surface-variant text-sm focus:border-primary-container focus:outline-hidden">
                 @error('imagenes') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 @error('imagenes.*') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
             </div>

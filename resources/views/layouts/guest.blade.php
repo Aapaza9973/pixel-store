@@ -21,7 +21,7 @@
         <a href="{{ route('login') }}" class="flex items-center gap-3">
             <img src="{{ asset('images/logo/pixel-icon-sm.png') }}"
                  alt="Pixel Store"
-                 class="h-10 w-10 rounded">
+                 class="h-10 w-10 rounded-sm">
             <span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">PIXEL STORE</span>
         </a>
 

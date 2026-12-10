@@ -32,7 +32,7 @@
                             <td class="px-4 py-3.5">
                                 <div class="flex items-center gap-2">
                                     @unless ($alerta->leida)
-                                        <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-tertiary" title="Sin leer"></span>
+                                        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-tertiary" title="Sin leer"></span>
                                     @endunless
 
                                     @if ($alerta->tipo === 'sin_stock')

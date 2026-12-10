@@ -21,25 +21,25 @@
                 {{-- string --}}
                 <template x-if="atributo.tipo_dato === 'string'">
                     <input type="text" x-model="valores[atributo.id]" :name="`atributos[${atributo.id}]`"
-                           class="w-full bg-surface border border-outline-variant/15 rounded-obsidian-lg px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary-container">
+                           class="w-full bg-surface border border-outline-variant/15 rounded-obsidian-lg px-4 py-2.5 text-sm text-on-surface focus:outline-hidden focus:border-primary-container">
                 </template>
 
                 {{-- integer --}}
                 <template x-if="atributo.tipo_dato === 'integer'">
                     <input type="number" step="1" x-model="valores[atributo.id]" :name="`atributos[${atributo.id}]`"
-                           class="w-full bg-surface border border-outline-variant/15 rounded-obsidian-lg px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary-container">
+                           class="w-full bg-surface border border-outline-variant/15 rounded-obsidian-lg px-4 py-2.5 text-sm text-on-surface focus:outline-hidden focus:border-primary-container">
                 </template>
 
                 {{-- decimal --}}
                 <template x-if="atributo.tipo_dato === 'decimal'">
                     <input type="number" step="0.01" x-model="valores[atributo.id]" :name="`atributos[${atributo.id}]`"
-                           class="w-full bg-surface border border-outline-variant/15 rounded-obsidian-lg px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary-container">
+                           class="w-full bg-surface border border-outline-variant/15 rounded-obsidian-lg px-4 py-2.5 text-sm text-on-surface focus:outline-hidden focus:border-primary-container">
                 </template>
 
                 {{-- enum --}}
                 <template x-if="atributo.tipo_dato === 'enum'">
                     <select x-model="valores[atributo.id]" :name="`atributos[${atributo.id}]`"
-                            class="w-full bg-surface border border-outline-variant/15 rounded-obsidian-lg px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary-container">
+                            class="w-full bg-surface border border-outline-variant/15 rounded-obsidian-lg px-4 py-2.5 text-sm text-on-surface focus:outline-hidden focus:border-primary-container">
                         <option value="">Seleccione...</option>
                         <template x-for="opcion in atributo.valores" :key="opcion.id">
                             <option :value="opcion.id" x-text="opcion.valor"></option>
@@ -53,7 +53,7 @@
                         <input type="hidden" value="0" :name="`atributos[${atributo.id}]`">
                         <input type="checkbox" value="1" :name="`atributos[${atributo.id}]`"
                                :checked="String(valores[atributo.id]) === '1'"
-                               class="rounded bg-surface border-outline-variant/15 text-primary-container focus:ring-0">
+                               class="rounded-sm bg-surface border-outline-variant/15 text-primary-container focus:ring-0">
                         <span class="text-xs text-on-surface-variant">Sí</span>
                     </div>
                 </template>

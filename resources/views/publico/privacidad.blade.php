@@ -35,19 +35,19 @@
                     <h2 class="font-headline-sm text-headline-sm text-on-surface">2. Qué datos recopilamos</h2>
                     <ul class="mt-2 space-y-2 font-body-md text-body-md leading-relaxed text-on-surface-variant">
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span><span class="text-on-surface">Datos del pedido:</span> nombre, NIT/CI cuando corresponde factura, teléfono, correo, tipo de entrega y dirección si elegís delivery.</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span><span class="text-on-surface">Datos de la compra:</span> productos, cantidades, montos, cupones aplicados, método de pago y la referencia del proveedor de cobro.</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span><span class="text-on-surface">Comprobantes:</span> la imagen o PDF que subís como comprobante de transferencia.</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span><span class="text-on-surface">Datos en tu navegador:</span> el carrito, tus favoritos y el número y token de tus pedidos se guardan en el almacenamiento local (<span class="font-mono text-body-sm">localStorage</span>) para que puedas volver a verlos. Ese token es la credencial de acceso a tu pedido.</span>
                         </li>
                     </ul>
@@ -61,19 +61,19 @@
                     <h2 class="font-headline-sm text-headline-sm text-on-surface">3. Para qué los usamos</h2>
                     <ul class="mt-2 space-y-2 font-body-md text-body-md leading-relaxed text-on-surface-variant">
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span>Preparar, cobrar y entregar el pedido, y avisarte de su estado (confirmación, pago aprobado o rechazado, recordatorio de vencimiento, cancelación).</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span>Atender posventa, devoluciones y garantías, con el historial de la compra.</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span>Cumplir obligaciones contables y de facturación cuando la factura esté habilitada.</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span>Prevenir fraude y usos abusivos de promociones.</span>
                         </li>
                     </ul>

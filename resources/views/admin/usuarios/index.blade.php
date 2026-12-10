@@ -87,7 +87,7 @@
                         <tr class="transition hover:bg-primary-container/[0.04]">
                             <td class="px-4 py-3.5">
                                 <div class="flex items-center gap-3">
-                                    <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary-container font-headline-sm text-headline-sm text-on-primary-container">
+                                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container font-headline-sm text-headline-sm text-on-primary-container">
                                         {{ strtoupper(substr($usuario->name, 0, 1)) }}
                                     </div>
                                     <div class="min-w-0">

@@ -22,7 +22,7 @@
                 </span>
             @else
                 <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('pagination.previous') }}"
-                   class="inline-flex h-8 items-center rounded-obsidian border border-outline-variant/30 px-2.5 text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">
+                   class="inline-flex h-8 items-center rounded-obsidian border border-outline-variant/30 px-2.5 text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">
                     <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                         <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
                     </svg>
@@ -45,7 +45,7 @@
                             </span>
                         @else
                             <a href="{{ $url }}" aria-label="{{ __('Go to page :page', ['page' => $page]) }}"
-                               class="inline-flex h-8 min-w-[2rem] items-center justify-center rounded-obsidian border border-outline-variant/30 px-2 font-label-md text-label-md tabular-nums text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">
+                               class="inline-flex h-8 min-w-[2rem] items-center justify-center rounded-obsidian border border-outline-variant/30 px-2 font-label-md text-label-md tabular-nums text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">
                                 {{ $page }}
                             </a>
                         @endif
@@ -56,7 +56,7 @@
             {{-- Siguiente --}}
             @if ($paginator->hasMorePages())
                 <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('pagination.next') }}"
-                   class="inline-flex h-8 items-center rounded-obsidian border border-outline-variant/30 px-2.5 text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">
+                   class="inline-flex h-8 items-center rounded-obsidian border border-outline-variant/30 px-2.5 text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">
                     <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                         <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
                     </svg>

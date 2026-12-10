@@ -69,11 +69,11 @@
                     <h2 class="font-headline-sm text-headline-sm text-on-surface">4. Entrega</h2>
                     <ul class="mt-2 space-y-2 font-body-md text-body-md leading-relaxed text-on-surface-variant">
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span><span class="text-on-surface">Retiro en tienda:</span> sin costo, en La Paz, con el número de pedido.</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span><span class="text-on-surface">Delivery:</span> se cobra la tarifa vigente según la zona de la dirección que indiques. El costo se muestra antes de confirmar.</span>
                         </li>
                     </ul>

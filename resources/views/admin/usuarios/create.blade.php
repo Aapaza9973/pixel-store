@@ -66,7 +66,7 @@
                     <label class="flex cursor-pointer items-center gap-3 rounded-obsidian border border-outline-variant/30 bg-surface-container-low/50 p-3 transition hover:border-primary-container/40">
                         <input type="checkbox" name="roles[]" value="{{ $rol->name }}"
                                {{ in_array($rol->name, old('roles', []), true) ? 'checked' : '' }}
-                               class="rounded border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container/40">
+                               class="rounded-sm border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container/40">
                         <span class="font-body-md text-body-md text-on-surface">{{ $rol->name }}</span>
                     </label>
                 @endforeach
@@ -80,7 +80,7 @@
         <x-card>
             <label class="inline-flex cursor-pointer items-center gap-3">
                 <input type="checkbox" name="activo" value="1" {{ old('activo', true) ? 'checked' : '' }}
-                       class="rounded border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container/40">
+                       class="rounded-sm border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container/40">
                 <span class="font-body-md text-body-md text-on-surface-variant">Cuenta activa</span>
             </label>
         </x-card>

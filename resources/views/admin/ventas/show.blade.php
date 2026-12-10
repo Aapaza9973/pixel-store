@@ -154,7 +154,7 @@
                     <div class="mt-4 space-y-3">
                         @foreach ($lineasDevolubles as $linea)
                             <div class="flex items-center gap-3">
-                                <input type="checkbox" class="rounded border-outline-variant/30 bg-surface"
+                                <input type="checkbox" class="rounded-sm border-outline-variant/30 bg-surface"
                                        x-model="lineas[{{ $linea->id }}].marcada">
                                 <span class="flex-1 text-sm text-on-surface">
                                     {{ $linea->producto?->nombre ?? 'Producto #'.$linea->producto_id }}
@@ -175,7 +175,7 @@
                     </div>
 
                     <div class="mt-4 flex items-center gap-2">
-                        <input type="checkbox" id="requiere-aprobacion" class="rounded border-outline-variant/30 bg-surface"
+                        <input type="checkbox" id="requiere-aprobacion" class="rounded-sm border-outline-variant/30 bg-surface"
                                x-model="requiereAprobacion">
                         <label for="requiere-aprobacion" class="text-sm text-on-surface-variant">
                             Requiere aprobación (queda pendiente, sin mover stock)

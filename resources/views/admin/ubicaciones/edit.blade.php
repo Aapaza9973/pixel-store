@@ -54,7 +54,7 @@
 
             <label class="mt-5 inline-flex cursor-pointer items-center gap-2">
                 <input type="checkbox" name="activa" value="1" {{ old('activa', $ubicacion->activa) ? 'checked' : '' }}
-                       class="rounded border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container/40">
+                       class="rounded-sm border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container/40">
                 <span class="font-body-sm text-body-sm text-on-surface-variant">Ubicación activa</span>
             </label>
         </x-card>

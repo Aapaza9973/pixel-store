@@ -131,7 +131,7 @@
                                     stock: {{ (int) $producto->stock }},
                                     slug: @js($producto->slug),
                                 })"
-                                class="inline-flex items-center gap-2 rounded-obsidian-lg bg-primary-container px-4 py-2.5 text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">
+                                class="inline-flex items-center gap-2 rounded-obsidian-lg bg-primary-container px-4 py-2.5 text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">
                             Agregar al carrito
                             <span x-show="cantidadDe({{ (int) $producto->id }}) > 0" x-cloak
                                   x-text="cantidadDe({{ (int) $producto->id }})"
@@ -163,7 +163,7 @@
                     {{-- Consulta directa: abre WhatsApp con el producto y su enlace ya escritos. --}}
                     <a href="{{ config('tienda.whatsapp_url') }}?text={{ rawurlencode('Hola, quiero consultar por '.$producto->nombre.' en Pixel Store: '.route('catalogo.producto', $producto->slug)) }}"
                        target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-2 rounded-obsidian-lg border border-emerald-500/30 px-4 py-2.5 text-body-md font-medium text-emerald-400 transition hover:bg-emerald-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60">
+                       class="inline-flex items-center gap-2 rounded-obsidian-lg border border-emerald-500/30 px-4 py-2.5 text-body-md font-medium text-emerald-400 transition hover:bg-emerald-500/10 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500/60">
                         Consultar por WhatsApp
                     </a>
 

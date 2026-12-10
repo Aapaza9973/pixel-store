@@ -33,7 +33,7 @@
                     <p class="mt-2 font-body-sm text-body-sm text-on-surface-variant">
                         {{ __('Tu correo electrónico no está verificado.') }}
 
-                        <button form="send-verification" class="rounded-obsidian text-secondary underline transition hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">
+                        <button form="send-verification" class="rounded-obsidian text-secondary underline transition hover:text-on-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">
                             {{ __('Haz clic aquí para reenviar el correo de verificación.') }}
                         </button>
                     </p>

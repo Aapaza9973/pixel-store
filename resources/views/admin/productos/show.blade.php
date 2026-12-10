@@ -218,7 +218,7 @@
                             Origen (ubicaciones con stock)
                         </label>
                         <select name="ubicacion_origen_id" id="ubicacion_origen_id" x-model="origen"
-                                class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                                class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                             @foreach ($ubicacionesConStock as $item)
                                 <option value="{{ $item->ubicacion_id }}">
                                     {{ $item->ubicacion?->nombre_completo ?? 'Ubicación eliminada' }} ({{ $item->cantidad }})
@@ -233,7 +233,7 @@
                             Destino
                         </label>
                         <select name="ubicacion_destino_id" id="ubicacion_destino_id"
-                                class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                                class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                             <template x-for="ubicacion in destinos" :key="ubicacion.id">
                                 <option :value="ubicacion.id" x-text="ubicacion.nombre"></option>
                             </template>
@@ -246,7 +246,7 @@
                             Cantidad <span class="text-outline text-xs">(máx. <span x-text="maxCantidad"></span>)</span>
                         </label>
                         <input type="number" name="cantidad" id="cantidad" min="1" :max="maxCantidad" value="1"
-                               class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                               class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                         @error('cantidad') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
@@ -275,7 +275,7 @@
                              alt="{{ $imagen->alt ?? $producto->nombre }}"
                              class="aspect-square w-full object-cover">
                         @if ($imagen->es_principal)
-                            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-primary-container text-on-surface">
+                            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-sm bg-primary-container text-on-surface">
                                 Principal
                             </span>
                         @else
@@ -285,7 +285,7 @@
                                       class="absolute bottom-1.5 right-1.5">
                                     @csrf
                                     <button type="submit"
-                                            class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-surface-container-lowest/90 text-secondary hover:text-on-surface transition">
+                                            class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-sm bg-surface-container-lowest/90 text-secondary hover:text-on-surface transition">
                                         Hacer principal
                                     </button>
                                 </form>

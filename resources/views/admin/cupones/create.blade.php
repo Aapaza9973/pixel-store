@@ -63,7 +63,7 @@
                 <div class="md:col-span-2">
                     <label class="inline-flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
                         <input type="checkbox" name="activo" value="1" @checked(old('activo', true))
-                               class="rounded border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container/40">
+                               class="rounded-sm border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container/40">
                         Activo
                     </label>
                     <x-input-error :messages="$errors->get('activo')" />
