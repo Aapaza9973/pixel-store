@@ -30,6 +30,7 @@ use Illuminate\Support\Str;
  */
 class Producto extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<Producto>> */
     use HasFactory;
 
     protected $table = 'productos';

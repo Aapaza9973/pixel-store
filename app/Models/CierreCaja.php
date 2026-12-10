@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class CierreCaja extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<CierreCaja>> */
     use HasFactory;
 
     protected $table = 'cierres_caja';
@@ -46,6 +47,9 @@ class CierreCaja extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * @return HasMany<CierreCajaPago, $this>
+     */
     public function pagos(): HasMany
     {
         return $this->hasMany(CierreCajaPago::class, 'cierre_caja_id');

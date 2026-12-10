@@ -36,6 +36,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 class User extends Authenticatable
 {
+    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, HasRoles, Notifiable;
 
     /** Preferencia de impresión en papel térmico (POS). */
@@ -80,6 +81,8 @@ class User extends Authenticatable
 
     /**
      * Movimientos de stock registrados por este usuario.
+     *
+     * @return HasMany<MovimientoStock, $this>
      */
     public function movimientosStock(): HasMany
     {
@@ -88,6 +91,8 @@ class User extends Authenticatable
 
     /**
      * Devoluciones registradas por este usuario.
+     *
+     * @return HasMany<Devolucion, $this>
      */
     public function devoluciones(): HasMany
     {
@@ -96,6 +101,8 @@ class User extends Authenticatable
 
     /**
      * Órdenes de compra creadas por este usuario.
+     *
+     * @return HasMany<OrdenCompra, $this>
      */
     public function ordenesCompra(): HasMany
     {
@@ -104,6 +111,8 @@ class User extends Authenticatable
 
     /**
      * Ventas registradas por este usuario.
+     *
+     * @return HasMany<Venta, $this>
      */
     public function ventas(): HasMany
     {
@@ -112,6 +121,8 @@ class User extends Authenticatable
 
     /**
      * Cierres de caja registrados por este usuario.
+     *
+     * @return HasMany<CierreCaja, $this>
      */
     public function cierresCaja(): HasMany
     {
@@ -120,6 +131,8 @@ class User extends Authenticatable
 
     /**
      * Historial de contraseñas para evitar reutilización (HU-1.6).
+     *
+     * @return HasMany<PasswordHistory, $this>
      */
     public function passwordHistories(): HasMany
     {
@@ -130,6 +143,9 @@ class User extends Authenticatable
 
     /**
      * Solo usuarios con la cuenta habilitada.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
      */
     public function scopeActivos(Builder $query): Builder
     {
@@ -138,6 +154,9 @@ class User extends Authenticatable
 
     /**
      * Solo usuarios con la cuenta deshabilitada.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
      */
     public function scopeInactivos(Builder $query): Builder
     {
@@ -146,6 +165,9 @@ class User extends Authenticatable
 
     /**
      * Búsqueda por nombre o correo (case-insensitive).
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
      */
     public function scopeBuscar(Builder $query, string $termino): Builder
     {

@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class NumeroSerie extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<NumeroSerie>> */
     use HasFactory;
 
     /**
@@ -52,21 +53,33 @@ class NumeroSerie extends Model
         'garantia_hasta' => 'date',
     ];
 
+    /**
+     * @return BelongsTo<Producto, $this>
+     */
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);
     }
 
+    /**
+     * @return BelongsTo<Venta, $this>
+     */
     public function venta(): BelongsTo
     {
         return $this->belongsTo(Venta::class, 'venta_id');
     }
 
+    /**
+     * @return BelongsTo<Cliente, $this>
+     */
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);
     }
 
+    /**
+     * @return BelongsTo<Ubicacion, $this>
+     */
     public function ubicacion(): BelongsTo
     {
         return $this->belongsTo(Ubicacion::class);

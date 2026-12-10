@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Cupon extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<Cupon>> */
     use HasFactory;
 
     public const PORCENTAJE = 'porcentaje';
@@ -49,6 +50,9 @@ class Cupon extends Model
         'activo' => 'boolean',
     ];
 
+    /**
+     * @return HasMany<Venta, $this>
+     */
     public function ventas(): HasMany
     {
         return $this->hasMany(Venta::class);

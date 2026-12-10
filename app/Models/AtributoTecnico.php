@@ -34,6 +34,9 @@ class AtributoTecnico extends Model
         'es_comparable' => 'boolean',
     ];
 
+    /**
+     * @return HasMany<ValorAtributo, $this>
+     */
     public function valoresPredefinidos(): HasMany
     {
         return $this->hasMany(ValorAtributo::class, 'atributo_id');

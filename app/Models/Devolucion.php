@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Devolucion extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<Devolucion>> */
     use HasFactory;
 
     protected $table = 'devoluciones';
@@ -36,11 +37,17 @@ class Devolucion extends Model
         'aprobada_en' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<Venta, $this>
+     */
     public function venta(): BelongsTo
     {
         return $this->belongsTo(Venta::class, 'venta_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

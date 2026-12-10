@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class CierreCajaPago extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<CierreCajaPago>> */
     use HasFactory;
 
     protected $table = 'cierre_caja_pagos';
@@ -32,6 +33,9 @@ class CierreCajaPago extends Model
         'monto_real' => 'decimal:2',
     ];
 
+    /**
+     * @return BelongsTo<CierreCaja, $this>
+     */
     public function cierre(): BelongsTo
     {
         return $this->belongsTo(CierreCaja::class, 'cierre_caja_id');

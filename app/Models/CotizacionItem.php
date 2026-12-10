@@ -32,11 +32,17 @@ class CotizacionItem extends Model
         'cantidad' => 'integer',
     ];
 
+    /**
+     * @return BelongsTo<Cotizacion, $this>
+     */
     public function cotizacion(): BelongsTo
     {
         return $this->belongsTo(Cotizacion::class);
     }
 
+    /**
+     * @return BelongsTo<Producto, $this>
+     */
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);

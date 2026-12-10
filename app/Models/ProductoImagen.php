@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class ProductoImagen extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<ProductoImagen>> */
     use HasFactory;
 
     protected $table = 'producto_imagenes';
@@ -45,6 +46,9 @@ class ProductoImagen extends Model
         });
     }
 
+    /**
+     * @return BelongsTo<Producto, $this>
+     */
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);

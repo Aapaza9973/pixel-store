@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class OrdenCompra extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<OrdenCompra>> */
     use HasFactory;
 
     protected $table = 'ordenes_compra';
@@ -60,6 +61,9 @@ class OrdenCompra extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
