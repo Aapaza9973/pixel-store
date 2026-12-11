@@ -1,5 +1,8 @@
 # Entrega — Etapa 1: sistema Obsidian + login rediseñado
 
+> **Histórico:** escrito con Tailwind 3. Entonces los tokens vivían en
+`tailwind.config.js`; hoy están en el bloque `@theme` de `resources/css/app.css`.
+
 **Fecha**: 2026-10-09
 **Estado**: ✅ Entregado — pendiente de aprobación
 **Commits**: `4dbcc60` → `91bf51d` → `5827ac5` (+ cierre `2ecdc43`)

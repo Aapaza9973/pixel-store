@@ -122,6 +122,16 @@
     ::file-selector-button {
         border-color: var(--color-gray-200, oklch(92.8% 0.006 264.531));
     }
+
+    /*
+     * Compatibilidad v3 -> v4: el preflight de v4 deja `cursor: default` en los
+     * botones. Restituye la mano que el navegador da por defecto a los
+     * controles clicables, equivalente al `cursor: pointer` de v3.
+     */
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
 }
 
 /* Oculta elementos x-show/x-cloak hasta que Alpine los inicializa */

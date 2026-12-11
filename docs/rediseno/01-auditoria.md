@@ -1,5 +1,8 @@
 # Auditoría del frontend actual — Pixel Store
 
+> **Histórico:** la auditoría se hizo con Tailwind 3. Entonces los tokens vivían en
+`tailwind.config.js`; hoy están en el bloque `@theme` de `resources/css/app.css`.
+
 > **Estado:** inventario real, generado a partir de `resources/views/**/*.blade.php`.
 > **Turno:** auditoría (no se modificó ninguna vista).
 > **Documento hermano:** `docs/rediseno/00-plan.md`.

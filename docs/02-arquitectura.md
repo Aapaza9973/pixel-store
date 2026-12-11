@@ -65,7 +65,7 @@ Visión general del diseño técnico del proyecto.
 | Lenguaje | PHP | 8.3.30 |
 | Framework | Laravel | 13.x |
 | Plantillas | Blade | (incluido) |
-| CSS | Tailwind CSS | 3.x |
+| CSS | Tailwind CSS | 4.x (CSS-first) |
 | JS | Alpine.js | 3.x |
 | Bundler | Vite | 7.x |
 | Base de datos | PostgreSQL | 18.6 |

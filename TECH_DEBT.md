@@ -71,24 +71,21 @@ en el backlog. Por eso T02–T04 están marcadas acá y siguen abiertas allá.
 - **Motivo**: dos clases para el mismo dominio (español vs inglés) violaban la
   regla "no mezclar idiomas". El usuario eligió `InventoryService` como canónico.
 
-### Tailwind — dependencia `@tailwindcss/vite` (v4) colgada + plan de migración
-- [x] Decidir y ejecutar una de las dos rutas (ver plan abajo).
-- **Cerrado (2026-11-16)**: `package.json` ya no declara `@tailwindcss/vite`; el build usa Tailwind v3 vía PostCSS. No hay migración pendiente.
-- **Situación**: `package.json` declara `@tailwindcss/vite@^4.3.3` **y**
-  `tailwindcss@^3.1.0`. El build real usa **Tailwind v3** vía `postcss.config.js`
-  + `tailwind.config.js` (config v3 con `theme.extend`); `vite.config.js` **no**
-  importa `@tailwindcss/vite`, así que el plugin v4 está **instalado pero inactivo**.
-- **Conclusión**: el sistema Obsidian Cyber Grid ya está implementado como
-  `theme.extend` de v3 (colores, tipografía, borderRadius en `tailwind.config.js`),
-  por lo que **no requiere migrar a v4**.
-- **Plan (recomendado: opción A)**:
-  - **A. Quedarse en v3**: quitar `@tailwindcss/vite` de `devDependencies`
-    (`npm uninstall @tailwindcss/vite`) para eliminar la ambigüedad. Cero riesgo.
-  - **B. Migrar a v4** (solo si se necesita el engine nuevo): reemplazar
-    `tailwindcss` + `@tailwindcss/vite`, conectar el plugin en `vite.config.js`,
-    migrar `tailwind.config.js` → CSS-first `@theme`, y verificar las clases
-    legacy (`slate-*`, `blue-*`) del panel admin no migrado. Esfuerzo alto.
-- **Cuándo arreglarlo**: antes de tocar estilos del panel admin o del catálogo.
+### Tailwind — migración a v4 (CSS-first)
+- [x] Migrar de Tailwind 3 (`tailwind.config.js` + PostCSS) a Tailwind 4.
+- **Cerrado**: la app usa **Tailwind 4.3** con el plugin `@tailwindcss/vite` en
+  `vite.config.js`. Los tokens Obsidian viven en el bloque `@theme` de
+  `resources/css/app.css`; `tailwind.config.js` y `postcss.config.js` ya no
+existen.
+- **Orígenes explícitos**: `@import "tailwindcss" source(none)` + `@source` a
+  `resources/views/**/*.blade.php` y `resources/js/**/*.js`, para que el scan no
+  incluya `docs/`, `skills/` ni el vendor de paginación.
+- **Verificado**: build de Vite OK y comparación de las pantallas principales
+  contra `main` con estilos calculados idénticos. Los cambios son de notación
+  (`oklch` en v4) y de clases renombradas (`outline-hidden`, `rounded-sm`,
+  `shrink-0`, `shadow-xs`).
+- **Pendiente opcional**: revisar interacciones (hover, foco, filtros, menú móvil)
+  y el checkout con carrito.
 
 ### Bug — Tabla `telescope_entries` no migrada
 - [x] Publicar migración + `php artisan migrate`.
