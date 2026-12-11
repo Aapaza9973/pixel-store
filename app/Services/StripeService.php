@@ -52,7 +52,7 @@ final class StripeService implements PasarelaPago
     }
 
     /**
-     * @return array{checkout_url: string, checkout_id: string}
+     * @return array{checkout_url: string, checkout_id: string, qr: null}
      *
      * @throws DomainException si falta la clave o Stripe no devuelve una sesión
      *                         utilizable (el mensaje es apto para el comprador)
@@ -108,7 +108,8 @@ final class StripeService implements PasarelaPago
             );
         }
 
-        return ['checkout_url' => $url, 'checkout_id' => $id];
+        // Stripe siempre redirige a su checkout: no hay QR propio que mostrar.
+        return ['checkout_url' => $url, 'checkout_id' => $id, 'qr' => null];
     }
 
     /**

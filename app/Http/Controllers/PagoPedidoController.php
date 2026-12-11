@@ -102,6 +102,10 @@ class PagoPedidoController extends Controller
      * permite consultar el estado al volver y conciliar si el webhook no llega.
      * El pedido sigue `Pendiente` a propósito. El proveedor y el método los
      * informa la pasarela: QR para PagosYa, Tarjeta para Stripe.
+     *
+     * Si la pasarela no devuelve `checkout_url` (sandbox de PagosYa) se muestra
+     * el QR en la propia tienda; el comprador vuelve a consultar el estado con la
+     * ruta de retorno, que es la misma que usa el checkout hospedado.
      */
     private function iniciarCheckout(Venta $venta, string $token, PasarelaPago $pasarela): View|RedirectResponse
     {
@@ -126,6 +130,15 @@ class PagoPedidoController extends Controller
                 'estado_externo' => null,
             ]
         );
+
+        if ($checkout['checkout_url'] === '') {
+            return view('catalogo.pago-qr', [
+                'venta' => $venta->fresh(['detalles.producto', 'cliente']),
+                'token' => $token,
+                'pasarela' => $pasarela,
+                'qr' => $checkout['qr'],
+            ]);
+        }
 
         return redirect()->away($checkout['checkout_url']);
     }

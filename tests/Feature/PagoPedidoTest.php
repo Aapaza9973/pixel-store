@@ -12,6 +12,18 @@ class PagoPedidoTest extends TestCase
 {
     use DatabaseTransactions;
 
+    /**
+     * Estos tests cubren el modo `simulado`, que se elige con `PAGOS_MODO`.
+     * Sin fijarlo acá, la suite hereda el `produccion` del `.env` y el checkout
+     * se va a PagosYa en vez de aprobar el pedido sin cobrar.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['pagos.modo' => 'simulado']);
+    }
+
     public function test_el_pedido_muestra_la_pantalla_de_pago_simulada(): void
     {
         $venta = $this->crearPedido();

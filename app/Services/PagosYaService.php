@@ -55,12 +55,20 @@ class PagosYaService implements PasarelaPago
     }
 
     /**
-     * Crea el checkout y devuelve la URL de redirección con su identificador.
+     * Crea el checkout y devuelve lo que necesita el comprador para pagar.
      *
      * El `checkout_id` es lo único que permite consultar el estado después, así
      * que quien llama tiene que guardarlo: es la `referencia` del pago.
      *
-     * @return array{checkout_url: string, checkout_id: string}
+     * En producción PagosYa devuelve `checkout_url` y se redirige. El sandbox no
+     * la devuelve: entrega `qr_code` (un QR no pagable) y `warning`, así que la
+     * tienda muestra el QR en lugar de fallar. Las dos respuestas son válidas.
+     *
+     * @return array{
+     *     checkout_url: string,
+     *     checkout_id: string,
+     *     qr: array{imagen: ?string, codigo: ?string, aviso: ?string}|null
+     * }
      *
      * @throws DomainException si falta la API key o el proveedor no responde con
      *                         un checkout utilizable (el comprador ve el mensaje)
@@ -99,11 +107,13 @@ class PagosYaService implements PasarelaPago
             );
         }
 
-        $checkoutUrl = (string) ($respuesta->json('checkout_url') ?? '');
+        $checkoutUrl = trim((string) ($respuesta->json('checkout_url') ?? ''));
         $checkoutId = trim((string) ($respuesta->json('checkout_id') ?? $respuesta->json('id') ?? ''));
+        $qr = $this->qrDeLaRespuesta($respuesta->json());
 
-        if (! $respuesta->successful() || $checkoutUrl === '' || $checkoutId === '') {
-            // El sandbox no devuelve `checkout_url`; esta rama también cubre ese caso.
+        // Sin URL ni QR no hay forma de que el comprador pague: es un error del
+        // proveedor, no un checkout válido.
+        if (! $respuesta->successful() || $checkoutId === '' || ($checkoutUrl === '' && $qr === null)) {
             Log::error('PagosYa no devolvió un checkout utilizable.', [
                 'venta_id' => $venta->id,
                 'status' => $respuesta->status(),
@@ -116,7 +126,44 @@ class PagosYaService implements PasarelaPago
             );
         }
 
-        return ['checkout_url' => $checkoutUrl, 'checkout_id' => $checkoutId];
+        return ['checkout_url' => $checkoutUrl, 'checkout_id' => $checkoutId, 'qr' => $qr];
+    }
+
+    /**
+     * Extrae el QR de la respuesta del checkout.
+     *
+     * Producción devuelve `qr.data_url` (imagen PNG en base64); el sandbox
+     * devuelve `qr_code` (texto ficticio) y un `warning` que explica que no es
+     * pagable. Solo se acepta una imagen `data:image/…`: cualquier otro esquema
+     * no se pinta en el `<img>`.
+     *
+     * @return array{imagen: ?string, codigo: ?string, aviso: ?string}|null
+     */
+    private function qrDeLaRespuesta(mixed $datos): ?array
+    {
+        if (! is_array($datos)) {
+            return null;
+        }
+
+        $qr = is_array($datos['qr'] ?? null) ? $datos['qr'] : [];
+
+        $imagen = trim((string) ($qr['data_url'] ?? ''));
+        $codigo = trim((string) ($datos['qr_code'] ?? $qr['code'] ?? ''));
+        $aviso = trim((string) ($datos['warning'] ?? ''));
+
+        if (! str_starts_with($imagen, 'data:image/')) {
+            $imagen = '';
+        }
+
+        if ($imagen === '' && $codigo === '') {
+            return null;
+        }
+
+        return [
+            'imagen' => $imagen !== '' ? $imagen : null,
+            'codigo' => $codigo !== '' ? $codigo : null,
+            'aviso' => $aviso !== '' ? $aviso : null,
+        ];
     }
 
     /**

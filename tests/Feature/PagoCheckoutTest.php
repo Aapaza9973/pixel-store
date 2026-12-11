@@ -95,6 +95,69 @@ class PagoCheckoutTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->url() === self::URL_PROD);
     }
 
+    public function test_el_sandbox_sin_checkout_url_muestra_el_qr_en_vez_de_fallar(): void
+    {
+        Http::fake([
+            self::URL_SANDBOX => Http::response([
+                'checkout_id' => '234a0fa5-c114-4c80-83f6-6dbe1d3375a1',
+                'status' => 'pending',
+                'qr_code' => 'PAGOSYA-SANDBOX:abc:NON_PAYABLE',
+                'warning' => 'El QR del sandbox no es pagable.',
+            ], 201),
+        ]);
+
+        $venta = $this->crearPedido();
+
+        $this->post($this->urlPagar($venta))
+            ->assertOk()
+            ->assertSee('PAGOSYA-SANDBOX:abc:NON_PAYABLE')
+            ->assertSee('El QR del sandbox no es pagable.')
+            ->assertDontSee('No pudimos iniciar el pago');
+
+        $this->assertDatabaseHas('pagos', [
+            'venta_id' => $venta->id,
+            'estado' => 'Pendiente',
+            'referencia' => '234a0fa5-c114-4c80-83f6-6dbe1d3375a1',
+            'proveedor' => 'pagosya',
+        ]);
+
+        // El QR no acredita nada: el pedido sigue Pendiente hasta el webhook.
+        $this->assertSame('Pendiente', $venta->fresh()->estado);
+    }
+
+    public function test_el_checkout_con_imagen_qr_muestra_la_imagen(): void
+    {
+        $imagen = 'data:image/png;base64,iVBORw0KGgo=';
+
+        Http::fake([
+            self::URL_SANDBOX => Http::response([
+                'checkout_id' => 'chk_qr',
+                'status' => 'pending',
+                'qr' => ['data_url' => $imagen],
+            ], 201),
+        ]);
+
+        $this->post($this->urlPagar($this->crearPedido()))
+            ->assertOk()
+            ->assertSee($imagen, false);
+    }
+
+    public function test_un_checkout_sin_url_ni_qr_no_se_acepta(): void
+    {
+        Http::fake([
+            self::URL_SANDBOX => Http::response(['checkout_id' => 'chk_vacio', 'status' => 'pending'], 201),
+        ]);
+
+        $venta = $this->crearPedido();
+
+        $this->post($this->urlPagar($venta))
+            ->assertOk()
+            ->assertSee('No pudimos iniciar el pago');
+
+        $this->assertDatabaseCount('pagos', 0);
+        $this->assertSame('Pendiente', $venta->fresh()->estado);
+    }
+
     public function test_sin_api_key_no_redirige_y_avisa_al_comprador(): void
     {
         config(['pagos.pagosya.api_key' => '']);
