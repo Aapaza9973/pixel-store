@@ -13,10 +13,17 @@ declare(strict_types=1);
 | `modo` = produccion → el pago simulado responde 404 y el cobro lo resuelve
 |                       el proveedor configurado en `proveedor`.
 |
-| Proveedor habilitado: **PagosYa** (sandbox aprobado el 2026-12-01). Stripe y
-| PayPal no habilitan cuentas de comercio en Bolivia, así que no son opción.
-| La API key y el secreto del webhook solo viven en `.env`, nunca en el
-| repositorio ni en código que llegue al navegador.
+| Proveedores implementados (se eligen con `PAGOS_PROVEEDOR`):
+|
+| - **pagosya** → checkout QR. Sandbox aprobado el 2026-12-01.
+| - **stripe**  → Checkout Sessions con tarjeta. Bolivia no es país admitido
+|                para cuentas nuevas, así que hoy solo corre en modo de
+|                prueba de Stripe (claves `sk_test_…`).
+|
+| PayPal no habilita cobros de negocio en Bolivia, por eso no está acá. Las
+| claves y los secretos de webhook solo viven en `.env`, nunca en el
+| repositorio ni en código que llegue al navegador. Cada proveedor tiene su
+| propio controlador de webhook porque la firma es distinta.
 |
 */
 
@@ -26,6 +33,20 @@ return [
     'modo' => env('PAGOS_MODO', 'simulado'),
 
     'proveedor' => env('PAGOS_PROVEEDOR'),
+
+    'stripe' => [
+        // Clave secreta de la API. En modo de prueba empieza con `sk_test_`;
+        // nunca se usa `pk_…` acá: el checkout se crea desde el servidor.
+        'secret_key' => env('STRIPE_SECRET_KEY'),
+
+        // Secreto de firma del endpoint (empieza con `whsec_`). Es DISTINTO de
+        // la clave secreta y se obtiene al crear el endpoint en el panel.
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+
+        // Moneda de presentación. Stripe acepta BOB; se deja configurable por
+        // si algún día conviene cobrar en USD.
+        'moneda' => env('STRIPE_MONEDA') ?: 'BOB',
+    ],
 
     'pagosya' => [
         // sandbox → sandbox-create-checkout, solo acepta claves sk_test_…

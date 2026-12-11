@@ -108,12 +108,11 @@ SESSION_DRIVER=redis
 QUEUE_CONNECTION=redis
 REDIS_HOST=127.0.0.1
 
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USERNAME=notificaciones@pixelstore.com
-MAIL_PASSWORD=...app_password...
-MAIL_ENCRYPTION=tls
+# Correo por API de Resend (sin SMTP). El remitente debe pertenecer a un
+# dominio verificado en https://resend.com/domains.
+MAIL_MAILER=resend
+RESEND_API_KEY=re_...
+MAIL_FROM_ADDRESS=notificaciones@pixelstore.com
 ```
 
 ### 6. Configurar PostgreSQL

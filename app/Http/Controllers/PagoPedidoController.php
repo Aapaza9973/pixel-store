@@ -9,6 +9,7 @@ use App\Exceptions\DomainException;
 use App\Models\Pago;
 use App\Models\Venta;
 use App\Services\PagosYaService;
+use App\Services\StripeService;
 use App\Services\VentaService;
 use App\Support\Pagos\EntornoPagos;
 use App\Support\Pagos\EstadoCheckout;
@@ -21,16 +22,17 @@ use Illuminate\View\View;
  *
  * - `modo = simulado`  → aprueba el pedido y registra el pago sin cobrar de
  *   verdad. `EntornoPagos` impide que este modo arranque en producción.
- * - `modo = produccion` → crea el checkout de PagosYa, guarda el `checkout_id`
- *   como pago `Pendiente` y redirige. El pedido se acredita recién cuando llega
- *   el webhook firmado (`PagoWebhookController`).
+ * - `modo = produccion` → crea el checkout de la pasarela configurada (PagosYa
+ *   con QR o Stripe con tarjeta), guarda el `checkout_id` como pago `Pendiente`
+ *   y redirige. El pedido se acredita recién cuando llega el webhook firmado
+ *   (`PagoWebhookController` o `StripeWebhookController`).
  * - `retorno` / `cancelado` son las URLs a las que el comprador vuelve: solo
  *   consultan el estado del checkout y lo muestran. Volver del checkout no
  *   acredita nada, ni siquiera cuando el proveedor dice `completed`.
  */
 class PagoPedidoController extends Controller
 {
-    public function show(Venta $venta, string $token): View
+    public function show(Venta $venta, string $token, PasarelaPago $pasarela): View
     {
         $this->validar($venta, $token);
 
@@ -38,6 +40,8 @@ class PagoPedidoController extends Controller
             'venta' => $venta->load(['detalles.producto', 'cliente']),
             'token' => $token,
             'simulado' => $this->esSimulado(),
+            // El nombre lo decide la pasarela: la vista no nombra proveedores.
+            'pasarela' => $pasarela,
         ]);
     }
 
@@ -91,11 +95,13 @@ class PagoPedidoController extends Controller
     }
 
     /**
-     * Crea el checkout de PagosYa, guarda su identificador y manda al comprador.
+     * Crea el checkout de la pasarela activa, guarda su identificador y manda al
+     * comprador.
      *
      * El pago queda `Pendiente` con el `checkout_id` en `referencia`: es lo que
      * permite consultar el estado al volver y conciliar si el webhook no llega.
-     * El pedido sigue `Pendiente` a propósito.
+     * El pedido sigue `Pendiente` a propósito. El proveedor y el método los
+     * informa la pasarela: QR para PagosYa, Tarjeta para Stripe.
      */
     private function iniciarCheckout(Venta $venta, string $token, PasarelaPago $pasarela): View|RedirectResponse
     {
@@ -113,10 +119,10 @@ class PagoPedidoController extends Controller
             ['venta_id' => $venta->id],
             [
                 'monto' => $venta->total,
-                'metodo' => 'QR',
+                'metodo' => $pasarela->metodo(),
                 'estado' => 'Pendiente',
                 'referencia' => $checkout['checkout_id'],
-                'proveedor' => PagosYaService::PROVEEDOR,
+                'proveedor' => $pasarela->proveedor(),
                 'estado_externo' => null,
             ]
         );
@@ -173,7 +179,7 @@ class PagoPedidoController extends Controller
         // sigue `Pendiente` hasta el webhook firmado, pero el caso «el banco
         // confirmó y el webhook no llegó» queda consultable en la tabla.
         $pago?->update([
-            'proveedor' => PagosYaService::PROVEEDOR,
+            'proveedor' => $pasarela->proveedor(),
             'estado_externo' => $estado->estado === '' ? null : substr($estado->estado, 0, 40),
         ]);
 
@@ -198,7 +204,7 @@ class PagoPedidoController extends Controller
             // El banco cobró pero el webhook todavía no llegó. El retorno NO
             // acredita: solo el webhook firmado cambia el estado. Se avisa para
             // que el comprador no pague dos veces y queda el rastro para conciliar.
-            Log::warning('PagosYa informa el checkout como completed sin webhook registrado.', [
+            Log::warning('La pasarela informa el checkout como completed sin webhook registrado.', [
                 'venta_id' => $venta->id,
                 'checkout_id' => $estado->checkoutId,
                 'monto' => $estado->monto,
@@ -268,11 +274,16 @@ class PagoPedidoController extends Controller
 
         abort_unless(in_array($modo, EntornoPagos::MODOS, true), 404);
 
-        // PagosYa es el único proveedor implementado: declarar otro con el modo
-        // en producción es una configuración inválida, no un cobro.
+        // Solo las pasarelas implementadas pueden cobrar en producción: otra
+        // clave en `PAGOS_PROVEEDOR` es un error de configuración, no un cobro.
         $proveedor = (string) config('pagos.proveedor');
 
-        abort_if($modo !== 'simulado' && $proveedor !== '' && $proveedor !== 'pagosya', 404);
+        abort_if(
+            $modo !== 'simulado'
+                && $proveedor !== ''
+                && ! in_array($proveedor, [PagosYaService::PROVEEDOR, StripeService::PROVEEDOR], true),
+            404
+        );
 
         abort_unless($venta->origen === 'web', 404);
         abort_unless(

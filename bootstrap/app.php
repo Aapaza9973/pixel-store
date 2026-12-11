@@ -25,10 +25,12 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CaptureUtm::class,
         ]);
 
-        // T44: el webhook de PagosYa llega desde el servidor del proveedor, sin
-        // sesión ni token CSRF. Se autentica con la firma HMAC del cuerpo crudo.
+        // T44: los webhooks llegan desde el servidor del proveedor, sin sesión ni
+        // token CSRF. Se autentican con la firma HMAC del cuerpo crudo
+        // (`X-PagosYa-Signature` y `Stripe-Signature`).
         $middleware->validateCsrfTokens(except: [
             'pagos/pagosya/webhook',
+            'pagos/stripe/webhook',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

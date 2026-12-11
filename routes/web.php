@@ -38,6 +38,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuienesSomosController;
 use App\Http\Controllers\SaludController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -138,6 +139,11 @@ Route::post('/pedido/{venta}/comprobante/{token}', [ComprobantePagoController::c
 // autenticación es la firma HMAC del cuerpo crudo.
 Route::post('/pagos/pagosya/webhook', PagoWebhookController::class)
     ->name('pagos.pagosya.webhook');
+
+// Webhook de Stripe: misma regla. La autenticación es la firma
+// `Stripe-Signature` (HMAC-SHA256 sobre "t.cuerpo"), no la sesión.
+Route::post('/pagos/stripe/webhook', StripeWebhookController::class)
+    ->name('pagos.stripe.webhook');
 
 Route::middleware(['auth', 'verified', 'user.active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

@@ -39,6 +39,21 @@ class PagosYaService implements PasarelaPago
      */
     private const VIGENCIA_MINUTOS = 5;
 
+    public function proveedor(): string
+    {
+        return self::PROVEEDOR;
+    }
+
+    public function metodo(): string
+    {
+        return 'QR';
+    }
+
+    public function nombre(): string
+    {
+        return 'PagosYa';
+    }
+
     /**
      * Crea el checkout y devuelve la URL de redirección con su identificador.
      *

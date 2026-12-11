@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Observers\UserObserver;
 use App\Services\FavoritoService;
 use App\Services\PagosYaService;
+use App\Services\StripeService;
 use App\Support\Pagos\EntornoPagos;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -31,9 +32,15 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Borde de cobro: los controladores piden el contrato y reciben PagosYa.
-        // Cambiar de proveedor es cambiar esta línea (y escribir la clase).
-        $this->app->bind(PasarelaPago::class, PagosYaService::class);
+        // Borde de cobro: los controladores piden el contrato y reciben la
+        // pasarela que diga `pagos.proveedor`. Se resuelve por request, no al
+        // arrancar, para que un test pueda cambiar el proveedor con `config()`
+        // (y para no leer configuración durante el `composer install`).
+        $this->app->bind(PasarelaPago::class, function (): PasarelaPago {
+            return (string) config('pagos.proveedor') === StripeService::PROVEEDOR
+                ? new StripeService
+                : new PagosYaService;
+        });
     }
 
     public function boot(): void
