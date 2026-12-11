@@ -259,7 +259,7 @@ final class StripeService implements PasarelaPago
         // Correo del comprador: Stripe lo deja escrito y, si el recibo automático
         // está encendido en el panel, le manda su comprobante de cobro. Sin este
         // campo Stripe no tiene a dónde enviarlo.
-        $email = trim((string) ($venta->cliente?->email ?? ''));
+        $email = trim((string) ($venta->cliente->email ?? ''));
 
         if ($email !== '') {
             $cuerpo['customer_email'] = $email;
