@@ -13,7 +13,6 @@
 /.phpunit.cache
 /.vscode
 /.zed
-/auth.json
 /node_modules
 /public/build
 /public/hot
@@ -35,6 +34,8 @@ Thumbs.db
 /skill-hu.txt
 /login-desktop.png
 .tools/
+.tmp-audit-icons.py
+
 # Solo los entregables del Sprint 3 se versionan; el resto de la carpeta
 # (docx/xlsx de requerimientos, encuestas, respuestas) queda fuera.
 /Doc requerimientos/*
@@ -43,23 +44,14 @@ Thumbs.db
 !/Doc requerimientos/Medicion Sprint 3.md
 !/Doc requerimientos/Checklist salida Sprint 3.md
 !/Doc requerimientos/Runbook despliegue.md
+
+# Carpetas de trabajo que no van al repo
 Identidad/
+DocSprint3Bran/
+Desarrollo de Software 2/
 
 .agents/
 .taskless/
-
-DocSprint3Bran/
-Desarrollo
-de
-Software
-2/
-.tmp-audit-icons.py
-DocSprint3Bran/
-Desarrollo
-de
-Software
-2/
-Desarrollo de Software 2/
 
 # Capturas y artefactos de revisión local
 .review/
