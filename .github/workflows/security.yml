@@ -7,17 +7,17 @@ on:
   schedule:
     - cron: '0 6 * * 1'   # lunes 06:00 UTC
 
-# php-dependencies, js-dependencies y static-analysis nacen con
-# continue-on-error: true porque hoy existen vulnerabilidades y hallazgos
-# preexistentes que no se corrigen en este PR. Pasar a false cuando el backlog
-# esté resuelto.
+# Los 4 jobs son bloqueantes: un aviso nuevo de Composer o npm, un hallazgo de
+# PHPStan o un secreto commiteado dejan el PR en rojo. Antes usaban
+# continue-on-error: true porque habia vulnerabilidades y hallazgos
+# preexistentes; el backlog se cerro con laravel/framework 13.46 y npm audit fix
+# (ver commit b710e09).
 #
-# `secrets` es bloqueante: corre el binario de gitleaks (sin licencia) sobre los
-# commits del cambio, no sobre toda la historia.
+# `secrets` corre el binario de gitleaks (sin licencia) sobre los commits del
+# cambio, no sobre toda la historia.
 jobs:
   php-dependencies:
     runs-on: ubuntu-latest
-    continue-on-error: true   # Ver nota de cabecera del archivo.
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -28,7 +28,6 @@ jobs:
 
   js-dependencies:
     runs-on: ubuntu-latest
-    continue-on-error: true   # Ver nota de cabecera del archivo.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -72,7 +71,6 @@ jobs:
 
   static-analysis:
     runs-on: ubuntu-latest
-    continue-on-error: true   # Ver nota de cabecera del archivo.
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
