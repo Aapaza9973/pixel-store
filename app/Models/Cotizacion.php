@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,17 +27,17 @@ use Illuminate\Support\Str;
  * @property float $descuento
  * @property float $total
  * @property int $validez_dias
- * @property \Carbon\Carbon $fecha_emision
- * @property \Carbon\Carbon $fecha_vencimiento
+ * @property Carbon $fecha_emision
+ * @property Carbon $fecha_vencimiento
  * @property string $estado
  * @property string $origen
  * @property string|null $token
  * @property string|null $pdf_path
- * @property \Carbon\Carbon|null $aprobada_at
+ * @property Carbon|null $aprobada_at
  * @property int|null $aprobada_por_id
  * @property string|null $notas
- * @property \Carbon\Carbon $created_at
- * @property \Carbon\Carbon $updated_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  *
  * @method static Builder|Cotizacion vigentes()
  * @method static Builder|Cotizacion buscar(string $termino)

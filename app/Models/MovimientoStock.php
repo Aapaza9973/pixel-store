@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,15 +22,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $stock_resultante
  * @property string|null $motivo
  * @property int|null $user_id
- * @property \Carbon\Carbon $created_at
- * @property \Carbon\Carbon $updated_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  *
  * @method static Builder|MovimientoStock porTipo(string $tipo)
  * @method static Builder|MovimientoStock enRango(?string $desde, ?string $hasta)
  */
 class MovimientoStock extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<MovimientoStock>> */
+    /** @use HasFactory<Factory<MovimientoStock>> */
     use HasFactory;
 
     protected $table = 'movimientos_stock';

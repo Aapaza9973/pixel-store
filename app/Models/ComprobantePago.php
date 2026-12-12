@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Comprobante de transferencia que sube el comprador (HU-S3-02, plan B).
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $tamano bytes
  * @property string $estado Pendiente|Aprobado|Rechazado
  * @property int|null $aprobado_por
- * @property \Illuminate\Support\Carbon|null $aprobado_en
+ * @property Carbon|null $aprobado_en
  * @property string|null $motivo
  */
 class ComprobantePago extends Model

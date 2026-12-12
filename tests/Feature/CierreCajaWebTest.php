@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Exceptions\DomainException;
 use App\Models\ComprobantePago;
 use App\Models\Pago;
 use App\Models\User;
@@ -66,7 +67,7 @@ class CierreCajaWebTest extends TestCase
 
         try {
             $conciliacion->aprobar($comprobante->fresh(), $this->admin->id);
-        } catch (\App\Exceptions\DomainException) {
+        } catch (DomainException) {
             // Esperado: el comprobante ya fue revisado.
         }
 

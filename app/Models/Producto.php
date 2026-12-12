@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,7 +31,7 @@ use Illuminate\Support\Str;
  */
 class Producto extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<Producto>> */
+    /** @use HasFactory<Factory<Producto>> */
     use HasFactory;
 
     protected $table = 'productos';

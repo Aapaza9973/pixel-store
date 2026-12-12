@@ -11,6 +11,7 @@ use App\Models\Venta;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -130,7 +131,7 @@ class UtmAtribucionTest extends TestCase
         ]);
     }
 
-    private function pedido(Producto $producto): \Illuminate\Testing\TestResponse
+    private function pedido(Producto $producto): TestResponse
     {
         return $this->postJson(route('catalogo.checkout.store'), [
             'items' => [['producto_id' => $producto->id, 'cantidad' => 1]],

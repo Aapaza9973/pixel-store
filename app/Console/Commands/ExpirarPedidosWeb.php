@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Models\Venta;
 use App\Services\VentaService;
+use App\Support\Dinero;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -44,7 +45,7 @@ class ExpirarPedidosWeb extends Command
 
         if ($this->option('dry-run')) {
             foreach ($vencidos as $venta) {
-                $this->line("#{$venta->id} · {$venta->created_at->format('d/m/Y H:i')} · Bs ".\App\Support\Dinero::numero($venta->total));
+                $this->line("#{$venta->id} · {$venta->created_at->format('d/m/Y H:i')} · Bs ".Dinero::numero($venta->total));
             }
 
             $this->info("Se cancelarían {$vencidos->count()} pedido(s).");

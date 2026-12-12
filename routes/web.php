@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\CuponController;
 use App\Http\Controllers\Admin\DevolucionController;
 use App\Http\Controllers\Admin\FacturaController;
 use App\Http\Controllers\Admin\InventarioController;
+use App\Http\Controllers\Admin\MovimientoController;
 use App\Http\Controllers\Admin\NumeroSerieController;
 use App\Http\Controllers\Admin\OrdenCompraController;
 use App\Http\Controllers\Admin\PedidoWebController;
@@ -167,7 +168,7 @@ Route::middleware(['auth', 'verified', 'user.active'])->group(function () {
             Route::resource('productos', ProductoController::class);
             Route::post('productos/{producto}/transferir-stock', [ProductoController::class, 'transferirStock'])
                 ->name('productos.transferir-stock');
-            Route::post('movimientos/salida', [\App\Http\Controllers\Admin\MovimientoController::class, 'registrarSalida'])
+            Route::post('movimientos/salida', [MovimientoController::class, 'registrarSalida'])
                 ->middleware('can:editar productos')
                 ->name('movimientos.salida');
             Route::resource('ubicaciones', UbicacionController::class)

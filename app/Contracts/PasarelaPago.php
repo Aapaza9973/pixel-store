@@ -6,6 +6,8 @@ namespace App\Contracts;
 
 use App\Exceptions\DomainException;
 use App\Models\Venta;
+use App\Services\PagosYaService;
+use App\Services\StripeService;
 use App\Support\Pagos\EstadoCheckout;
 
 /**
@@ -13,8 +15,8 @@ use App\Support\Pagos\EstadoCheckout;
  *
  * Los controladores dependen de este contrato, no de un proveedor concreto. Así
  * se puede cambiar de pasarela, o inyectar un doble en un test, sin tocar las
- * vistas ni las rutas. Implementaciones: {@see \App\Services\PagosYaService}
- * (QR) y {@see \App\Services\StripeService} (tarjeta).
+ * vistas ni las rutas. Implementaciones: {@see PagosYaService}
+ * (QR) y {@see StripeService} (tarjeta).
  *
  * Regla del contrato: el navegador nunca recibe credenciales del proveedor. El
  * checkout se crea desde el servidor y solo se entrega la URL de redirección (o

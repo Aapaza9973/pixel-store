@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Tests\TestCase;
 
 /**
@@ -22,7 +23,7 @@ class BackupDatabaseTest extends TestCase
 
     public function test_el_comando_esta_programado_a_las_dos_de_la_manana(): void
     {
-        $eventos = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+        $eventos = collect(app(Schedule::class)->events())
             ->filter(fn ($evento) => str_contains((string) $evento->command, 'backup:database'));
 
         $this->assertCount(1, $eventos);

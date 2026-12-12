@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -17,7 +20,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int $id
  * @property string $name
  * @property string $email
- * @property \Carbon\Carbon|null $email_verified_at
+ * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $telefono
  * @property string|null $nit_ci
@@ -25,10 +28,10 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $pref_imprimir_pos
  * @property bool $activo
  * @property string|null $remember_token
- * @property \Carbon\Carbon $created_at
- * @property \Carbon\Carbon $updated_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  * @property-read string $rol_principal
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MovimientoStock> $movimientosStock
+ * @property-read Collection<int, MovimientoStock> $movimientosStock
  *
  * @method static Builder|User activos()
  * @method static Builder|User inactivos()
@@ -36,7 +39,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
 
     /** Preferencia de impresión en papel térmico (POS). */

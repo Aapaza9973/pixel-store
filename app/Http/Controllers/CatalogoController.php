@@ -10,6 +10,7 @@ use App\Models\Marca;
 use App\Models\Producto;
 use App\Services\FavoritoService;
 use App\Services\ProductoService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -160,7 +161,7 @@ class CatalogoController extends Controller
      * cuando no existe ninguno, los primeros filtrables para no dejar la barra
      * vacía.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, AtributoTecnico>
+     * @return Collection<int, AtributoTecnico>
      */
     private function atributosFiltrables(mixed $categoriaId)
     {

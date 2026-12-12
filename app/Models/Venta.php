@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property string|null $operacion_id
- * @property \Carbon\Carbon $fecha
+ * @property Carbon $fecha
  * @property int|null $user_id null en pedidos web de invitados
  * @property int|null $cliente_id
  * @property string $total
@@ -26,20 +29,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $origen pos|web
  * @property int|null $cotizacion_id
  * @property string|null $token_confirmacion
- * @property \Carbon\Carbon|null $confirmado_en
- * @property \Carbon\Carbon|null $recordatorio_enviado_en
- * @property \Carbon\Carbon $created_at
- * @property \Carbon\Carbon $updated_at
+ * @property Carbon|null $confirmado_en
+ * @property Carbon|null $recordatorio_enviado_en
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  * @property-read Cliente|null $cliente
  * @property-read User|null $vendedor
  * @property-read Cupon|null $cupon
- * @property-read \Illuminate\Database\Eloquent\Collection<int, DetalleVenta> $detalles
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Pago> $pagos
- * @property-read \Illuminate\Database\Eloquent\Collection<int, ComprobantePago> $comprobantes
+ * @property-read Collection<int, DetalleVenta> $detalles
+ * @property-read Collection<int, Pago> $pagos
+ * @property-read Collection<int, ComprobantePago> $comprobantes
  */
 class Venta extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<Venta>> */
+    /** @use HasFactory<Factory<Venta>> */
     use HasFactory;
 
     protected $table = 'ventas';

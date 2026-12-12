@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,14 +23,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $venta_id
  * @property int|null $cliente_id
  * @property string|null $costo_unitario
- * @property \Carbon\Carbon $fecha_ingreso
- * @property \Carbon\Carbon|null $fecha_venta
- * @property \Carbon\Carbon|null $garantia_hasta
+ * @property Carbon $fecha_ingreso
+ * @property Carbon|null $fecha_venta
+ * @property Carbon|null $garantia_hasta
  * @property int|null $ubicacion_id
  */
 class NumeroSerie extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<NumeroSerie>> */
+    /** @use HasFactory<Factory<NumeroSerie>> */
     use HasFactory;
 
     /**

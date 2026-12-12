@@ -8,6 +8,7 @@ use App\Models\Producto;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 class ProductoFilterTest extends TestCase
@@ -90,9 +91,9 @@ class ProductoFilterTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $params
-     * @return \Illuminate\Support\Collection<int, string>
+     * @return Collection<int, string>
      */
-    private function nombresFiltrados(array $params): \Illuminate\Support\Collection
+    private function nombresFiltrados(array $params): Collection
     {
         $response = $this->actingAs($this->admin)->get(route('admin.productos.index', $params));
 

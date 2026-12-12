@@ -14,6 +14,7 @@ use App\Models\DetalleVenta;
 use App\Models\Devolucion;
 use App\Models\Ingreso;
 use App\Models\LogAuditoria;
+use App\Models\NumeroSerie;
 use App\Models\Pago;
 use App\Models\Producto;
 use App\Models\Punto;
@@ -824,7 +825,7 @@ class VentaService
 
     /**
      * @param  array<int, array{producto_id:int, numero_serie_id?:?int}>  $items
-     * @return array<int, \App\Models\NumeroSerie>
+     * @return array<int, NumeroSerie>
      */
     private function validarSeries(array $items): array
     {

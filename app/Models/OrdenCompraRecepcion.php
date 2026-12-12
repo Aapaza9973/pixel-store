@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,12 +20,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int $orden_id
  * @property int $user_id
- * @property \Carbon\Carbon $fecha_recepcion
+ * @property Carbon $fecha_recepcion
  * @property string|null $notas
  */
 class OrdenCompraRecepcion extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<OrdenCompraRecepcion>> */
+    /** @use HasFactory<Factory<OrdenCompraRecepcion>> */
     use HasFactory;
 
     protected $table = 'orden_compra_recepcion';

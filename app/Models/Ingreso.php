@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,12 +17,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $venta_id
  * @property int $user_id
  * @property string $monto
- * @property \Carbon\Carbon $fecha
+ * @property Carbon $fecha
  * @property string $tipo
  */
 class Ingreso extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<Ingreso>> */
+    /** @use HasFactory<Factory<Ingreso>> */
     use HasFactory;
 
     protected $table = 'ingresos';
