@@ -51,7 +51,14 @@ DocSprint3Bran/
 Desarrollo de Software 2/
 
 .agents/
-.taskless/
+.taskless/*
+
+# Lo que el job de CI necesita para correr Taskless (el resto sigue fuera).
+!.taskless/taskless.json
+!.taskless/bin/
+!.taskless/bin/cli.mjs
+!.taskless/bin/cli.lock.json
+!.taskless/rules/
 
 # Capturas y artefactos de revisión local
 .review/

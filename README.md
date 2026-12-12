@@ -65,7 +65,7 @@ Plataforma integral que digitaliza la operación completa de la tienda:
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/Aapaza9973/pixel-store.git
+git clone https://github.com/tienda-de-pixeles/pixel-store.git
 cd pixel-store
 
 # 2. Instalar dependencias PHP y JS

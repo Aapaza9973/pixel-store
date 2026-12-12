@@ -35,7 +35,7 @@ extension=pgsql
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/Aapaza9973/pixel-store.git
+git clone https://github.com/tienda-de-pixeles/pixel-store.git
 cd pixel-store
 ```
 

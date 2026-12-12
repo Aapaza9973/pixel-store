@@ -1,0 +1,31 @@
+{
+  "install": {
+    "targets": {
+      ".taskless": {
+        "skills": [
+          "taskless"
+        ],
+        "mode": "canonical"
+      },
+      ".agents": {
+        "skills": [
+          "taskless"
+        ],
+        "mode": "reference"
+      }
+    },
+    "cliVersion": "0.13.8",
+    "launchers": {
+      "@taskless/cli": "0.13.8"
+    },
+    "onboarded": true
+  },
+  "version": 13,
+  "rules": {
+    "reconciledTo": "0.13.8",
+    "engines": {
+      "sg": "0.51.3",
+      "vale": "3.27.0"
+    }
+  }
+}

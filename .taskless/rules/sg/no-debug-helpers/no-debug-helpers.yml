@@ -1,0 +1,20 @@
+id: no-debug-helpers
+language: Php
+severity: error
+message: Quita las llamadas de depuración (dd, dump, var_dump, print_r) antes de commitear.
+note: |
+  AGENTS.md (Anti-patrones a evitar): "`dd()` o `dump()` olvidados en el código".
+
+  Además de filtrar datos de ventas y clientes en la respuesta, cortan la
+  petición en producción. Usa `Log::debug()` o un test para inspeccionar.
+files:
+  - "app/**/*.php"
+  - "database/**/*.php"
+  - "routes/**/*.php"
+rule:
+  kind: function_call_expression
+  has:
+    field: function
+    kind: name
+    regex: '^(dd|ddd|dump|var_dump|print_r)$'
+    stopBy: neighbor

@@ -67,7 +67,7 @@ usermod -aG www-data pixelstore
 
 ```bash
 su - pixelstore
-git clone https://github.com/Aapaza9973/pixel-store.git
+git clone https://github.com/tienda-de-pixeles/pixel-store.git
 cd pixel-store
 ```
 

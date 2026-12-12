@@ -1,0 +1,19 @@
+id: no-guarded-property
+language: Php
+severity: error
+message: Declara $fillable en lugar de $guarded en los modelos Eloquent.
+note: |
+  AGENTS.md (Modelos): `$fillable` explícito, nunca `$guarded = []`.
+
+  Un `$guarded` vacío abre el modelo a asignación masiva de cualquier
+  columna, incluidas las de sistema (ids, timestamps, stock). Declara los
+  campos permitidos en `$fillable`.
+files:
+  - "app/Models/**/*.php"
+rule:
+  kind: property_element
+  has:
+    field: name
+    kind: variable_name
+    regex: '^\$guarded$'
+    stopBy: neighbor

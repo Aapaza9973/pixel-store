@@ -24,6 +24,16 @@ class UserObserver
     private const BLOQUEADOS = ['password', 'remember_token'];
 
     /**
+     * Atributos que no cuentan como cambio real del usuario en el diff.
+     *
+     * `updated_at` cambia en cualquier `save()`, incluso cuando solo se toca una
+     * credencial; sin excluirlo, esas ediciones generaban un registro de ruido.
+     *
+     * @var list<string>
+     */
+    private const SIN_VALOR_DE_DIFF = ['password', 'remember_token', 'created_at', 'updated_at'];
+
+    /**
      * Registra la creación de un usuario con sus datos finales (sin credenciales).
      */
     public function created(User $user): void
@@ -44,7 +54,7 @@ class UserObserver
      */
     public function updated(User $user): void
     {
-        $cambios = Arr::except($user->getChanges(), self::BLOQUEADOS);
+        $cambios = Arr::except($user->getChanges(), self::SIN_VALOR_DE_DIFF);
 
         if ($cambios === []) {
             return;
