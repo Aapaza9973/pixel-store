@@ -73,7 +73,7 @@
                     </label>
                     <input type="file" name="comprobante" id="comprobante"
                            accept="image/jpeg,image/png,application/pdf"
-                           class="mt-2 block w-full cursor-pointer rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2.5 font-body-sm text-body-sm text-on-surface-variant file:mr-3 file:rounded-obsidian file:border-0 file:bg-primary-container file:px-3 file:py-1.5 file:font-label-md file:text-label-md file:text-on-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">
+                           class="mt-2 block w-full cursor-pointer rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2.5 font-body-sm text-body-sm text-on-surface-variant file:mr-3 file:rounded-obsidian file:border-0 file:bg-primary-container file:px-3 file:py-1.5 file:font-label-md file:text-label-md file:text-on-primary-container focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">
                     <p class="mt-1.5 font-body-sm text-body-sm text-outline">JPG, PNG o PDF. Máximo 5 MB.</p>
 
                     @error('comprobante')

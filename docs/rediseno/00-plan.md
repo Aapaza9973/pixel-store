@@ -1,5 +1,9 @@
 # Plan de rediseño frontend — Pixel Store
 
+> **Histórico:** este documento describe la etapa previa a Tailwind 4. Entonces los
+tokens vivían en `tailwind.config.js`; hoy están en el bloque `@theme` de
+`resources/css/app.css`.
+
 > **Estado:** propuesta, pendiente de aprobación del cliente.
 > **Turno:** planificación (no se tocó ninguna vista, layout, componente, CSS ni `tailwind.config.js`).
 > **Documento hermano:** `docs/rediseno/01-auditoria.md` (inventario real de vistas).

@@ -34,7 +34,7 @@ $icons = [
               ? 'bg-primary-container/10 text-on-surface border-l-2 border-primary-container'
               : 'text-on-surface-variant hover:bg-surface-container-low/60 hover:text-on-surface' }}">
     @if ($icon && isset($icons[$icon]))
-        <svg class="w-4 h-4 flex-shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="w-4 h-4 shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icons[$icon] }}"/>
         </svg>
     @endif

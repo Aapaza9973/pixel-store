@@ -77,6 +77,14 @@ class SecurityHeaders
         // 'self' primero: todos los fetch y el webhook van al mismo origen.
         $conexiones = ["'self'"];
 
+        // El pago en línea termina en el checkout del proveedor. El envío del
+        // formulario sigue la redirección, así que `form-action` debe incluir
+        // el origen o el navegador cancela la navegación.
+        $formularios = array_merge(
+            ["'self'"],
+            $this->origenes(config('seguridad.csp.formularios')),
+        );
+
         // Vite sirve CSS, JS y el websocket de HMR desde su propio puerto.
         // Sin IPv6 entre corchetes: Chrome marca `http://[::1]:5173` como
         // origen inválido y llena la consola con un error por cada página.
@@ -98,7 +106,7 @@ class SecurityHeaders
             'connect-src' => $conexiones,
             'object-src' => ["'none'"],
             'base-uri' => ["'self'"],
-            'form-action' => ["'self'"],
+            'form-action' => $formularios,
             'frame-ancestors' => ["'none'"],
         ];
 

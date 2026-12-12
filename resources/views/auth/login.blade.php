@@ -369,7 +369,7 @@
                                        :aria-describedby="emailAriaInvalid ? (hasServerEmailError ? 'email-error-server' : 'email-error-client') : null"
                                        placeholder="tu@pixelstore.com"
                                        x-model="email"
-                                       class="block w-full rounded-obsidian-lg border bg-surface-container-low py-3 pl-11 pr-4 text-body-md text-on-surface placeholder:text-outline/70 transition focus:outline-none focus:ring-[3px]"
+                                       class="block w-full rounded-obsidian-lg border bg-surface-container-low py-3 pl-11 pr-4 text-body-md text-on-surface placeholder:text-outline/70 transition focus:outline-hidden focus:ring-[3px]"
                                        :class="emailInvalid
                                                ? 'border-error/60 focus:border-error focus:ring-error/20'
                                                : 'border-outline-variant/30 focus:border-primary-container focus:ring-primary-container/25'" />
@@ -419,7 +419,7 @@
                                        x-on:blur="passwordTouched = true"
                                        :aria-invalid="passwordAriaInvalid ? 'true' : 'false'"
                                        :aria-describedby="passwordAriaInvalid ? (hasServerPasswordError ? 'password-error-server' : 'password-error-client') : null"
-                                       class="block w-full rounded-obsidian-lg border bg-surface-container-low py-3 pl-11 pr-12 text-body-md text-on-surface placeholder:text-outline/70 transition focus:outline-none focus:ring-[3px]"
+                                       class="block w-full rounded-obsidian-lg border bg-surface-container-low py-3 pl-11 pr-12 text-body-md text-on-surface placeholder:text-outline/70 transition focus:outline-hidden focus:ring-[3px]"
                                        :class="passwordInvalid
                                                ? 'border-error/60 focus:border-error focus:ring-error/20'
                                                : 'border-outline-variant/30 focus:border-primary-container focus:ring-primary-container/25'" />
@@ -428,7 +428,7 @@
                                 <button type="button" x-on:click="showPassword = !showPassword"
                                         aria-controls="password"
                                         :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-                                        class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-outline transition hover:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/40 rounded-obsidian">
+                                        class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-outline transition hover:text-on-surface-variant focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/40 rounded-obsidian">
                                     <svg x-show="!showPassword" x-cloak class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                               d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
@@ -471,7 +471,7 @@
 
                             @if (Route::has('password.request'))
                                 <a href="{{ route('password.request') }}"
-                                   class="rounded-obsidian text-body-sm text-secondary transition hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/40">
+                                   class="rounded-obsidian text-body-sm text-secondary transition hover:text-primary focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/40">
                                     {{ __('¿Olvidaste tu contraseña?') }}
                                 </a>
                             @endif
@@ -481,7 +481,7 @@
                         <button type="submit"
                                 x-bind:disabled="enviando"
                                 style="animation-delay: 380ms"
-                                class="rise-in inline-flex w-full items-center justify-center gap-2 rounded-obsidian-lg bg-primary-container px-5 py-3 text-body-md font-medium text-on-primary-container shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_0_24px_rgba(37,99,235,0.35)] transition-all duration-200 hover:bg-primary-container/90 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_0_32px_rgba(37,99,235,0.55)] active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest disabled:cursor-not-allowed disabled:opacity-70">
+                                class="rise-in inline-flex w-full items-center justify-center gap-2 rounded-obsidian-lg bg-primary-container px-5 py-3 text-body-md font-medium text-on-primary-container shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_0_24px_rgba(37,99,235,0.35)] transition-all duration-200 hover:bg-primary-container/90 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_0_32px_rgba(37,99,235,0.55)] active:scale-[0.985] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest disabled:cursor-not-allowed disabled:opacity-70">
                             <svg x-cloak x-show="enviando" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                                 <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z" />

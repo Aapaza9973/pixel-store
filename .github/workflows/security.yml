@@ -7,13 +7,17 @@ on:
   schedule:
     - cron: '0 6 * * 1'   # lunes 06:00 UTC
 
-# Los 4 jobs nacen con continue-on-error: true porque hoy existen
-# vulnerabilidades y hallazgos preexistentes que no se corrigen en este PR.
-# Pasar a false cuando el backlog de vulnerabilidades preexistentes esté resuelto.
+# Los 4 jobs son bloqueantes: un aviso nuevo de Composer o npm, un hallazgo de
+# PHPStan o un secreto commiteado dejan el PR en rojo. Antes usaban
+# continue-on-error: true porque habia vulnerabilidades y hallazgos
+# preexistentes; el backlog se cerro con laravel/framework 13.46 y npm audit fix
+# (ver commit b710e09).
+#
+# `secrets` corre el binario de gitleaks (sin licencia) sobre los commits del
+# cambio, no sobre toda la historia.
 jobs:
   php-dependencies:
     runs-on: ubuntu-latest
-    continue-on-error: true   # Ver nota de cabecera del archivo.
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -24,7 +28,6 @@ jobs:
 
   js-dependencies:
     runs-on: ubuntu-latest
-    continue-on-error: true   # Ver nota de cabecera del archivo.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,18 +39,38 @@ jobs:
 
   secrets:
     runs-on: ubuntu-latest
-    continue-on-error: true   # Ver nota de cabecera del archivo.
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+
+      # El binario oficial es libre; la action v2 pide una licencia aparte.
+      - name: Instalar gitleaks
+        run: |
+          VERSION=8.30.1
+          curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_checksums.txt"
+          sha256sum --ignore-missing -c "gitleaks_${VERSION}_checksums.txt"
+          sudo tar -xzf "gitleaks_${VERSION}_linux_x64.tar.gz" -C /usr/local/bin gitleaks
+          gitleaks version
+
+      # Mismo alcance que la action: los commits que agrega el cambio.
+      - name: Escanear secretos en los commits del cambio
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE_SHA" ] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "Sin commit base utilizable: escaneo el ultimo commit."
+            LOG_OPTS="-1 ${HEAD_SHA}"
+          else
+            LOG_OPTS="${BASE_SHA}..${HEAD_SHA}"
+          fi
+          echo "Rango escaneado: $LOG_OPTS"
+          gitleaks git --no-banner --redact -v --log-opts="$LOG_OPTS"
 
   static-analysis:
     runs-on: ubuntu-latest
-    continue-on-error: true   # Ver nota de cabecera del archivo.
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2

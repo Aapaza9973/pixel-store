@@ -131,7 +131,7 @@
             @forelse ($stockPorUbicacion as $item)
                 <div class="flex items-center justify-between gap-3 border-b border-outline-variant/15 py-3 last:border-0">
                     <div class="flex min-w-0 items-center gap-3">
-                        <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-obsidian border border-outline-variant/30 bg-surface-container-low/60 text-tertiary">
+                        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-obsidian border border-outline-variant/30 bg-surface-container-low/60 text-tertiary">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                             </svg>

@@ -83,17 +83,26 @@ class Cotizacion extends Model
         return $this->hasMany(CotizacionItem::class);
     }
 
+    /**
+     * @return BelongsTo<Cliente, $this>
+     */
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function vendedor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
     /** Quién aprobó la solicitud (null en las que nunca se aprobaron). */
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function aprobador(): BelongsTo
     {
         return $this->belongsTo(User::class, 'aprobada_por_id');
@@ -102,6 +111,8 @@ class Cotizacion extends Model
     /**
      * Venta creada al convertir la cotización. Su token es el que el cliente
      * usa para pagar; sin venta, la cotización todavía no pasó a pago.
+     *
+     * @return HasOne<Venta, $this>
      */
     public function venta(): HasOne
     {
@@ -110,11 +121,19 @@ class Cotizacion extends Model
 
     // ============ SCOPES ============
 
+    /**
+     * @param  Builder<Cotizacion>  $query
+     * @return Builder<Cotizacion>
+     */
     public function scopeVigentes(Builder $query): Builder
     {
         return $query->where('estado', 'Vigente');
     }
 
+    /**
+     * @param  Builder<Cotizacion>  $query
+     * @return Builder<Cotizacion>
+     */
     public function scopeBuscar(Builder $query, string $termino): Builder
     {
         return $query->where(function (Builder $q) use ($termino): void {

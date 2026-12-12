@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Proveedor extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<Proveedor>> */
     use HasFactory;
 
     protected $table = 'proveedores';
@@ -42,6 +43,9 @@ class Proveedor extends Model
         'activo' => 'boolean',
     ];
 
+    /**
+     * @return HasMany<OrdenCompra, $this>
+     */
     public function ordenesCompra(): HasMany
     {
         return $this->hasMany(OrdenCompra::class, 'proveedor_id');

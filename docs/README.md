@@ -68,6 +68,6 @@
 
 ## 🔗 Enlaces externos
 
-- [Repositorio GitHub](https://github.com/Aapaza9973/pixel-store)
+- [Repositorio GitHub](https://github.com/tienda-de-pixeles/pixel-store)
 - [README principal](../README.md)
 - [Convenciones para IA](../AGENTS.md)

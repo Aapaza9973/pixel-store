@@ -101,7 +101,7 @@ Fuente: `docs/design/obsidian-cyber-grid.md` §Typography
 | Body | `font-body-lg` / `font-body-md` / `font-body-sm` | Geist | Cuerpo, formularios, tablas |
 | Labels | `font-label-lg` / `font-label-md` / `font-label-sm` | JetBrains Mono | Metadata, badges, mono uppercase |
 
-**Escala** (definida en `tailwind.config.js`):
+**Escala** (definida en el bloque `@theme` de `resources/css/app.css`):
 - `text-headline-xl` 48/56/700 (o `text-headline-xl-mobile` 32/40/700 en <lg)
 - `text-headline-lg` 36/44/700
 - `text-headline-md` 24/32/600

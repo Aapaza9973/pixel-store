@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Venta extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<Venta>> */
     use HasFactory;
 
     protected $table = 'ventas';
@@ -73,16 +74,25 @@ class Venta extends Model
         return $this->belongsTo(Cliente::class);
     }
 
+    /**
+     * @return BelongsTo<Cupon, $this>
+     */
     public function cupon(): BelongsTo
     {
         return $this->belongsTo(Cupon::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function vendedor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function autorizador(): BelongsTo
     {
         return $this->belongsTo(User::class, 'autorizado_por');
@@ -112,6 +122,9 @@ class Venta extends Model
         return $this->hasMany(ComprobantePago::class, 'venta_id');
     }
 
+    /**
+     * @return HasMany<Devolucion, $this>
+     */
     public function devoluciones(): HasMany
     {
         return $this->hasMany(Devolucion::class, 'venta_id');

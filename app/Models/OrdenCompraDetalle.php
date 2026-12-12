@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class OrdenCompraDetalle extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<OrdenCompraDetalle>> */
     use HasFactory;
 
     protected $table = 'orden_compra_items';
@@ -37,12 +38,17 @@ class OrdenCompraDetalle extends Model
 
     /**
      * Alias de `ordenCompra()` con el nombre que pide el contrato del Día 2.
+     *
+     * @return BelongsTo<OrdenCompra, $this>
      */
     public function orden(): BelongsTo
     {
         return $this->ordenCompra();
     }
 
+    /**
+     * @return BelongsTo<OrdenCompra, $this>
+     */
     public function ordenCompra(): BelongsTo
     {
         return $this->belongsTo(OrdenCompra::class, 'orden_compra_id');
@@ -56,6 +62,9 @@ class OrdenCompraDetalle extends Model
         return $this->belongsTo(Producto::class);
     }
 
+    /**
+     * @return HasMany<OrdenCompraRecepcionItem, $this>
+     */
     public function recepcionItems(): HasMany
     {
         return $this->hasMany(OrdenCompraRecepcionItem::class, 'orden_compra_item_id');

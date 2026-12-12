@@ -44,16 +44,26 @@ class ComprobantePago extends Model
         'aprobado_en' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<Venta, $this>
+     */
     public function venta(): BelongsTo
     {
         return $this->belongsTo(Venta::class, 'venta_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function aprobador(): BelongsTo
     {
         return $this->belongsTo(User::class, 'aprobado_por');
     }
 
+    /**
+     * @param  Builder<ComprobantePago>  $query
+     * @return Builder<ComprobantePago>
+     */
     public function scopePendientes(Builder $query): Builder
     {
         return $query->where('estado', self::PENDIENTE);

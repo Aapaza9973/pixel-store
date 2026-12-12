@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class FacturaElectronica extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<FacturaElectronica>> */
     use HasFactory;
 
     public const ESTADOS = ['Pendiente', 'Emitida', 'Anulada', 'Error'];
@@ -46,11 +47,17 @@ class FacturaElectronica extends Model
         'respuesta_sin' => 'array',
     ];
 
+    /**
+     * @return BelongsTo<Venta, $this>
+     */
     public function venta(): BelongsTo
     {
         return $this->belongsTo(Venta::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

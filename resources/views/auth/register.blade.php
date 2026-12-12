@@ -44,7 +44,7 @@
         </div>
 
         <div class="flex items-center justify-end mt-4">
-            <a class="rounded-obsidian font-body-md text-body-md text-secondary transition hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60" href="{{ route('login') }}">
+            <a class="rounded-obsidian font-body-md text-body-md text-secondary transition hover:text-on-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60" href="{{ route('login') }}">
                 {{ __('¿Ya tienes cuenta?') }}
             </a>
 

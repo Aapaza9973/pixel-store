@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class TarifaEnvio extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<TarifaEnvio>> */
     use HasFactory;
 
     public const FIJA = 'fija';

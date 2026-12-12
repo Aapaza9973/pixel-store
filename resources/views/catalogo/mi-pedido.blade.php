@@ -39,14 +39,14 @@
                 <label for="pedido" class="block font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Número de pedido</label>
                 <input id="pedido" name="pedido" type="text" inputmode="numeric" required
                        x-model="pedido" value="{{ old('pedido', $pedido) }}" placeholder="000123"
-                       class="mt-2 w-full rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none">
+                       class="mt-2 w-full rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-hidden">
             </div>
 
             <div>
                 <label for="token" class="block font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Código del pedido</label>
                 <input id="token" name="token" type="text" required minlength="48" maxlength="48"
                        x-model="token" value="{{ old('token', $token) }}" placeholder="48 caracteres"
-                       class="mt-2 w-full rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none">
+                       class="mt-2 w-full rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-hidden">
                 @error('token')
                     <p class="mt-1.5 font-body-sm text-body-sm text-error" role="alert">{{ $message }}</p>
                 @enderror

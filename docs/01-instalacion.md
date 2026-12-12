@@ -35,7 +35,7 @@ extension=pgsql
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/Aapaza9973/pixel-store.git
+git clone https://github.com/tienda-de-pixeles/pixel-store.git
 cd pixel-store
 ```
 
@@ -123,6 +123,63 @@ php artisan serve
 ```
 
 Acceder a **http://localhost:8000**
+
+---
+
+## 🧵 Worker de cola en Windows
+
+Los comprobantes en PDF y los avisos de pedido van a la cola
+(`QUEUE_CONNECTION=database`): sin un worker corriendo, quedan guardados en la
+tabla `jobs` y nunca salen.
+
+Las tres tablas (`jobs`, `job_batches`, `failed_jobs`) ya vienen en el schema,
+así que no hace falta migrar nada.
+
+### Arrancarlo a mano
+
+```bash
+php artisan queue:work database --sleep=1 --tries=3 --timeout=120
+```
+
+Dejalo en una terminal aparte mientras trabajás. Para ver qué se procesó:
+
+```bash
+php artisan queue:monitor database:default --max=50
+php artisan queue:failed
+```
+
+### Dejarlo corriendo solo
+
+El script `scripts/worker.ps1` levanta el worker y lo reinicia si se corta
+(también lo reinicia cada hora). Queda en `storage\logs\worker.log`:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\worker.ps1
+```
+
+Para que arranque solo al iniciar sesión en Windows, registralo en el
+Programador de tareas (no pide permisos de administrador):
+
+```powershell
+schtasks /Create /TN "Pixel Store worker" /SC ONLOGON /RL LIMITED /TR "powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"$PWD\scripts\worker.ps1\"" /F
+```
+
+Comprobar, arrancar a mano y borrar la tarea:
+
+```powershell
+schtasks /Query /TN "Pixel Store worker"
+schtasks /Run /TN "Pixel Store worker"
+schtasks /Delete /TN "Pixel Store worker" /F
+```
+
+Si cambiás código del worker o del correo, reinicialo:
+
+```bash
+php artisan queue:restart
+```
+
+> En desarrollo, `composer dev` ya arranca `php artisan queue:listen`, que
+> procesa la cola sin worker aparte.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: frontend-storefront
-description: Criterio de frontend para Pixel Store en su stack real (Laravel + Blade + Alpine + Tailwind 3). Traduce los principios de una skill de tienda React/Vite a este proyecto —tokens Obsidian, primitivas compartidas, tipografía, números, formularios, accesibilidad y rendimiento— sin cambiar la identidad visual ni introducir dependencias nuevas. Úsala antes de crear o rediseñar cualquier vista del panel o del catálogo, y al revisar consistencia visual.
+description: Criterio de frontend para Pixel Store en su stack real (Laravel + Blade + Alpine + Tailwind 4). Traduce los principios de una skill de tienda React/Vite a este proyecto —tokens Obsidian, primitivas compartidas, tipografía, números, formularios, accesibilidad y rendimiento— sin cambiar la identidad visual ni introducir dependencias nuevas. Úsala antes de crear o rediseñar cualquier vista del panel o del catálogo, y al revisar consistencia visual.
 license: Ver LICENSE.txt
 ---
 
@@ -8,12 +8,13 @@ license: Ver LICENSE.txt
 
 > Origen: skill `react-vite-shop-frontend` (React 19 + Vite + TS + Tailwind v4 +
 > Hono en Worker). Este proyecto es **Laravel 13 + Blade + Alpine 3 + Tailwind
-> 3.1**. Se conserva el **criterio**, se descarta el **stack**.
+> 4.3** (CSS-first). Se conserva el **criterio**, se descarta el **stack**.
 
 ## 0. Regla que manda sobre todo
 
 La identidad visual ya está definida y **no se negocia**: Obsidian Cyber Grid
-(`docs/design/obsidian-cyber-grid.md`, tokens en `tailwind.config.js`).
+(`docs/design/obsidian-cyber-grid.md`, tokens en el bloque `@theme` de
+`resources/css/app.css`).
 "Mejorar el frontend" significa **aplicar la identidad completa donde falta**,
 no inventar un lenguaje nuevo. Antes de escribir una vista, leer también
 `skills/frontend-design.md`.
@@ -25,11 +26,11 @@ no inventar un lenguaje nuevo. Antes de escribir una vista, leer también
 | Backend | Laravel 13, controladores + FormRequests |
 | Vistas | Blade + componentes `<x-*>` |
 | Interactividad | Alpine 3 (`x-data`, `x-show`, `x-model`) |
-| Estilos | Tailwind 3.1 con `tailwind.config.js` (no CSS-first, no v4) |
+| Estilos | Tailwind 4.3 CSS-first: tokens en `@theme` de `resources/css/app.css` |
 | Build | Vite 7 |
 
 **Prohibido traer**: React, Vite SPA, Hono/Worker, D1, `motion`, `lucide-react`,
-`@theme` de Tailwind 4, otra paleta u otra tipografía.
+un archivo de config JS de Tailwind, otra paleta u otra tipografía.
 
 ## 2. Primitivas: la palanca real
 
@@ -127,7 +128,7 @@ Para tablas, badges y filtros no hay componente todavía: copiá el patrón de
 | Sección original | Decisión |
 |---|---|
 | Stack React/Vite/Worker, `src/`, router SPA | No aplica: Blade + rutas Laravel |
-| Tokens `@theme` (Tailwind v4) | Adaptado: `tailwind.config.js` + doc Obsidian |
+| Tokens `@theme` (Tailwind v4) | Tomado: `@theme` en `resources/css/app.css` + doc Obsidian |
 | Estado con Context/hooks | Adaptado: Alpine + getters + claves versionadas |
 | Validación isomorfa `shared/*` | Adaptado: FormRequest + Alpine; precio solo servidor |
 | Componentes y variantes | Adaptado a `<x-*>` existentes |

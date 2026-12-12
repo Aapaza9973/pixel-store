@@ -17,14 +17,14 @@
             <p class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-amber-300">Modo simulación</p>
             <p class="mt-1 font-body-sm text-body-sm text-amber-200/90">
                 Esto no cobra dinero real: es una pasarela de prueba para validar el flujo.
-                El cobro real lo procesa PagosYa cuando la tienda está en producción.
+                El cobro real lo procesa {{ $pasarela->nombre() }} cuando la tienda está en producción.
             </p>
         </div>
     @else
         <div class="rounded-obsidian-xl border border-outline-variant/30 bg-surface-container-low/40 p-4">
             <p class="font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Pago en línea</p>
             <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
-                Te llevamos al checkout de PagosYa. El pedido se marca como pagado
+                Te llevamos al checkout de {{ $pasarela->nombre() }}. El pedido se marca como pagado
                 cuando el banco confirma la operación, no al volver del checkout.
             </p>
         </div>
@@ -58,7 +58,7 @@
                     @if ($simulado)
                         Pagar {{ \App\Support\Dinero::formatear((float) $venta->total) }} (simulado)
                     @else
-                        Pagar {{ \App\Support\Dinero::formatear((float) $venta->total) }} con PagosYa
+                        Pagar {{ \App\Support\Dinero::formatear((float) $venta->total) }} con {{ $pasarela->nombre() }}
                     @endif
                 </button>
             </form>

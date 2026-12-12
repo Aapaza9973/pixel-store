@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class MovimientoStock extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<MovimientoStock>> */
     use HasFactory;
 
     protected $table = 'movimientos_stock';
@@ -49,16 +50,25 @@ class MovimientoStock extends Model
 
     // ============ RELACIONES ============
 
+    /**
+     * @return BelongsTo<Producto, $this>
+     */
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);
     }
 
+    /**
+     * @return BelongsTo<Ubicacion, $this>
+     */
     public function ubicacion(): BelongsTo
     {
         return $this->belongsTo(Ubicacion::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -68,6 +78,9 @@ class MovimientoStock extends Model
 
     /**
      * Filtra movimientos por tipo (entrada, salida, ajuste, venta, etc.).
+     *
+     * @param  Builder<MovimientoStock>  $query
+     * @return Builder<MovimientoStock>
      */
     public function scopePorTipo(Builder $query, string $tipo): Builder
     {
@@ -76,6 +89,9 @@ class MovimientoStock extends Model
 
     /**
      * Filtra movimientos por rango de fechas (inclusivo).
+     *
+     * @param  Builder<MovimientoStock>  $query
+     * @return Builder<MovimientoStock>
      */
     public function scopeEnRango(Builder $query, ?string $desde, ?string $hasta): Builder
     {

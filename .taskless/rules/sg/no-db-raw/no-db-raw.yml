@@ -1,0 +1,25 @@
+id: no-db-raw
+language: Php
+severity: error
+message: Usa Eloquent o bindings en lugar de DB::raw().
+note: |
+  AGENTS.md (Anti-patrones a evitar): "`DB::raw()` sin sanitizar (usar
+  Eloquent o bindings)".
+
+  `DB::raw()` interpola SQL en la consulta: usa `whereColumn()`,
+  `selectRaw()` con placeholders, o el query builder de Eloquent.
+files:
+  - "app/**/*.php"
+rule:
+  kind: scoped_call_expression
+  all:
+    - has:
+        field: scope
+        kind: name
+        regex: '^DB$'
+        stopBy: neighbor
+    - has:
+        field: name
+        kind: name
+        regex: '^raw$'
+        stopBy: neighbor

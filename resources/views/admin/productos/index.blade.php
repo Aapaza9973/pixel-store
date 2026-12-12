@@ -91,7 +91,7 @@
                     </label>
                     <input type="text" name="buscar" id="buscar" placeholder="Nombre, SKU o código de barras..."
                            x-model="buscar" @input.debounce.400ms="$el.form.submit()"
-                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                 </div>
 
                 <div>
@@ -99,7 +99,7 @@
                         Categoría
                     </label>
                     <select name="categoria_id" id="categoria_id" x-model="categoriaId"
-                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                         <option value="">Todas</option>
                         @foreach ($categorias as $categoria)
                             <option value="{{ $categoria->id }}" @selected(request('categoria_id') == $categoria->id)>
@@ -114,7 +114,7 @@
                         Marca
                     </label>
                     <select name="marca_id" id="marca_id"
-                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                         <option value="">Todas</option>
                         @foreach ($marcas as $marca)
                             <option value="{{ $marca->id }}" @selected(request('marca_id') == $marca->id)>
@@ -129,7 +129,7 @@
                         Ordenar por
                     </label>
                     <select name="orden" id="orden"
-                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                         <option value="recientes" @selected(request('orden', 'recientes') === 'recientes')>Más recientes</option>
                         <option value="nombre_asc" @selected(request('orden') === 'nombre_asc')>Nombre A-Z</option>
                         <option value="nombre_desc" @selected(request('orden') === 'nombre_desc')>Nombre Z-A</option>
@@ -148,7 +148,7 @@
                     </label>
                     <input type="number" step="0.01" min="0" name="precio_min" id="precio_min"
                            value="{{ request('precio_min') }}"
-                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                 </div>
 
                 <div>
@@ -157,7 +157,7 @@
                     </label>
                     <input type="number" step="0.01" min="0" name="precio_max" id="precio_max"
                            value="{{ request('precio_max') }}"
-                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                           class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                 </div>
 
                 <div>
@@ -165,7 +165,7 @@
                         Disponibilidad
                     </label>
                     <select name="disponibilidad" id="disponibilidad"
-                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                            class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                         <option value="">Todas</option>
                         <option value="con_stock" @selected(request('disponibilidad') === 'con_stock')>Con stock</option>
                         <option value="agotado" @selected(request('disponibilidad') === 'agotado')>Agotado</option>
@@ -188,7 +188,7 @@
 
                                     <template x-if="atributo.tipo_dato === 'enum'">
                                         <select x-model="valoresAtributos[atributo.id]" :name="`atributos[${atributo.id}]`"
-                                                class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                                                class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                                             <option value="">Todos</option>
                                             <template x-for="opcion in atributo.valores" :key="opcion.id">
                                                 <option :value="opcion.id" x-text="opcion.valor"></option>
@@ -198,7 +198,7 @@
 
                                     <template x-if="atributo.tipo_dato !== 'enum'">
                                         <input type="text" x-model="valoresAtributos[atributo.id]" :name="`atributos[${atributo.id}]`"
-                                               class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-none">
+                                               class="w-full px-3 py-2 rounded-obsidian border border-outline-variant/30 bg-surface-container-low text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/25 focus:outline-hidden">
                                     </template>
                                 </div>
                             </template>

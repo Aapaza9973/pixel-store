@@ -365,7 +365,7 @@ Ver los sprints completados:
 - [05 — Sprint 1](05-sprint-01.md) ✅
 
 Ver el código actual:
-- [Repositorio GitHub](https://github.com/Aapaza9973/pixel-store)
+- [Repositorio GitHub](https://github.com/tienda-de-pixeles/pixel-store)
 
 ---
 

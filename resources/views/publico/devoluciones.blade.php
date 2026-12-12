@@ -60,15 +60,15 @@
                     <h2 class="font-headline-sm text-headline-sm text-on-surface">2. Condiciones del producto</h2>
                     <ul class="mt-2 space-y-2 font-body-md text-body-md leading-relaxed text-on-surface-variant">
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span>El producto vuelve completo: equipo, accesorios, cables, manuales y embalaje original.</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span>Sin golpes, humedad ni signos de instalación defectuosa. Los componentes con pasta térmica aplicada o con disipador montado se revisan antes de aceptar el cambio.</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span>
                             <span>El número de serie del producto debe coincidir con el que figura en el pedido y en la caja.</span>
                         </li>
                     </ul>
@@ -112,15 +112,15 @@
                     </p>
                     <ul class="mt-2 space-y-2 font-body-md text-body-md leading-relaxed text-on-surface-variant">
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-emerald-400"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"></span>
                             <span><span class="text-on-surface">Falla de fábrica:</span> cambio por una unidad igual o, si no hay stock, devolución del monto pagado.</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-400"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400"></span>
                             <span><span class="text-on-surface">Devolución dentro de los {{ config('politicas.devolucion_dias') }} días:</span> reembolso del monto del producto; el costo de envío original no se devuelve salvo que la causa sea nuestra.</span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-error"></span>
+                            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-error"></span>
                             <span><span class="text-on-surface">Daño por mal uso o instalación:</span> te informamos el diagnóstico y las opciones de reparación, sin obligación de reembolso.</span>
                         </li>
                     </ul>

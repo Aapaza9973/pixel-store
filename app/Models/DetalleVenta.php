@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class DetalleVenta extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<DetalleVenta>> */
     use HasFactory;
 
     protected $table = 'detalle_ventas';
@@ -42,6 +43,9 @@ class DetalleVenta extends Model
         'descuento_item' => 'decimal:2',
     ];
 
+    /**
+     * @return BelongsTo<Venta, $this>
+     */
     public function venta(): BelongsTo
     {
         return $this->belongsTo(Venta::class, 'venta_id');

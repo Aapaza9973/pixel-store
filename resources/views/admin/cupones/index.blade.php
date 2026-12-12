@@ -25,13 +25,13 @@
                 <label for="buscar" class="block font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Buscar</label>
                 <input id="buscar" name="buscar" type="text" maxlength="40"
                        value="{{ $filtros['buscar'] ?? '' }}" placeholder="Código"
-                       class="mt-2 w-full rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none">
+                       class="mt-2 w-full rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-hidden">
             </div>
 
             <div>
                 <label for="estado" class="block font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline">Estado</label>
                 <select id="estado" name="estado"
-                        class="mt-2 rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface focus:border-primary-container focus:outline-none">
+                        class="mt-2 rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface focus:border-primary-container focus:outline-hidden">
                     <option value="">Todos</option>
                     <option value="activos" @selected(($filtros['estado'] ?? '') === 'activos')>Activos</option>
                     <option value="inactivos" @selected(($filtros['estado'] ?? '') === 'inactivos')>Inactivos</option>

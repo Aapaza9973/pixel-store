@@ -9,7 +9,7 @@
     {{-- Ficha del usuario auditado --}}
     <x-card>
         <div class="flex flex-wrap items-center gap-4">
-            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-container font-headline-md text-headline-md text-on-primary-container">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-container font-headline-md text-headline-md text-on-primary-container">
                 {{ strtoupper(substr($usuario->name, 0, 1)) }}
             </div>
             <div class="min-w-0">

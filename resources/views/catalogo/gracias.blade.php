@@ -119,8 +119,15 @@
     </div>
 
     <div class="flex flex-wrap gap-3">
+        {{-- Pagar justo después de comprar: el comprador no tiene que buscar el pedido. --}}
+        @if ($venta->estado === 'Pendiente' && $venta->token_confirmacion)
+            <a href="{{ route('pedido.pagar.form', ['venta' => $venta->id, 'token' => $venta->token_confirmacion]) }}"
+               class="inline-flex items-center rounded-obsidian-lg bg-primary-container px-4 py-2.5 font-body-md text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90 focus-visible:ring-2 focus-visible:ring-primary-container/60">
+                Pagar en línea
+            </a>
+        @endif
         <a href="{{ route('catalogo.index') }}"
-           class="inline-flex items-center rounded-obsidian-lg bg-primary-container px-4 py-2.5 font-body-md text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90">
+           class="inline-flex items-center rounded-obsidian-lg border border-outline-variant/40 px-4 py-2.5 font-body-md text-body-md font-medium text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface">
             Volver al catálogo
         </a>
         @if ($venta->token_confirmacion)

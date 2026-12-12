@@ -11,21 +11,47 @@ use App\Support\Pagos\EstadoCheckout;
 /**
  * Borde de cobro en línea.
  *
- * Los controladores dependen de este contrato, no de PagosYa. Así se puede
- * cambiar de proveedor, o inyectar un doble en un test, sin tocar las vistas ni
- * las rutas. Hoy hay una sola implementación: {@see \App\Services\PagosYaService}.
+ * Los controladores dependen de este contrato, no de un proveedor concreto. Así
+ * se puede cambiar de pasarela, o inyectar un doble en un test, sin tocar las
+ * vistas ni las rutas. Implementaciones: {@see \App\Services\PagosYaService}
+ * (QR) y {@see \App\Services\StripeService} (tarjeta).
  *
  * Regla del contrato: el navegador nunca recibe credenciales del proveedor. El
- * checkout se crea desde el servidor y solo se entrega la URL de redirección.
+ * checkout se crea desde el servidor y solo se entrega la URL de redirección (o
+ * el QR del checkout, cuando el proveedor no da URL).
  */
 interface PasarelaPago
 {
     /**
-     * Crea el checkout del pedido y devuelve la URL de redirección con su
-     * identificador. El identificador se guarda como `referencia` del pago:
-     * es lo único que permite consultar el estado después.
+     * Identificador que se guarda en `pagos.proveedor` y `pago_eventos`.
+     */
+    public function proveedor(): string;
+
+    /**
+     * Método de pago con el que se registra el cobro: un valor de
+     * `pagos.metodo` (Efectivo, Tarjeta, Transferencia, QR u Otro).
+     */
+    public function metodo(): string;
+
+    /**
+     * Nombre del proveedor para el comprador ("PagosYa", "Stripe").
+     */
+    public function nombre(): string;
+
+    /**
+     * Crea el checkout del pedido y devuelve su identificador. El identificador
+     * se guarda como `referencia` del pago: es lo único que permite consultar el
+     * estado después.
      *
-     * @return array{checkout_url: string, checkout_id: string}
+     * `checkout_url` puede venir vacía: el sandbox de PagosYa no devuelve URL y
+     * entrega el QR en su lugar (dentro de `qr`). Quien llama redirige solo si
+     * hay URL; si no, muestra el QR.
+     *
+     * @return array{
+     *     checkout_url: string,
+     *     checkout_id: string,
+     *     qr: array{imagen: ?string, codigo: ?string, aviso: ?string}|null
+     * }
      *
      * @throws DomainException si el cobro no está configurado o el proveedor no
      *                         responde con un checkout utilizable

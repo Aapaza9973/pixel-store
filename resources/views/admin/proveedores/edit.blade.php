@@ -142,7 +142,7 @@
 
             <label class="mt-5 inline-flex cursor-pointer items-center gap-2">
                 <input type="checkbox" name="activo" value="1" @checked(old('activo', $proveedor->activo))
-                       class="rounded border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container">
+                       class="rounded-sm border-outline-variant/40 bg-surface-container-low text-primary-container focus:ring-primary-container">
                 <span class="font-body-md text-body-md text-on-surface-variant">Proveedor activo</span>
             </label>
         </div>

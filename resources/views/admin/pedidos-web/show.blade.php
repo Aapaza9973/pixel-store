@@ -329,7 +329,7 @@
                                 </label>
                                 <textarea id="motivo-{{ $comprobante->id }}" name="motivo" rows="3" required maxlength="255"
                                           placeholder="Por ejemplo: el monto no coincide con el total del pedido."
-                                          class="mt-2 w-full rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">{{ old('comprobante_id') == $comprobante->id ? old('motivo') : '' }}</textarea>
+                                          class="mt-2 w-full rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">{{ old('comprobante_id') == $comprobante->id ? old('motivo') : '' }}</textarea>
 
                                 @if ($errors->has('motivo') && old('comprobante_id') == $comprobante->id)
                                     <p class="mt-1.5 font-body-sm text-body-sm text-error" role="alert">{{ $errors->first('motivo') }}</p>

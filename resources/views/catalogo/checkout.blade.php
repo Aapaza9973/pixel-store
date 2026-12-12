@@ -9,7 +9,7 @@
 <script>window.pixelEnvio = @json($envio);</script>
 
 @php
-    $inputClass = 'mt-1.5 w-full rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface transition focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/25';
+    $inputClass = 'mt-1.5 w-full rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface transition focus:border-primary-container focus:outline-hidden focus:ring-2 focus:ring-primary-container/25';
     $labelClass = 'font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline';
 @endphp
 

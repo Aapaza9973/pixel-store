@@ -32,7 +32,7 @@ de test con credenciales reales no entre por accidente.
 | `DB_PASSWORD` | Acceso a PostgreSQL | Sí | 180 días o ante salida de una persona con acceso |
 | `PAGOSYA_API_KEY` | Crear checkouts y consultar estado | Sí | Según el proveedor; inmediata si se filtró |
 | `PAGOSYA_WEBHOOK_SECRET` | Firma HMAC del webhook | Sí | Igual que la API key; **debe rotarse junto con la API key** |
-| `MAIL_PASSWORD` (SMTP) | Envío de correos | Sí | 365 días o ante sospecha |
+| `RESEND_API_KEY` | Envío de correos por la API de Resend | Sí | 365 días o ante sospecha; revocar en el panel de Resend |
 | `SIN_API_KEY` | Facturación electrónica (sin proveedor aún) | Sí, cuando exista | Al contratar el SIN |
 | `WHATSAPP_TOKEN` | Envío por WhatsApp (fuera de alcance) | Sí, cuando se active | Según Meta |
 | `MAIL_PEDIDOS_DESTINATARIO` | Buzón interno de pedidos | No es secreto | Se cambia desde el `.env` del servidor |
@@ -54,7 +54,8 @@ Variables **no secretas** que también viven en `.env`: `APP_URL`,
    - DB: `php artisan migrate:status` y abrir el panel.
    - Pagos: crear un checkout de prueba en sandbox y confirmar que el webhook
      firmado se acepta (`pago_eventos` con una fila nueva).
-   - SMTP: `php artisan tinker` → enviar un `Mail::raw` a una casilla propia.
+   - Correo: `php artisan tinker` → enviar un `Mail::raw` a una casilla propia y
+     confirmar que Resend lo marca como entregado en su panel.
 6. Revocar el valor anterior en el proveedor.
 7. Anotar fecha y responsable en el registro de cambios de este documento.
 

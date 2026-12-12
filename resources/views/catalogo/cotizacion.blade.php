@@ -6,7 +6,7 @@
 
 @section('content')
 @php
-    $inputClass = 'mt-1.5 w-full rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface transition focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/25';
+    $inputClass = 'mt-1.5 w-full rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface transition focus:border-primary-container focus:outline-hidden focus:ring-2 focus:ring-primary-container/25';
     $labelClass = 'font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline';
 @endphp
 
@@ -60,7 +60,7 @@
                         <li class="flex items-start gap-3 py-3">
                             <template x-if="item.imagen">
                                 <img x-bind:src="item.imagen" x-bind:alt="item.nombre"
-                                     class="h-14 w-14 flex-shrink-0 rounded-obsidian object-cover">
+                                     class="h-14 w-14 shrink-0 rounded-obsidian object-cover">
                             </template>
 
                             <div class="min-w-0 flex-1">

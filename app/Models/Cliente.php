@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Cliente extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<Cliente>> */
     use HasFactory;
 
     protected $table = 'clientes';
@@ -38,11 +39,17 @@ class Cliente extends Model
         'activo' => 'boolean',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<Venta, $this>
+     */
     public function ventas(): HasMany
     {
         return $this->hasMany(Venta::class);

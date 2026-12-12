@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class LogAuditoria extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<LogAuditoria>> */
     use HasFactory;
 
     /**

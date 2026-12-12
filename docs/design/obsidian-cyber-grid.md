@@ -18,15 +18,16 @@
 
 **Regla de convivencia**: las vistas **nuevas** usan los tokens Obsidian. Las vistas
 **existentes** del panel siguen con `slate`/`blue` (Fase 0/1) hasta que se migren en
-la Etapa 2. Los tokens viejos y nuevos conviven en `tailwind.config.js`, que solo se
-modifica de forma **aditiva**.
+la Etapa 2. Los tokens viejos y nuevos conviven en el bloque `@theme` de
+`resources/css/app.css`, que solo se modifica de forma **aditiva**.
 
 ---
 
 ## Paleta
 
 Valores tomados del `tailwind.config` del mockup (es lo que produjo el render que el
-cliente aprobó). No introducir hex sueltos en las vistas: usar las clases generadas.
+cliente aprobó) y trasladados a `@theme` en `resources/css/app.css`. No introducir hex
+sueltos en las vistas: usar las clases generadas.
 
 | Token | Hex | Clase (fondo / texto / borde) | Uso |
 |---|---|---|---|
@@ -126,7 +127,7 @@ Escala del `DESIGN.md` (sana), **no** la del mockup:
 - **WebGL shader** → reemplazado por CSS (grid + glows + animación de celdas).
   Motivo: costo/beneficio en un POS (batería, GPU integrada, equipos de tienda) y
   funcionamiento offline.
-- **Tailwind CDN y `tailwind.config` inline** → `@vite` + config del proyecto.
+- **Tailwind CDN y `tailwind.config` inline** → `@vite` + `@theme` del proyecto.
 - **Material Symbols** (~100 KB, dependencia de red) → **SVG inline**.
 - **Telemetría inventada** ("Terminal Release v2.8.4", "BOU-NODE-01",
   "Latencia: 24ms", "TLS 1.3") → eliminada. No hay fuente real para publicarla.

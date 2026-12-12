@@ -3,7 +3,7 @@
     config/tienda.php: el pie del catálogo usa la misma fuente.
 --}}
 @php
-    $enlaceContacto = 'inline-flex min-h-[44px] items-center text-secondary underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60';
+    $enlaceContacto = 'inline-flex min-h-[44px] items-center text-secondary underline-offset-2 hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60';
 @endphp
 
 <section id="contacto" aria-labelledby="contacto-titulo"

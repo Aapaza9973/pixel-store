@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class AutorizacionDescuento extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<AutorizacionDescuento>> */
     use HasFactory;
 
     protected $table = 'autorizaciones_descuento';
@@ -41,16 +42,25 @@ class AutorizacionDescuento extends Model
         'descuento_porcentaje' => 'decimal:2',
     ];
 
+    /**
+     * @return BelongsTo<Venta, $this>
+     */
     public function venta(): BelongsTo
     {
         return $this->belongsTo(Venta::class, 'venta_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function admin(): BelongsTo
     {
         return $this->belongsTo(User::class, 'admin_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function vendedor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'vendedor_id');

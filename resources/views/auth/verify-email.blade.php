@@ -25,7 +25,7 @@
         <form method="POST" action="{{ route('logout') }}">
             @csrf
 
-            <button type="submit" class="rounded-obsidian font-body-md text-body-md text-outline transition hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">
+            <button type="submit" class="rounded-obsidian font-body-md text-body-md text-outline transition hover:text-on-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">
                 {{ __('Cerrar sesión') }}
             </button>
         </form>

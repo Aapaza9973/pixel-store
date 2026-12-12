@@ -43,7 +43,7 @@
                         stock: {{ (int) $producto->stock }},
                         slug: @js($producto->slug),
                     }); agregado = true; setTimeout(() => agregado = false, 1200)"
-                    class="flex-1 rounded-obsidian-lg border border-primary-container/40 bg-primary-container/10 px-3 py-2 font-label-sm text-label-sm uppercase tracking-[0.14em] text-secondary transition hover:bg-primary-container/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">
+                    class="flex-1 rounded-obsidian-lg border border-primary-container/40 bg-primary-container/10 px-3 py-2 font-label-sm text-label-sm uppercase tracking-[0.14em] text-secondary transition hover:bg-primary-container/20 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">
                 <span x-show="! agregado">Agregar</span>
                 {{-- role=status para que el lector de pantalla anuncie el cambio --}}
                 <span x-show="agregado" x-cloak role="status">Agregado</span>

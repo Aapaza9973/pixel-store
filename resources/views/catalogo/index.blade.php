@@ -33,7 +33,7 @@
         || ! empty($atributosAplicados)
         || $ordenActual !== 'novedades';
 
-    $inputClass = 'w-full rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface transition focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/25';
+    $inputClass = 'w-full rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface transition focus:border-primary-container focus:outline-hidden focus:ring-2 focus:ring-primary-container/25';
     $labelClass = 'font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline';
 @endphp
 
@@ -81,7 +81,7 @@
             </div>
 
             <button type="submit"
-                    class="rounded-obsidian-lg bg-primary-container px-5 py-2.5 font-body-md text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">
+                    class="rounded-obsidian-lg bg-primary-container px-5 py-2.5 font-body-md text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">
                 Buscar
             </button>
         </div>
@@ -186,7 +186,7 @@
                 @endif
 
                 <button type="submit"
-                        class="w-full rounded-obsidian-lg bg-primary-container px-4 py-2.5 font-body-md text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60">
+                        class="w-full rounded-obsidian-lg bg-primary-container px-4 py-2.5 font-body-md text-body-md font-medium text-on-primary-container transition hover:bg-primary-container/90 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60">
                     Aplicar
                 </button>
             </aside>
@@ -206,7 +206,7 @@
                     <div class="flex items-center gap-2">
                         <label for="orden" class="{{ $labelClass }}">Orden</label>
                         <select id="orden" name="orden" onchange="this.form.submit()"
-                                class="rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-2.5 py-1.5 font-label-md text-label-md text-on-surface transition focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/25">
+                                class="rounded-obsidian border border-outline-variant/40 bg-surface-container-low px-2.5 py-1.5 font-label-md text-label-md text-on-surface transition focus:border-primary-container focus:outline-hidden focus:ring-2 focus:ring-primary-container/25">
                             <option value="novedades" @selected($ordenActual === 'novedades')>Novedades</option>
                             <option value="precio_asc" @selected($ordenActual === 'precio_asc')>Menor precio</option>
                             <option value="precio_desc" @selected($ordenActual === 'precio_desc')>Mayor precio</option>

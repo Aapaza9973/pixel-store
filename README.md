@@ -3,7 +3,7 @@
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat-square&logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?style=flat-square&logo=php&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind-3-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-603%20passing-success?style=flat-square)
 ![License](https://img.shields.io/badge/license-private-red?style=flat-square)
 
@@ -65,7 +65,7 @@ Plataforma integral que digitaliza la operación completa de la tienda:
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/Aapaza9973/pixel-store.git
+git clone https://github.com/tienda-de-pixeles/pixel-store.git
 cd pixel-store
 
 # 2. Instalar dependencias PHP y JS

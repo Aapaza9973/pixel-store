@@ -48,7 +48,7 @@
     <header class="sticky top-0 z-40 border-b border-outline-variant/30 bg-surface/85 backdrop-blur-xl">
         <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
 
-            <a href="{{ route('home') }}" class="flex flex-shrink-0 items-center gap-2.5">
+            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5">
                 <img src="{{ asset('images/logo/pixel-icon-sm.png') }}"
                      alt="Pixel Store"
                      class="h-9 w-9 rounded-obsidian">
@@ -87,13 +87,13 @@
                     </svg>
                     <input id="buscar-header" name="buscar" type="search"
                            placeholder="Buscar producto o SKU"
-                           class="w-full rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low py-2 pl-9 pr-3 font-body-sm text-body-sm text-on-surface placeholder:text-outline transition focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/25">
+                           class="w-full rounded-obsidian-lg border border-outline-variant/40 bg-surface-container-low py-2 pl-9 pr-3 font-body-sm text-body-sm text-on-surface placeholder:text-outline transition focus:border-primary-container focus:outline-hidden focus:ring-2 focus:ring-primary-container/25">
                 </div>
             </form>
 
             <div class="ml-auto flex items-center gap-4 md:ml-0">
                 <a href="{{ route('pedido.mi') }}" aria-label="Consultar mi pedido" title="Consultar mi pedido"
-                   class="inline-flex items-center justify-center rounded-obsidian-lg border border-outline-variant/40 p-2 text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60 md:hidden">
+                   class="inline-flex items-center justify-center rounded-obsidian-lg border border-outline-variant/40 p-2 text-on-surface-variant transition hover:border-primary-container/40 hover:text-on-surface focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60 md:hidden">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
@@ -129,8 +129,8 @@
     @php
         // Clases compartidas: se escriben una vez y no se repiten por enlace.
         // min-h-[44px]: en el teléfono cada enlace se toca sin apuntar fino.
-        $enlacePie = 'inline-flex min-h-[44px] items-center transition hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60';
-        $enlaceLegal = 'inline-flex min-h-[44px] items-center transition hover:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container/60';
+        $enlacePie = 'inline-flex min-h-[44px] items-center transition hover:text-secondary focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60';
+        $enlaceLegal = 'inline-flex min-h-[44px] items-center transition hover:text-on-surface-variant focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-container/60';
         $tituloPie = 'font-label-sm text-label-sm uppercase tracking-[0.18em] text-outline';
     @endphp
 
@@ -259,10 +259,10 @@
                         <li class="flex gap-3 p-4">
                             <template x-if="item.imagen">
                                 <img x-bind:src="item.imagen" x-bind:alt="item.nombre"
-                                     class="h-16 w-16 flex-shrink-0 rounded-obsidian object-cover">
+                                     class="h-16 w-16 shrink-0 rounded-obsidian object-cover">
                             </template>
                             <template x-if="! item.imagen">
-                                <div class="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-obsidian bg-surface-container-low">
+                                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-obsidian bg-surface-container-low">
                                     <span class="font-label-sm text-label-sm uppercase tracking-[0.14em] text-outline">—</span>
                                 </div>
                             </template>

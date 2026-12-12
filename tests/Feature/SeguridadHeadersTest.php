@@ -100,6 +100,24 @@ class SeguridadHeadersTest extends TestCase
             ->assertHeaderMissing('X-Frame-Options');
     }
 
+    public function test_la_csp_deja_enviar_el_pago_al_checkout_del_proveedor(): void
+    {
+        $csp = (string) $this->get(route('home'))->headers->get('Content-Security-Policy');
+
+        // Sin este origen el navegador cancela la redirección del formulario de
+        // pago y el comprador nunca llega a Stripe.
+        $this->assertStringContainsString("form-action 'self' https://checkout.stripe.com", $csp);
+    }
+
+    public function test_la_csp_permite_el_origen_de_pagos_que_configure_el_entorno(): void
+    {
+        config(['seguridad.csp.formularios' => 'https://checkout.stripe.com,https://pagos.ejemplo.com']);
+
+        $csp = (string) $this->get(route('home'))->headers->get('Content-Security-Policy');
+
+        $this->assertStringContainsString('https://pagos.ejemplo.com', $csp);
+    }
+
     public function test_el_catalogo_sigue_renderizando_alpine(): void
     {
         $response = $this->get(route('home'));

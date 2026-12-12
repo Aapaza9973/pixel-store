@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class OrdenCompraRecepcionItem extends Model
 {
+    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<OrdenCompraRecepcionItem>> */
     use HasFactory;
 
     protected $table = 'orden_compra_recepcion_items';
@@ -31,11 +32,17 @@ class OrdenCompraRecepcionItem extends Model
         'cantidad' => 'integer',
     ];
 
+    /**
+     * @return BelongsTo<OrdenCompraRecepcion, $this>
+     */
     public function recepcion(): BelongsTo
     {
         return $this->belongsTo(OrdenCompraRecepcion::class, 'recepcion_id');
     }
 
+    /**
+     * @return BelongsTo<OrdenCompraDetalle, $this>
+     */
     public function ordenCompraItem(): BelongsTo
     {
         return $this->belongsTo(OrdenCompraDetalle::class, 'orden_compra_item_id');

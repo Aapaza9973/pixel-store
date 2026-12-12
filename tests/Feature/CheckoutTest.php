@@ -60,4 +60,38 @@ class CheckoutTest extends TestCase
         $response->assertSee('Monitor Checkout 27"');
         $response->assertSee('Bs 1.200,00');
     }
+
+    public function test_pagina_gracias_ofrece_pagar_en_linea(): void
+    {
+        $categoria = Categoria::create(['nombre' => 'Categoría Pago Gracias', 'tipo' => 'Componente']);
+
+        $producto = Producto::create([
+            'categoria_id' => $categoria->id,
+            'nombre' => 'Teclado Checkout',
+            'precio_unitario' => 450,
+            'stock' => 2,
+            'umbral_alerta' => 1,
+        ]);
+
+        $venta = app(VentaService::class)->crearPedidoOnline(
+            [['producto_id' => $producto->id, 'cantidad' => 1]],
+            [
+                'nombre' => 'Luis Comprador',
+                'nit_ci' => '7654322',
+                'telefono' => '71234568',
+                'email' => 'luis@example.com',
+                'direccion' => 'Calle Falsa 123',
+            ],
+            (string) Str::uuid()
+        );
+
+        $response = $this->get(URL::signedRoute('catalogo.gracias', ['venta' => $venta->id]));
+
+        $response->assertOk();
+        $response->assertSee('Pagar en línea');
+        $response->assertSee(
+            route('pedido.pagar.form', ['venta' => $venta->id, 'token' => $venta->token_confirmacion]),
+            false
+        );
+    }
 }
