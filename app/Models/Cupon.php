@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,13 +20,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $monto_minimo
  * @property int|null $usos_maximos
  * @property int $usos
- * @property \Carbon\Carbon|null $vigente_desde
- * @property \Carbon\Carbon|null $vigente_hasta
+ * @property Carbon|null $vigente_desde
+ * @property Carbon|null $vigente_hasta
  * @property bool $activo
  */
 class Cupon extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<Cupon>> */
+    /** @use HasFactory<Factory<Cupon>> */
     use HasFactory;
 
     public const PORCENTAJE = 'porcentaje';

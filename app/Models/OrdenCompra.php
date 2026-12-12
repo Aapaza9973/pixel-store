@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,11 +16,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property string $numero
- * @property \Carbon\Carbon|null $fecha_emision
- * @property \Carbon\Carbon|null $fecha_entrega
+ * @property Carbon|null $fecha_emision
+ * @property Carbon|null $fecha_entrega
  * @property int $proveedor_id
  * @property int $user_id
- * @property \Carbon\Carbon $fecha
+ * @property Carbon $fecha
  * @property string $estado borrador|enviada|recibida_parcial|recibida_total|cancelada
  * @property string $subtotal
  * @property string $impuestos
@@ -26,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class OrdenCompra extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<OrdenCompra>> */
+    /** @use HasFactory<Factory<OrdenCompra>> */
     use HasFactory;
 
     protected $table = 'ordenes_compra';

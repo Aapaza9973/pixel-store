@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Middleware\CaptureUtm;
+use App\Http\Middleware\CheckUserActive;
+use App\Http\Middleware\CheckUserHasRole;
+use App\Http\Middleware\EnsureInventarioAccess;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,17 +17,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'user.active' => \App\Http\Middleware\CheckUserActive::class,
-            'user.has.role' => \App\Http\Middleware\CheckUserHasRole::class,
-            'inventario.access' => \App\Http\Middleware\EnsureInventarioAccess::class,
+            'user.active' => CheckUserActive::class,
+            'user.has.role' => CheckUserHasRole::class,
+            'inventario.access' => EnsureInventarioAccess::class,
         ]);
 
         // Cabeceras de seguridad (CSP, X-Frame-Options, Referrer-Policy y HSTS).
         // Va primero para que envuelva al resto de los middlewares de `web`.
         $middleware->web(append: [
-            \App\Http\Middleware\SecurityHeaders::class,
+            SecurityHeaders::class,
             // HU-S3-07: captura de parámetros UTM en la primera visita con campaña.
-            \App\Http\Middleware\CaptureUtm::class,
+            CaptureUtm::class,
         ]);
 
         // T44: los webhooks llegan desde el servidor del proveedor, sin sesión ni

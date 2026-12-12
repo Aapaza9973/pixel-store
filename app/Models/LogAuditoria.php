@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,12 +22,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property array<string, mixed>|null $datos_nuevos
  * @property string|null $ip
  * @property string|null $user_agent
- * @property \Carbon\Carbon $created_at
- * @property-read \App\Models\User|null $user
+ * @property Carbon $created_at
+ * @property-read User|null $user
  */
 class LogAuditoria extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<LogAuditoria>> */
+    /** @use HasFactory<Factory<LogAuditoria>> */
     use HasFactory;
 
     /**

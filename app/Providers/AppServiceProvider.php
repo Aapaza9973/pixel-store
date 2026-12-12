@@ -10,8 +10,28 @@ use App\Listeners\LogFailedLogin;
 use App\Listeners\LogSuccessfulLogin;
 use App\Listeners\LogSuccessfulLogout;
 use App\Models\AlertaStock;
+use App\Models\Cliente;
+use App\Models\Cotizacion;
+use App\Models\Cupon;
+use App\Models\NumeroSerie;
+use App\Models\OrdenCompra;
+use App\Models\Producto;
+use App\Models\Proveedor;
+use App\Models\TarifaEnvio;
+use App\Models\Ubicacion;
 use App\Models\User;
 use App\Observers\UserObserver;
+use App\Policies\AlertaStockPolicy;
+use App\Policies\ClientePolicy;
+use App\Policies\CotizacionPolicy;
+use App\Policies\CuponPolicy;
+use App\Policies\NumeroSeriePolicy;
+use App\Policies\OrdenCompraPolicy;
+use App\Policies\ProductoPolicy;
+use App\Policies\ProveedorPolicy;
+use App\Policies\TarifaEnvioPolicy;
+use App\Policies\UbicacionPolicy;
+use App\Policies\UserPolicy;
 use App\Services\FavoritoService;
 use App\Services\PagosYaService;
 use App\Services\StripeService;
@@ -54,7 +74,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Admin es super-admin: tiene todos los permisos excepto reglas de negocio sobre usuarios
         Gate::before(function ($user, $ability, array $arguments = []) {
-            if (isset($arguments[0]) && ($arguments[0] instanceof \App\Models\User || $arguments[0] === \App\Models\User::class)) {
+            if (isset($arguments[0]) && ($arguments[0] instanceof User || $arguments[0] === User::class)) {
                 return null;
             }
 
@@ -74,17 +94,17 @@ class AppServiceProvider extends ServiceProvider
         // Paginación con Tailwind
         Paginator::useTailwind();
 
-        Gate::policy(\App\Models\Producto::class, \App\Policies\ProductoPolicy::class);
-        Gate::policy(AlertaStock::class, \App\Policies\AlertaStockPolicy::class);
-        Gate::policy(\App\Models\Ubicacion::class, \App\Policies\UbicacionPolicy::class);
-        Gate::policy(\App\Models\User::class, \App\Policies\UserPolicy::class);
-        Gate::policy(\App\Models\Proveedor::class, \App\Policies\ProveedorPolicy::class);
-        Gate::policy(\App\Models\Cliente::class, \App\Policies\ClientePolicy::class);
-        Gate::policy(\App\Models\OrdenCompra::class, \App\Policies\OrdenCompraPolicy::class);
-        Gate::policy(\App\Models\Cotizacion::class, \App\Policies\CotizacionPolicy::class);
-        Gate::policy(\App\Models\NumeroSerie::class, \App\Policies\NumeroSeriePolicy::class);
-        Gate::policy(\App\Models\TarifaEnvio::class, \App\Policies\TarifaEnvioPolicy::class);
-        Gate::policy(\App\Models\Cupon::class, \App\Policies\CuponPolicy::class);
+        Gate::policy(Producto::class, ProductoPolicy::class);
+        Gate::policy(AlertaStock::class, AlertaStockPolicy::class);
+        Gate::policy(Ubicacion::class, UbicacionPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Proveedor::class, ProveedorPolicy::class);
+        Gate::policy(Cliente::class, ClientePolicy::class);
+        Gate::policy(OrdenCompra::class, OrdenCompraPolicy::class);
+        Gate::policy(Cotizacion::class, CotizacionPolicy::class);
+        Gate::policy(NumeroSerie::class, NumeroSeriePolicy::class);
+        Gate::policy(TarifaEnvio::class, TarifaEnvioPolicy::class);
+        Gate::policy(Cupon::class, CuponPolicy::class);
 
         // Auditoría de cambios CRUD sobre usuarios (tarea 1.1.15)
         User::observe(UserObserver::class);

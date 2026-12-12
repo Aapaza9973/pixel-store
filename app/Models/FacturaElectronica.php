@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,14 +23,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $cuf
  * @property string $cufd
  * @property string $estado Pendiente|Emitida|Anulada|Error
- * @property \Carbon\Carbon $fecha_emision
- * @property \Carbon\Carbon|null $fecha_anulacion
+ * @property Carbon $fecha_emision
+ * @property Carbon|null $fecha_anulacion
  * @property string|null $motivo_anulacion
  * @property string|null $xml
  */
 class FacturaElectronica extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<FacturaElectronica>> */
+    /** @use HasFactory<Factory<FacturaElectronica>> */
     use HasFactory;
 
     public const ESTADOS = ['Pendiente', 'Emitida', 'Anulada', 'Error'];

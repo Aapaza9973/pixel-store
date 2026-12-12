@@ -10,6 +10,7 @@ use App\Http\Requests\Admin\UpdateNumeroSerieRequest;
 use App\Models\NumeroSerie;
 use App\Models\Producto;
 use App\Models\Ubicacion;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -118,7 +119,7 @@ class NumeroSerieController extends Controller
      * Productos que manejan serie; si ninguno está marcado se listan todos para
      * no dejar el formulario inutilizable.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, Producto>
+     * @return Collection<int, Producto>
      */
     private function productos()
     {
@@ -133,7 +134,7 @@ class NumeroSerieController extends Controller
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Collection<int, Ubicacion>
+     * @return Collection<int, Ubicacion>
      */
     private function ubicaciones()
     {

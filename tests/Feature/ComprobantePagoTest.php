@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\ComprobantePago;
+use App\Models\User;
 use App\Models\Venta;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -147,7 +148,7 @@ class ComprobantePagoTest extends TestCase
     public function test_el_panel_puede_descargar_el_comprobante(): void
     {
         $this->seed(RoleSeeder::class);
-        $admin = \App\Models\User::where('email', 'admin@pixelstore.com')->firstOrFail();
+        $admin = User::where('email', 'admin@pixelstore.com')->firstOrFail();
 
         $venta = $this->crearPedido();
 
@@ -167,7 +168,7 @@ class ComprobantePagoTest extends TestCase
     {
         $this->seed(RoleSeeder::class);
         // Inventario no tiene 'ver ventas': es el rol más barato para probar el 403.
-        $inventario = \App\Models\User::where('email', 'inventario@pixelstore.com')->firstOrFail();
+        $inventario = User::where('email', 'inventario@pixelstore.com')->firstOrFail();
 
         $venta = $this->crearPedido();
 

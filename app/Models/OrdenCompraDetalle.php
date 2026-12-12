@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class OrdenCompraDetalle extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<OrdenCompraDetalle>> */
+    /** @use HasFactory<Factory<OrdenCompraDetalle>> */
     use HasFactory;
 
     protected $table = 'orden_compra_items';

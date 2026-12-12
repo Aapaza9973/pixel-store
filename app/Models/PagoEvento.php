@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Evento de webhook ya recibido (tabla `pago_eventos`).
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $evento_id
  * @property string|null $tipo
  * @property array<string, mixed>|null $payload
- * @property \Illuminate\Support\Carbon|null $procesado_at
+ * @property Carbon|null $procesado_at
  */
 class PagoEvento extends Model
 {

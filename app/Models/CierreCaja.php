@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Cierre de caja de un turno (HU-6.1).
  *
  * @property int $id
  * @property int $user_id
- * @property \Illuminate\Support\Carbon $fecha
+ * @property Carbon $fecha
  * @property string $turno mañana|tarde|noche
  * @property string $efectivo_esperado
  * @property string $efectivo_real
@@ -23,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class CierreCaja extends Model
 {
-    /** @use HasFactory<\Illuminate\Database\Eloquent\Factories\Factory<CierreCaja>> */
+    /** @use HasFactory<Factory<CierreCaja>> */
     use HasFactory;
 
     protected $table = 'cierres_caja';
