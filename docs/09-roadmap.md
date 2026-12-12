@@ -10,7 +10,7 @@ Plan de desarrollo por fases del proyecto Pixel Store.
 |:-:|---|---|:-:|
 | 1 | Fundación | 4 semanas | ✅ **100%** |
 | 2 | Trazabilidad y cotizaciones | 4 semanas | ✅ **100%** (cerrado 2026-11-05) |
-| 3 | Catálogo público y pedidos | 4 semanas | 🚧 Parcial (catálogo, checkout, pedidos web) |
+| 3 | Catálogo público y pedidos | 4 semanas | 🚧 Parcial (catálogo, checkout, pedidos web, cobro PagosYa en sandbox) |
 | 4 | Facturación y proveedores | 4 semanas | ✅ **100%** (facturación en modo simulación) |
 | 5 | Motor de compatibilidad e IA | 4 semanas | ⏳ Pendiente |
 | 6 | Escalabilidad y multi-sucursal | Futuro | ⏳ Pendiente |
@@ -129,9 +129,9 @@ Cerrado el 2026-11-16:
 - Encuesta anónima (retirada del alcance el 2026-11-25)
 - Notificaciones WhatsApp/correo
 
-### Estado real (2026-11-16)
+### Estado real (actualizado 2026-12-12)
 
-Implementado y con tests:
+Implementado y en `main`:
 - Catálogo público (`/catalogo`, ficha `/producto/{slug}`, filtros, favoritos)
 - Carrito en localStorage + checkout sin cuenta (`catalogo.checkout.*`)
 - Pedido web como venta `Pendiente` con reserva de stock
@@ -149,6 +149,19 @@ proveedor de cobro) y **T40** (compra real E2E en producción y acta de G16). El
 cobro quedó integrado con PagosYa en sandbox (T02–T04, T44); falta la homologación
 real. De SEO y medición quedan T28 (Rich Results) y T31 (Search Console), que
 necesitan cuentas externas. Detalle en `docs/18-plan-sprint-3.md` §0.
+
+**Corte al 2026-12-12** (PR #13 mergeado como `0c49eb6`):
+- El cobro con PagosYa y su webhook firmado e idempotente están en `main`, más el
+  modo simulación sin claves. Sigue sin homologar con dinero real.
+- Hay **dos proveedores implementados**, no uno: `PagosYaService` y
+  `StripeService`, elegidos con `PAGOS_PROVEEDOR` en `config/pagos.php`. Stripe
+  solo corre con claves de prueba (`sk_test_…`), porque no abre cuentas de
+  comercio en Bolivia. PayPal no está implementado por el mismo motivo.
+- El correo saliente usa **Resend** (`resend/resend-php`), no SMTP.
+- El frontend está en **Tailwind 4** (plugin `@tailwindcss/vite`), sin
+  `tailwind.config.js`.
+- El repo vive en la organización `tienda-de-pixeles`. Los 4 jobs de
+  `security.yml` son bloqueantes y Dependabot no tiene alertas abiertas.
 
 Cerrado (2026-11-25):
 - Filtros por atributos EAV y búsqueda difusa `pg_trgm`/`unaccent` en el catálogo (`CatalogoFiltrosTest`)
@@ -178,11 +191,12 @@ Cerrado (2026-11-25):
 - [x] Conversión de pedido a venta (el pedido ya es una venta `Pendiente`)
 
 #### 3.4 — Pagos en línea (PagosYa en sandbox; homologación real pendiente)
-- [x] Webhook firmado e idempotente (`CobroController`, `pago_eventos`, T44)
+- [x] Webhook firmado e idempotente (`PagoWebhookController` + `StripeWebhookController`, `pago_eventos`, T44)
 - [x] Checkout y consulta de estado de PagosYa (`PagosYaService`, T02–T04)
 - [x] Modo simulación sin claves (`config/pagos.php`, `pedido.pagar`)
-- [ ] Stripe Checkout (descartado: no abre cuentas de comercio en Bolivia)
-- [ ] PayPal Orders
+- [x] Stripe Checkout con claves de prueba (`StripeService`, `StripeCheckoutTest`, `StripeWebhookTest`); no se puede cobrar de verdad porque Stripe no abre cuentas de comercio en Bolivia
+- [ ] Stripe con clave real (bloqueado por el país del comercio)
+- [ ] PayPal Orders (no habilita cobros de negocio en Bolivia)
 - [ ] Homologación real de PagosYa (depende de T01 y de un servidor, T40)
 
 ### Duración estimada: 4 semanas
@@ -311,7 +325,7 @@ Snapshot real. Cada fila indica la fecha a la que corresponde la cifra:
 
 | Métrica | Valor | Fecha |
 |---|---|---|
-| Tests | 603 passing (2.427 assertions) | 2026-12-07 (última corrida completa) |
+| Tests | 726 passing (3.022 assertions) | 2026-12-12 (corrida completa local sobre PostgreSQL 18, tras el merge de #13) |
 | Servicios | 19 | 2026-12-06 |
 | Modelos | 40 | 2026-12-06 |
 | Policies | 11 | 2026-12-06 |
@@ -320,6 +334,10 @@ Snapshot real. Cada fila indica la fecha a la que corresponde la cifra:
 | Rutas | 227 | 2026-12-06 |
 | Tablas | 60 | 2026-12-06 |
 
+> **Tests al 2026-12-12**: `php artisan test --no-coverage` en `main` (`0c49eb6`)
+> sobre PostgreSQL 18 local: 726 passing, 3.022 assertions, 233 s. Pint (411
+> archivos) y PHPStan sin errores en la misma corrida.
+>
 > **Cómo se contó (2026-12-06)**: rutas con `php artisan route:list --json`
 > (incluye Telescope y las rutas de framework); tablas con
 > `information_schema.tables` sobre la base local `pixel_store` (60 tablas base en
